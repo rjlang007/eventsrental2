@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Verify Email — Backyard Event Rentals</title>
+<style>
+  :root {
+    --paper: #f6f2ee; --panel: #ffffff; --ink: #2c2420; --muted: #8a7d70;
+    --line: #e4dcd3; --line-strong: #cfc3b6; --brand: #8a4f2e; --brand-dark: #6a3b20;
+    --alert: #a23b2e; --good: #3f6b4a; --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: var(--paper);
+    color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+  }
+  .card {
+    width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 30px 28px; box-shadow: 0 4px 18px rgba(0,0,0,0.06); text-align: center;
+  }
+  .brand-mark { font-weight: 700; font-size: 20px; margin-bottom: 2px; }
+  .brand-mark span { display: block; font-size: 10.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; font-weight: 400; }
+  .msg { font-size: 14px; margin-top: 16px; line-height: 1.5; }
+  .msg.error { color: var(--alert); }
+  .msg.success { color: var(--good); }
+  .spinner { margin: 20px auto 0; width: 26px; height: 26px; border: 3px solid var(--line-strong); border-top-color: var(--brand); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .btn { display: inline-block; margin-top: 18px; min-height: 44px; line-height: 24px; background: var(--brand); border: 1px solid var(--brand); color: #fff;
+    border-radius: 7px; padding: 10px 16px; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; box-sizing: border-box; }
+  .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
+  .hidden { display: none !important; }
+  @media (max-width: 420px) {
+    body { padding: 12px; }
+    .card { padding: 24px 18px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="brand-mark">Backyard Event Rentals<span>Verify Email</span></div>
+
+  <div id="verify-loading">
+    <p class="msg">Confirming your email…</p>
+    <div class="spinner"></div>
+  </div>
+
+  <div id="verify-success" class="hidden">
+    <p class="msg success">Your email is confirmed. You're all set to complete a booking.</p>
+    <a class="btn" href="/">Go to the site</a>
+  </div>
+
+  <div id="verify-error" class="hidden">
+    <p class="msg error" id="verify-error-text"></p>
+    <a class="btn" href="/">Back to the site</a>
+  </div>
+</div>
+
+<script src="/verify-email.js"></script>
+</body>
+</html>

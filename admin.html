@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Console — Backyard Event Rentals</title>
+<link rel="stylesheet" href="/admin.css" />
+<link rel="stylesheet" href="/foundation.css" />
+</head>
+<body>
+
+<!-- Login screen -->
+<div id="login-screen" class="login-wrap">
+  <div class="login-card">
+    <div class="brand-mark">Backyard Event Rentals<span>Admin Console</span></div>
+    <form id="login-form">
+      <label>Email</label>
+      <input type="email" id="login-email" autocomplete="username" required />
+      <label>Password</label>
+      <div class="password-field">
+        <input type="password" id="login-password" autocomplete="current-password" required />
+        <button type="button" class="password-toggle-btn" data-target="login-password" aria-label="Show password">&#128065;</button>
+      </div>
+      <div class="login-links"><a id="show-forgot">Forgot password?</a></div>
+      <button type="submit" class="btn primary" style="width:100%; margin-top:16px;">Log in</button>
+      <div class="login-error" id="login-error"></div>
+    </form>
+
+    <!-- "Forgot password" panel, swapped in over the login form. Always
+         shows a generic success message regardless of whether the email
+         matched an account (see POST /auth/forgot-password). -->
+    <form id="forgot-form" class="hidden">
+      <p class="login-subtext">Enter your Admin account email and we'll send a link to reset your password.</p>
+      <label>Email</label>
+      <input type="email" id="forgot-email" autocomplete="username" required />
+      <button type="submit" class="btn primary" style="width:100%; margin-top:16px;">Send reset link</button>
+      <div class="login-error" id="forgot-error"></div>
+      <div class="login-success hidden" id="forgot-success"></div>
+      <div class="login-links centered"><a id="show-login">Back to login</a></div>
+    </form>
+  </div>
+</div>
+
+<!-- App shell -->
+<div id="app-shell" class="shell hidden">
+  <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">Backyard Event Rentals<span>Admin Console</span></div>
+    <nav class="side-nav" id="side-nav">
+      <button class="side-link" data-view="dashboard"><span class="side-icon">&#9679;</span> Dashboard</button>
+      <div class="group-label">Operations</div>
+      <button class="side-link" data-view="bookings"><span class="side-icon">&#128197;</span> Bookings<span class="count hidden" id="count-bookings"></span></button>
+      <button class="side-link" data-view="changerequests"><span class="side-icon">&#9998;</span> Change Requests<span class="count hidden" id="count-changerequests"></span></button>
+      <button class="side-link" data-view="reviews"><span class="side-icon">&#11088;</span> Reviews<span class="count hidden" id="count-reviews"></span></button>
+      <button class="side-link" data-view="inventory"><span class="side-icon">&#128230;</span> Inventory</button>
+      <button class="side-link" data-view="customers"><span class="side-icon">&#128100;</span> Customers</button>
+      <button class="side-link" data-view="staff"><span class="side-icon">&#128666;</span> Delivery Staff</button>
+      <div class="group-label">Pricing &amp; Rules</div>
+      <button class="side-link" data-view="guestcount"><span class="side-icon">&#128101;</span> Guest-Count Rules</button>
+      <button class="side-link" data-view="seasonal"><span class="side-icon">&#127773;</span> Seasonal Pricing</button>
+      <button class="side-link" data-view="packages"><span class="side-icon">&#128717;</span> Packages</button>
+      <button class="side-link" data-view="addons"><span class="side-icon">&#10133;</span> Add-ons</button>
+      <button class="side-link" data-view="zones"><span class="side-icon">&#128663;</span> Delivery Zones</button>
+      <button class="side-link" data-view="paymentqr"><span class="side-icon">&#128241;</span> Payment QR</button>
+      <div class="group-label">Money</div>
+      <button class="side-link" data-view="earnings"><span class="side-icon">&#8369;</span> Earnings</button>
+      <button class="side-link" data-view="expenses"><span class="side-icon">&#128179;</span> Expenses</button>
+      <button class="side-link" data-view="reports"><span class="side-icon">&#128202;</span> Reports</button>
+      <div class="group-label">Other</div>
+      <button class="side-link" data-view="chat"><span class="side-icon">&#128172;</span> Chat Inbox<span class="count hidden" id="count-chat"></span></button>
+      <button class="side-link" data-view="location"><span class="side-icon">&#128506;</span> Shop Location</button>
+      <button class="side-link" data-view="settings"><span class="side-icon">&#9881;</span> Terms &amp; Deposits</button>
+      <button class="side-link" data-view="accounts"><span class="side-icon">&#128273;</span> Accounts</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="whoami-row" id="whoami-row">
+        <span id="whoami-avatar"></span>
+        <div id="whoami">Signed in</div>
+      </div>
+      <a id="view-site-link" href="/">&#8592; View site</a>
+      <button id="logout-btn">Log out</button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <button class="menu-toggle" id="menu-toggle" aria-label="Open menu">&#9776;</button>
+      <div>
+        <h1 id="page-title">Dashboard</h1>
+        <div class="sub" id="page-sub"></div>
+      </div>
+    </div>
+    <div class="content" id="content">Loading…</div>
+  </div>
+</div>
+
+<div class="drawer-backdrop hidden" id="drawer-backdrop">
+  <div class="drawer" id="drawer"></div>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/vendor/qrcode/qrcode.js"></script>
+<script src="/vendor/qrcode/qrcode_utf8.js"></script>
+<script src="/idle-logout.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>

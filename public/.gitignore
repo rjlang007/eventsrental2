@@ -1,0 +1,29 @@
+# Secrets — never commit real credentials
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+
+# User-uploaded files (payment proofs, condition photos) — not source code
+uploads/*
+!uploads/.gitkeep
+
+# Admin-uploaded static payment QR images — these ARE meant to be served
+# publicly (see public/uploads/payment-qr/ in settings.js), but the files
+# themselves are still per-deployment data, not source code
+public/uploads/payment-qr/*
+!public/uploads/payment-qr/.gitkeep
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS/editor cruft
+.DS_Store
+.vscode/
+.idea/
+
+# Backups produced by scripts/backup.sh
+*.sql.gz

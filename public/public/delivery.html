@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Delivery — Backyard Event Rentals</title>
+<link rel="stylesheet" href="/delivery.css" />
+</head>
+<body>
+
+<!-- No login form here anymore — Delivery Crew accounts log in at
+     /staff-login, which redirects here afterward. If someone lands on this
+     page without a valid session, delivery.js sends them to /staff-login. -->
+
+<!-- App shell -->
+<div id="app-shell" class="shell hidden">
+  <header class="topbar">
+    <div class="brand-mini">Delivery Crew</div>
+    <button id="logout-btn">Log out</button>
+  </header>
+
+  <main class="content" id="content">Loading…</main>
+
+  <nav class="tabbar" id="tabbar">
+    <button class="tab-link active" data-view="today"><span class="ti">&#128663;</span>Today</button>
+    <button class="tab-link" data-view="map"><span class="ti">&#128506;</span>Stops</button>
+    <button class="tab-link" data-view="schedule"><span class="ti">&#128197;</span>Schedule</button>
+    <button class="tab-link" data-view="payouts"><span class="ti">&#8369;</span>Payouts</button>
+    <button class="tab-link" data-view="profile"><span class="ti">&#9998;</span>Profile</button>
+  </nav>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="/idle-logout.js"></script>
+<script src="/delivery.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+{ "ignore": ["uploads/*", "uploads/**/*", "*.log", "node_modules/*"] }

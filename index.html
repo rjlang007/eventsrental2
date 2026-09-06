@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Backyard Event Rentals — Polomolok, South Cotabato</title>
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/customer-shell.css" />
+
+
+<!-- PWA: installable to home screen, brand-matched icon + theme color -->
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0C3B2A" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Backyard Rentals" />
+</head>
+<body>
+
+<div class="cshell" id="cshell">
+
+  <div class="c-sidebar-backdrop" id="c-sidebar-backdrop"></div>
+
+  <aside class="c-sidebar" id="c-sidebar">
+    <div class="c-brand">
+      <span class="c-brand-name">Backyard Event Rentals</span>
+    </div>
+
+    <nav class="c-side-nav" id="c-side-nav">
+      <button class="nav-btn c-side-link" id="nav-account" data-title="Dashboard"><span class="c-side-icon">🏠</span> Account</button>
+
+      <div class="c-group-label">Rentals</div>
+      <button class="nav-btn c-side-link" id="nav-browse" data-title="Browse Catalog"><span class="c-side-icon">🪑</span> Browse Catalog</button>
+      <button class="nav-btn c-side-link" id="nav-book" data-title="Book Now"><span class="c-side-icon">🗓️</span> Book Now</button>
+      <button class="nav-btn c-side-link" id="nav-mybookings" data-title="My Bookings"><span class="c-side-icon">📋</span> My Bookings</button>
+
+      <div class="c-group-label hidden" id="c-dashboard-group-label">My Account</div>
+      <button class="nav-btn c-side-link hidden" id="nav-availability" data-title="Availability &amp; Calendar"><span class="c-side-icon">📆</span> Availability &amp; Calendar</button>
+      <button class="nav-btn c-side-link hidden" id="nav-rewards" data-title="Rewards"><span class="c-side-icon">🎁</span> Rewards</button>
+      <button class="nav-btn c-side-link hidden" id="nav-notifications" data-title="Notifications"><span class="c-side-icon">🔔</span> Notifications<span class="c-count hidden" id="c-count-notifications"></span></button>
+      <button class="nav-btn c-side-link hidden" id="nav-profile" data-title="Profile &amp; Settings"><span class="c-side-icon">⚙️</span> Profile &amp; Settings</button>
+
+      <div class="c-group-label">Support</div>
+      <button class="nav-btn c-side-link" id="nav-chat"><span class="c-side-icon">💬</span> Chat with us</button>
+    </nav>
+
+    <div class="c-sidebar-foot">
+      <div id="c-whoami">Browsing as guest</div>
+      <button type="button" class="c-logout-btn hidden" id="nav-logout">Log out</button>
+      <div class="c-contact-note">Polomolok, South Cotabato<br />Mon&ndash;Sat, 8am&ndash;6pm</div>
+    </div>
+  </aside>
+
+  <div class="c-main">
+    <div class="c-topbar">
+      <button class="c-menu-toggle" id="c-menu-toggle" aria-label="Open menu">&#9776;</button>
+      <h1 id="c-page-title">Browse Catalog</h1>
+    </div>
+    <div class="guest-header hidden" id="guest-header">
+      <span class="c-brand-name">Backyard Event Rentals</span>
+      <button type="button" class="nav-btn" id="guest-login-btn">Log in / Create account</button>
+    </div>
+    <div id="verify-email-banner" class="verify-email-banner hidden"></div>
+    <div class="c-app" id="app"></div>
+  </div>
+
+</div>
+
+<button id="chat-toggle" class="chat-toggle">💬 Chat</button>
+<div id="chat-widget" class="chat-widget hidden">
+  <div class="chat-header">
+    Chat with us
+    <span id="chat-close">&times;</span>
+  </div>
+  <div id="chat-messages" class="chat-messages"></div>
+  <form id="chat-form" class="chat-form">
+    <input id="chat-input" type="text" placeholder="Type a message…" autocomplete="off" />
+    <button type="submit">Send</button>
+  </form>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<!-- Generic "are you sure?" dialog — reused for logout and any other
+     destructive/interrupting action that deserves a confirm step instead
+     of firing immediately on one tap. -->
+<div class="confirm-modal-backdrop hidden" id="confirm-modal-backdrop">
+  <div class="confirm-modal" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <h3 id="confirm-modal-title">Are you sure?</h3>
+    <p id="confirm-modal-message" class="muted"></p>
+    <div class="confirm-modal-actions">
+      <button type="button" class="nav-btn" id="confirm-modal-cancel">Cancel</button>
+      <button type="button" class="primary" id="confirm-modal-confirm">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/idle-logout.js"></script>
+<script src="/app.js"></script>
+<script src="/customer-shell.js"></script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+/* ============================================================
+   Customer App — Dashboard Shell
+   Same structural pattern as the Admin Console (admin.css):
+   a fixed sidebar with grouped nav links + a topbar + a content
+   pane. Themed in the site's own ivy-green identity (style.css's
+   --green-deep etc.) rather than the admin's paper/brown theme,
+   and scoped to its own "c-" class prefix so it never collides
+   with the generic .card/.nav-btn/.brand rules already used by
+   the content app.js renders inside #app.
+   ============================================================ */
+
+.hidden { display: none !important; }
+
+html, body { height: 100%; }
+body { margin: 0; }
+
+.cshell { display: flex; min-height: 100vh; background: var(--court); }
+
+/* Guest mode (not logged in, no other-portal session either): no sidebar,
+   no admin-style topbar — just the marketing landing page + login, like a
+   normal storefront homepage. Applied/removed by customer-shell.js. */
+.cshell.guest-mode .c-sidebar,
+.cshell.guest-mode .c-sidebar-backdrop,
+.cshell.guest-mode .c-topbar { display: none; }
+.cshell.guest-mode .c-main { width: 100%; }
+
+.guest-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 24px;
+  background: var(--forest, #0C3B2A);
+  color: #fff;
+}
+.guest-header .c-brand-name { font-weight: 700; font-size: 18px; }
+.guest-header .nav-btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(255,255,255,0.35); }
+.guest-header .nav-btn:hover { background: rgba(255,255,255,0.22); }
+.cshell:not(.guest-mode) .guest-header { display: none !important; }
+
+.verify-email-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 20px;
+  background: #fffbeb;
+  border-bottom: 1px solid #fde68a;
+  color: #92400e;
+  font-size: 13.5px;
+}
+.verify-email-banner.hidden { display: none !important; }
+.verify-email-banner button {
+  background: #92400e;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.verify-email-banner button:hover { background: #7a350b; }
+.verify-email-banner button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+
+/* ---------- Sidebar ---------- */
+
+.c-sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background: linear-gradient(180deg, var(--green-deep) 0%, #0a3224 100%);
+  color: #dfe9e2;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 14px;
+  padding-left: max(14px, env(safe-area-inset-left));
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  z-index: 30;
+}
+
+.c-brand {
+  padding: 4px 10px 18px;
+  line-height: 1.2;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+  margin-bottom: 14px;
+}
+.c-brand-name { display: block; font-family: 'Inter', sans-serif; font-weight: 700; font-size: 16.5px; color: #fff; }
+.c-brand-tagline {
+  display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500;
+  letter-spacing: 0.14em; text-transform: uppercase; color: #a9c9b6; margin-top: 4px;
+}
+
+.c-side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.c-group-label {
+  font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: #7fa38d; margin: 16px 10px 6px;
+}
+.c-group-label:first-child { margin-top: 4px; }
+
+.c-sidebar button.c-side-link,
+.c-sidebar button.nav-btn.c-side-link {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px; border-radius: 8px; border: none; border-left: 3px solid transparent; background: none;
+  color: #dfe9e2; font-size: 14px; font-weight: 600; text-align: left; cursor: pointer;
+  width: 100%; box-shadow: none; min-height: 0;
+  transition: background 0.15s var(--ease, ease), color 0.15s var(--ease, ease), border-color 0.15s var(--ease, ease);
+}
+.c-sidebar button.c-side-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
+.c-sidebar button.c-side-link.active { background: rgba(255,255,255,0.16); color: #fff; border-left-color: #e8a33d; }
+.c-side-icon { width: 18px; text-align: center; flex-shrink: 0; }
+.c-side-link .c-count {
+  margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
+  background: #e8a33d; color: #2a1c00; padding: 1px 7px; border-radius: 999px;
+}
+
+.c-sidebar-foot {
+  border-top: 1px solid rgba(255,255,255,0.15); padding-top: 12px; margin-top: 8px;
+  font-size: 12px; color: #a9c9b6;
+}
+#c-whoami { padding: 2px 2px 8px; line-height: 1.4; }
+#c-whoami strong { color: #fff; display: block; font-size: 13px; }
+.c-sidebar-foot button.c-logout-btn {
+  background: none; border: 1px solid rgba(255,255,255,0.3); color: #dfe9e2; border-radius: 7px;
+  padding: 7px 10px; font-size: 12.5px; cursor: pointer; width: 100%; display: block;
+  box-sizing: border-box; font-family: 'Inter', sans-serif; font-weight: 600;
+}
+.c-sidebar-foot button.c-logout-btn:hover { border-color: #fff; color: #fff; background: rgba(255,255,255,0.08); }
+.c-contact-note { margin-top: 12px; font-size: 11px; line-height: 1.6; color: #7fa38d; font-family: 'JetBrains Mono', monospace; }
+
+/* ---------- Main / topbar / content ---------- */
+
+.c-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+
+.c-topbar {
+  display: flex; align-items: center; gap: 12px;
+  padding: 16px 28px; border-bottom: 3px solid var(--green-deep); background: var(--paper);
+  box-shadow: 0 2px 8px rgba(10, 20, 14, 0.04);
+  position: sticky; top: 0; z-index: 20;
+}
+.c-topbar h1 { font-size: 20px; margin: 0; font-weight: 600; }
+
+.c-menu-toggle {
+  display: none; background: none; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+  width: 42px; height: 42px; font-size: 18px; cursor: pointer; color: var(--ink); flex-shrink: 0;
+  transition: background 0.15s var(--ease, ease), border-color 0.15s var(--ease, ease);
+}
+.c-menu-toggle:hover { background: var(--court); border-color: var(--green-deep); }
+
+.c-app { padding: 24px 28px 60px; max-width: 1040px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+
+.c-sidebar-backdrop { display: none; }
+
+/* ---------- Responsive: collapse sidebar to a slide-in drawer ---------- */
+
+@media (max-width: 900px) {
+  .c-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .c-sidebar {
+    position: fixed; left: 0; top: 0; height: 100vh;
+    transform: translateX(-100%); transition: transform 0.22s var(--ease, ease);
+    box-shadow: 8px 0 30px rgba(0,0,0,0.2);
+  }
+  .cshell.nav-open .c-sidebar { transform: translateX(0); }
+  .c-sidebar-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(10,20,14,0.45); z-index: 25;
+    backdrop-filter: blur(1.5px);
+  }
+  .cshell.nav-open .c-sidebar-backdrop { display: block; }
+  .c-app { padding: 20px 16px 48px; }
+  .c-topbar { padding: 14px 16px; }
+  .c-sidebar button.c-side-link,
+  .c-sidebar button.nav-btn.c-side-link { min-height: 44px; }
+}
+
+@media (max-width: 480px) {
+  .c-app { padding: 16px 12px 44px; }
+  .c-topbar { padding: 12px 14px; }
+  .c-topbar h1 { font-size: 17px; }
+  .guest-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
+  .guest-header .c-brand-name { font-size: 16px; }
+}
+
+/* Respect the home-indicator / notch area on iOS when the app is added
+   to the home screen (standalone display mode). */
+@supports (padding: max(0px)) {
+  .c-sidebar-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
+}

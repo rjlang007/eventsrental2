@@ -1,0 +1,137 @@
+// Section J: notifications must update live, not on refresh. This helper
+// writes the notification row and, if a socket.io instance is attached to
+// the app, emits it to that user's room immediately.
+async function notifyUser(pool, io, userId, type, message) {
+  const { rows } = await pool.query(
+    `INSERT INTO notifications (user_id, type, message) VALUES ($1, $2, $3) RETURNING *`,
+    [userId, type, message]
+  );
+  const notification = rows[0];
+  if (io) io.to(`user:${userId}`).emit('notification', notification);
+  return notification;
+}
+
+// Broadcast a lighter-weight event (no DB row) for things like live
+// availability/calendar updates that don't need a persisted notification.
+function broadcast(io, room, event, payload) {
+  if (io) io.to(room).emit(event, payload);
+}
+
+// ============================================================
+// Section 4: "Automated notifications (SMS/email/Messenger): booking
+// confirmations, day-before reminders, return-due reminders, overdue
+// alerts, delivery-staff job-assignment alerts."
+//
+// These are best-effort side channels on top of the in-app notification
+// above, which is always the source of truth (it's what the live dashboard
+// and mobile web app actually read). If SMTP/SMS env vars aren't
+// configured, these no-op with a console log instead of throwing — a
+// misconfigured notification provider should never break a booking.
+// ============================================================
+
+let mailTransporter = null;
+function getMailTransporter() {
+  if (mailTransporter) return mailTransporter;
+  if (!process.env.SMTP_HOST) return null;
+
+  const nodemailer = require('nodemailer');
+  mailTransporter = nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: process.env.SMTP_SECURE === 'true',
+    auth: process.env.SMTP_USER
+      ? { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS }
+      : undefined,
+  });
+  return mailTransporter;
+}
+
+const fs = require('fs');
+const path = require('path');
+const MAIL_LOG_PATH = path.join(__dirname, '..', 'mail-debug.log');
+function logMailAttempt(line) {
+  try {
+    fs.appendFileSync(MAIL_LOG_PATH, `[${new Date().toISOString()}] ${line}\n`);
+  } catch (e) {
+    // best-effort only, never let logging break email sending
+  }
+}
+
+async function sendEmail(to, subject, text, html) {
+  if (!to) {
+    logMailAttempt(`SKIPPED (no email on file) subject="${subject}"`);
+    return { skipped: 'no email on file' };
+  }
+  const transporter = getMailTransporter();
+  if (!transporter) {
+    console.log(`[notify:email skipped - SMTP not configured] to=${to} subject="${subject}"`);
+    logMailAttempt(`SKIPPED (SMTP not configured) to=${to} subject="${subject}"`);
+    return { skipped: 'SMTP not configured' };
+  }
+  try {
+    const info = await transporter.sendMail({
+      from: process.env.SMTP_FROM || 'no-reply@rentals.local',
+      to,
+      subject,
+      text,
+      ...(html ? { html } : {}),
+    });
+    logMailAttempt(`SENT to=${to} subject="${subject}" messageId=${info.messageId} response="${info.response}"`);
+    return { sent: true };
+  } catch (err) {
+    console.error('[notify:email failed]', err.message);
+    logMailAttempt(`FAILED to=${to} subject="${subject}" error="${err.message}"`);
+    return { error: err.message };
+  }
+}
+
+// Sends a quotation/receipt document by email as the HTML body itself
+// (no PDF attachment needed — the email IS the printable document; the
+// customer can still use "Print -> Save as PDF" from their inbox).
+// Never throws — a failed send should never block a booking action.
+async function sendDocumentEmail(to, subject, html, plainTextFallback) {
+  if (!to) return { skipped: 'no email on file' };
+  return sendEmail(to, subject, plainTextFallback || 'Please view this email in an HTML-capable mail client.', html);
+}
+
+// Generic SMS webhook dispatch. Written against a simple "POST JSON with an
+// API key header" shape that most PH SMS gateways (Semaphore, Movider, etc.)
+// follow — adjust the body/header field names to match whichever provider
+// you sign up with; the request shape is intentionally left generic here.
+async function sendSms(to, message) {
+  if (!to) return { skipped: 'no phone number on file' };
+  if (!process.env.SMS_API_URL || !process.env.SMS_API_KEY) {
+    console.log(`[notify:sms skipped - SMS provider not configured] to=${to} message="${message}"`);
+    return { skipped: 'SMS provider not configured' };
+  }
+  try {
+    const res = await fetch(process.env.SMS_API_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${process.env.SMS_API_KEY}`,
+      },
+      body: JSON.stringify({ to, message, sender_name: process.env.SMS_SENDER_NAME || undefined }),
+    });
+    if (!res.ok) throw new Error(`SMS provider returned ${res.status}`);
+    return { sent: true };
+  } catch (err) {
+    console.error('[notify:sms failed]', err.message);
+    return { error: err.message };
+  }
+}
+
+// Convenience wrapper used throughout routes/: writes the in-app
+// notification (live via WebSocket) AND best-effort dispatches email/SMS
+// if the recipient has contact info on file. Never throws — a failed SMS
+// should never roll back a booking transaction.
+async function notifyCustomer(pool, io, { userId, email, phone }, type, message, subject) {
+  const notification = userId ? await notifyUser(pool, io, userId, type, message) : null;
+  await Promise.allSettled([
+    sendEmail(email, subject || 'Update on your rental booking', message),
+    sendSms(phone, message),
+  ]);
+  return notification;
+}
+
+module.exports = { notifyUser, broadcast, sendEmail, sendSms, notifyCustomer, sendDocumentEmail };
