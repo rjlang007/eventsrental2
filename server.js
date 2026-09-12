@@ -30,6 +30,7 @@ const settingsRoutes = require('./routes/settings');
 const damageRoutes = require('./routes/damage');
 const changeRequestRoutes = require('./routes/change-requests');
 const reportRoutes = require('./routes/reports');
+const auditRoutes = require('./routes/audit');
 // Previously shipped as unmounted *.example.js files — never actually
 // wired into the app, so /quotation, /dashboard, and /availability had
 // no live endpoints despite being documented in the README. Fixed here.
@@ -40,7 +41,7 @@ const waitlistRoutes = require('./routes/waitlist');
 // New: event-day weather forecast + advisory (outdoor setups).
 const weatherRoutes = require('./routes/weather');
 // New: system-wide audit logging (every request, success and failure).
-const auditMiddleware = require('./middleware/audit');
+const { auditMiddleware } = require('./middleware/audit');
 const pool = require('./db/pool');
 
 const app = express();
@@ -69,7 +70,10 @@ app.use(
 // comma-separated if there's more than one (e.g. main site + admin subdomain).
 const corsOrigin = process.env.CORS_ORIGIN
   ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
-  : true; // true = reflect request origin (permissive default for dev)
+  : process.env.NODE_ENV === 'production' ? false : true;
+if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGIN) {
+  console.warn('CORS_ORIGIN is not configured; cross-origin requests are disabled in production.');
+}
 app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 
@@ -158,6 +162,7 @@ app.use('/settings', settingsRoutes);
 app.use('/damage-reports', damageRoutes);
 app.use('/change-requests', changeRequestRoutes);
 app.use('/reports', reportRoutes);
+app.use('/audit', auditRoutes);
 app.use('/waitlist', waitlistRoutes);
 // These routers define their own full paths (e.g. '/quotation/preview'),
 // so they're mounted at '/' rather than under a prefix.

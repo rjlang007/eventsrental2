@@ -10,7 +10,7 @@ const {
   notifyPaymentReceived,
   notifyIdReturned,
 } = require('../services/notification-triggers');
-const { getAllowedFrom, VALID_TARGET_STATUSES, PAYMENT_ELIGIBLE_STATUSES } = require('../utils/bookingStatus');
+const { getAllowedFrom, VALID_TARGET_STATUSES, PAYMENT_ELIGIBLE_STATUSES, validateBulkBookingStatusRequest } = require('../utils/bookingStatus');
 const { geocodeAddress } = require('../utils/geocode');
 const { sendBookingDocumentEmail } = require('../services/booking-document');
 const { getSeasonalSurcharge, getBlackoutConflict } = require('../services/pricing');
@@ -171,7 +171,258 @@ router.get('/', requireAuth, async (req, res) => {
   res.json(rows);
 });
 
+router.get('/drafts', requireAuth, requireRole('customer'), async (req, res) => {
+  const { rows } = await pool.query(
+    `SELECT * FROM booking_drafts
+     WHERE customer_id = $1
+     ORDER BY updated_at DESC, created_at DESC`,
+    [req.user.linked_customer_id]
+  );
+  res.json(rows);
+});
+
+router.post('/drafts', requireAuth, requireRole('customer'), async (req, res) => {
+  const { name, draft } = req.body || {};
+  if (!draft || typeof draft !== 'object') {
+    return res.status(400).json({ error: 'draft data is required' });
+  }
+
+  const safeName = (typeof name === 'string' && name.trim()) ? name.trim() : `Saved draft ${new Date().toLocaleDateString('en-PH')}`;
+  const { rows } = await pool.query(
+    `INSERT INTO booking_drafts (customer_id, name, draft_data, updated_at)
+     VALUES ($1, $2, $3::jsonb, now())
+     RETURNING *`,
+    [req.user.linked_customer_id, safeName, JSON.stringify(draft)]
+  );
+  res.status(201).json(rows[0]);
+});
+
+router.patch('/drafts/:id', requireAuth, requireRole('customer'), async (req, res) => {
+  const { name, draft } = req.body || {};
+  if (!draft || typeof draft !== 'object') {
+    return res.status(400).json({ error: 'draft data is required' });
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE booking_drafts
+     SET name = COALESCE($1, name),
+         draft_data = $2::jsonb,
+         updated_at = now()
+     WHERE id = $3 AND customer_id = $4
+     RETURNING *`,
+    [typeof name === 'string' && name.trim() ? name.trim() : null, JSON.stringify(draft), req.params.id, req.user.linked_customer_id]
+  );
+
+  if (!rows[0]) return res.status(404).json({ error: 'Draft not found' });
+  res.json(rows[0]);
+});
+
+router.delete('/drafts/:id', requireAuth, requireRole('customer'), async (req, res) => {
+  const { rows } = await pool.query(
+    `DELETE FROM booking_drafts
+     WHERE id = $1 AND customer_id = $2
+     RETURNING id`,
+    [req.params.id, req.user.linked_customer_id]
+  );
+
+  if (!rows[0]) return res.status(404).json({ error: 'Draft not found' });
+  res.json({ deleted: true, id: rows[0].id });
+});
+
 // ---------- GET /bookings/:id ----------
+router.patch('/bulk-status', requireAuth, requireRole('admin'), async (req, res) => {
+  let ids;
+  let status;
+
+  try {
+    ({ ids, status } = validateBulkBookingStatusRequest(req.body?.ids, req.body?.status));
+  } catch (err) {
+    return res.status(400).json({ error: err.message });
+  }
+
+  const allowedFrom = getAllowedFrom(status);
+  const client = await pool.connect();
+
+  try {
+    await client.query('BEGIN');
+
+    const { rows: currentRows } = await client.query(
+      `SELECT id, status FROM bookings WHERE id = ANY($1::int[]) AND deleted_at IS NULL ORDER BY id ASC`,
+      [ids]
+    );
+
+    const validIds = currentRows
+      .filter((row) => allowedFrom.includes(row.status))
+      .map((row) => row.id);
+
+    if (!validIds.length) {
+      await client.query('ROLLBACK');
+      const currentStatusSummary = currentRows.map((row) => `${row.id}:${row.status}`).join(', ') || 'none';
+      return res.status(409).json({
+        error: `None of the selected bookings can move to '${status}' from their current status. Current states: ${currentStatusSummary}`,
+      });
+    }
+
+    const { rows: updatedRows } = await client.query(
+      `UPDATE bookings SET status = $1
+       WHERE id = ANY($2::int[]) AND status = ANY($3::text[])
+       RETURNING id, status, customer_id, event_date`,
+      [status, validIds, allowedFrom]
+    );
+
+    if (status === 'ongoing') {
+      for (const bookingId of validIds) {
+        await client.query(
+          `UPDATE inventory_units u SET status = 'rented'
+           FROM inventory_batches b, booking_items bi
+           WHERE u.batch_id = b.id AND bi.batch_id = b.id AND bi.booking_id = $1
+             AND u.status = 'available'`,
+          [bookingId]
+        );
+      }
+    }
+
+    if (status === 'cancelled') {
+      for (const bookingId of validIds) {
+        const { rows: bookingRows } = await client.query('SELECT * FROM bookings WHERE id = $1', [bookingId]);
+        const booking = bookingRows[0];
+        if (!booking) continue;
+
+        const { rows: settingsRows } = await client.query(
+          'SELECT full_refund_days_before, late_cancellation_fee_percent FROM business_settings WHERE id = 1'
+        );
+        const cutoffDays = Number(settingsRows[0]?.full_refund_days_before ?? 1);
+        const feePercent = Number(settingsRows[0]?.late_cancellation_fee_percent ?? 100);
+        const msPerDay = 24 * 60 * 60 * 1000;
+        const daysUntilEvent = Math.floor(
+          (new Date(booking.event_date).setHours(0, 0, 0, 0) - new Date().setHours(0, 0, 0, 0)) / msPerDay
+        );
+        const hasDeposit = Number(booking.deposit_paid || 0) > 0;
+        const qualifiesForRefund = hasDeposit && daysUntilEvent >= cutoffDays;
+        const cancellationFee = qualifiesForRefund
+          ? 0
+          : round2((Number(booking.deposit_paid || 0) * feePercent) / 100);
+
+        if (qualifiesForRefund) {
+          await client.query(
+            `UPDATE bookings SET payment_status = 'refund_pending', cancellation_fee_amount = 0 WHERE id = $1`,
+            [booking.id]
+          );
+        } else if (cancellationFee > 0) {
+          await client.query(
+            `UPDATE bookings SET cancellation_fee_amount = $1 WHERE id = $2`,
+            [cancellationFee, booking.id]
+          );
+        }
+
+        await client.query(
+          `UPDATE inventory_units u SET status = 'available'
+           FROM inventory_batches b, booking_items bi
+           WHERE u.batch_id = b.id AND bi.batch_id = b.id AND bi.booking_id = $1
+             AND u.status = 'rented'`,
+          [booking.id]
+        );
+
+        await client.query(
+          `INSERT INTO audit_log (user_id, action, target_table, target_id, details)
+           VALUES ($1, 'bulk_cancelled_booking', 'bookings', $2, $3)`,
+          [req.user.sub, booking.id, JSON.stringify({ days_until_event: daysUntilEvent, refund_qualified: qualifiesForRefund, cancellation_fee_amount: cancellationFee })]
+        );
+      }
+    }
+
+    if (status === 'no_show') {
+      for (const bookingId of validIds) {
+        const { rows: bookingRows } = await client.query('SELECT * FROM bookings WHERE id = $1', [bookingId]);
+        const booking = bookingRows[0];
+        if (!booking) continue;
+
+        const { rows: settingsRows } = await client.query('SELECT no_show_fee_percent FROM business_settings WHERE id = 1');
+        const feePercent = Number(settingsRows[0]?.no_show_fee_percent ?? 100);
+        const noShowFee = round2((Number(booking.deposit_paid || 0) * feePercent) / 100);
+
+        if (noShowFee > 0) {
+          await client.query(
+            `UPDATE bookings SET cancellation_fee_amount = $1 WHERE id = $2`,
+            [noShowFee, booking.id]
+          );
+        }
+
+        await client.query(
+          `UPDATE inventory_units u SET status = 'available'
+           FROM inventory_batches b, booking_items bi
+           WHERE u.batch_id = b.id AND bi.batch_id = b.id AND bi.booking_id = $1
+             AND u.status = 'rented'`,
+          [booking.id]
+        );
+
+        await client.query(
+          `INSERT INTO audit_log (user_id, action, target_table, target_id, details)
+           VALUES ($1, 'bulk_marked_no_show', 'bookings', $2, $3)`,
+          [req.user.sub, booking.id, JSON.stringify({ no_show_fee_amount: noShowFee })]
+        );
+      }
+    }
+
+    if (status === 'completed') {
+      for (const bookingId of validIds) {
+        const { rows: bookingRows } = await client.query('SELECT * FROM bookings WHERE id = $1', [bookingId]);
+        const booking = bookingRows[0];
+        if (!booking) continue;
+
+        const { rows: scanRows } = await client.query(
+          `SELECT COALESCE(SUM(scanned_out_count), 0) AS scanned_out_count,
+                  COALESCE(SUM(scanned_in_count), 0) AS scanned_in_count
+           FROM booking_scan_summary WHERE booking_id = $1`,
+          [booking.id]
+        );
+        const scannedOut = Number(scanRows[0]?.scanned_out_count || 0);
+        const scannedIn = Number(scanRows[0]?.scanned_in_count || 0);
+        if (scannedOut > 0 && scannedIn < scannedOut) {
+          continue;
+        }
+
+        await runEarningsSplit(client, booking.id);
+        await runLoyaltyTrigger(client, booking.customer_id);
+        await client.query(`UPDATE bookings SET completed_at = now() WHERE id = $1`, [booking.id]);
+        await client.query(
+          `UPDATE inventory_units u SET status = 'available'
+           FROM inventory_batches b, booking_items bi
+           WHERE u.batch_id = b.id AND bi.batch_id = b.id AND bi.booking_id = $1
+             AND u.status = 'rented'`,
+          [booking.id]
+        );
+        await client.query(
+          `INSERT INTO audit_log (user_id, action, target_table, target_id, details)
+           VALUES ($1, 'bulk_completed_booking', 'bookings', $2, NULL)`,
+          [req.user.sub, booking.id]
+        );
+      }
+    }
+
+    await client.query('COMMIT');
+
+    const io = req.app.get('io');
+    for (const booking of updatedRows) {
+      broadcast(io, `calendar:${booking.event_date}`, 'availability_changed', { event_date: booking.event_date });
+      broadcast(io, 'admin_room', 'booking_updated', { booking_id: booking.id, status });
+      notifyBookingStatusChange(booking.id, status).catch((err) => console.error('[notifyBookingStatusChange failed]', err.message));
+    }
+
+    res.json({
+      updated: updatedRows.map((row) => ({ id: row.id, status: row.status })),
+      requested_status: status,
+      ignored: currentRows.filter((row) => !allowedFrom.includes(row.status)).map((row) => ({ id: row.id, current_status: row.status })),
+    });
+  } catch (err) {
+    await client.query('ROLLBACK');
+    console.error(err);
+    res.status(500).json({ error: 'Bulk status update failed' });
+  } finally {
+    client.release();
+  }
+});
+
 router.get('/:id', requireAuth, async (req, res) => {
   const { rows } = await pool.query(
     `SELECT b.*, c.name AS customer_name, c.contact_number AS customer_contact_number,
@@ -570,6 +821,11 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
 // with POST /payments/proof.
 router.patch('/:id/payment', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
   const { proof_of_payment_url, deposit_paid, damage_deposit, payment_method } = req.body;
+  const isCustomerSubmission = req.user.role === 'customer';
+
+  if (isCustomerSubmission && !proof_of_payment_url) {
+    return res.status(400).json({ error: 'Payment proof is required for customer payment submissions' });
+  }
 
   if (payment_method != null && !['gcash', 'maya', 'bank_transfer'].includes(payment_method)) {
     return res.status(400).json({ error: "payment_method must be 'gcash', 'maya', or 'bank_transfer'" });
@@ -595,9 +851,13 @@ router.patch('/:id/payment', requireAuth, requireRole('customer', 'admin'), asyn
        deposit_paid = COALESCE($2, deposit_paid),
        damage_deposit = COALESCE($3, damage_deposit),
        payment_method = COALESCE($4, payment_method),
-       payment_status = 'paid'
+       payment_status = $7,
+       payment_rejection_note = NULL,
+       payment_verified_at = CASE WHEN $7 = 'paid' THEN now() ELSE NULL END,
+       payment_verified_by = CASE WHEN $7 = 'paid' THEN $8 ELSE NULL END
      WHERE id = $5 AND status = ANY($6::text[]) RETURNING *`,
-    [proof_of_payment_url, deposit_paid, damage_deposit, payment_method, req.params.id, PAYMENT_ELIGIBLE_STATUSES]
+    [proof_of_payment_url, deposit_paid, damage_deposit, payment_method, req.params.id, PAYMENT_ELIGIBLE_STATUSES,
+      isCustomerSubmission ? 'pending_verification' : 'paid', isCustomerSubmission ? null : req.user.sub]
   );
   if (!rows[0]) {
     return res.status(409).json({ error: 'Booking is not yet confirmed by admin' });
@@ -609,7 +869,7 @@ router.patch('/:id/payment', requireAuth, requireRole('customer', 'admin'), asyn
   // Best-effort email/SMS letting the customer know their payment proof
   // came through — never blocks the response if it fails (see notifySafely
   // in services/notification-triggers.js).
-  if (rows[0].deposit_paid) {
+  if (rows[0].deposit_paid && rows[0].payment_status === 'paid') {
     notifyPaymentReceived(rows[0].id, rows[0].deposit_paid).catch((err) =>
       console.error('[notifyPaymentReceived failed]', err.message)
     );
@@ -711,6 +971,19 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
         return res.status(409).json({
           error: 'A confirmation call must be logged (PATCH /:id/call-confirmation) before this booking can be approved.',
         });
+      }
+
+      if (current.fulfillment_method === 'delivery' && current.delivery_safety_status !== 'safe') {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          error: 'The delivery location must be reviewed and marked safe before this booking can be approved.',
+        });
+      }
+
+      if (current.fulfillment_method === 'delivery' && !current.delivery_address &&
+          (current.delivery_lat == null || current.delivery_lng == null)) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({ error: 'A delivery address or map pin is required before approval.' });
       }
 
       if (!payment_method || !ALLOWED_PAYMENT_METHODS.includes(payment_method)) {
@@ -954,6 +1227,56 @@ router.patch('/:id/reject', requireAuth, requireRole('admin'), async (req, res) 
   }
 });
 
+// ---------- PATCH /bookings/:id/location-safety — admin safety gate ----------
+// This is deliberately separate from the customer call confirmation: the
+// operator must inspect the pinned/address location and decide whether the
+// delivery crew can safely reach and work there.
+router.patch('/:id/location-safety', requireAuth, requireRole('admin'), async (req, res) => {
+  const { decision, notes } = req.body || {};
+  if (!['safe', 'unsafe', 'needs_review'].includes(decision)) {
+    return res.status(400).json({ error: "decision must be 'safe', 'unsafe', or 'needs_review'" });
+  }
+
+  const { rows: bookingRows } = await pool.query(
+    `SELECT delivery_address, delivery_lat, delivery_lng
+     FROM bookings
+     WHERE id = $1 AND fulfillment_method = 'delivery'
+       AND status IN ('inquiry', 'pending_review')`,
+    [req.params.id]
+  );
+  if (!bookingRows[0]) return res.status(404).json({ error: 'Delivery booking not found or no longer awaiting review.' });
+  if (decision === 'safe' && !bookingRows[0].delivery_address &&
+      (bookingRows[0].delivery_lat == null || bookingRows[0].delivery_lng == null)) {
+    return res.status(400).json({ error: 'A delivery address or map pin is required before marking the location safe.' });
+  }
+  if (decision !== 'safe' && (!notes || !notes.trim())) {
+    return res.status(400).json({ error: 'A note is required when a location is unsafe or needs more review.' });
+  }
+
+  const { rows } = await pool.query(
+    `UPDATE bookings
+     SET delivery_safety_status = $1,
+         delivery_safety_notes = $2,
+         delivery_safety_reviewed_at = now(),
+         delivery_safety_reviewed_by = $3
+     WHERE id = $4 AND fulfillment_method = 'delivery' AND status IN ('inquiry', 'pending_review')
+     RETURNING *`,
+    [decision, typeof notes === 'string' ? notes.trim() || null : null, req.user.sub, req.params.id]
+  );
+  if (!rows[0]) {
+    const { rows: currentRows } = await pool.query('SELECT id, status, fulfillment_method FROM bookings WHERE id = $1', [req.params.id]);
+    if (!currentRows[0]) return res.status(404).json({ error: 'Booking not found' });
+    return res.status(409).json({ error: 'Only delivery bookings awaiting review can receive a safety decision.' });
+  }
+
+  await pool.query(
+    `INSERT INTO audit_log (user_id, action, target_table, target_id, details)
+     VALUES ($1, 'reviewed_delivery_safety', 'bookings', $2, $3)`,
+    [req.user.sub, rows[0].id, JSON.stringify({ decision, notes: rows[0].delivery_safety_notes })]
+  );
+  res.json(rows[0]);
+});
+
 // ---------- PATCH /bookings/:id/call-confirmation — admin logs a confirmation call ----------
 // Lightweight checkpoint, not a hard gate: records that admin actually
 // called the customer to confirm order details before approving the
@@ -1021,6 +1344,24 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
       return res.status(409).json({
         error: `Cannot move booking to '${status}' from its current status ('${currentRows[0].status}'). Expected one of: ${allowedFrom[status].join(', ')}.`,
       });
+    }
+
+    if (status === 'completed') {
+      const { rows: scanRows } = await client.query(
+        `SELECT COALESCE(SUM(scanned_out_count), 0) AS scanned_out_count,
+                COALESCE(SUM(scanned_in_count), 0) AS scanned_in_count
+         FROM booking_scan_summary
+         WHERE booking_id = $1`,
+        [booking.id]
+      );
+      const scannedOut = Number(scanRows[0]?.scanned_out_count || 0);
+      const scannedIn = Number(scanRows[0]?.scanned_in_count || 0);
+      if (scannedOut > 0 && scannedIn < scannedOut) {
+        await client.query('ROLLBACK');
+        return res.status(409).json({
+          error: `Cannot complete booking: ${scannedOut - scannedIn} scanned item(s) are still missing from the return count.`,
+        });
+      }
     }
 
     let earnings = [];

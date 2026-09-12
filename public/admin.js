@@ -13,6 +13,7 @@ const state = {
   cache: { owners: null, staff: null, itemTypes: null, bookings: null },
   socket: null,
 };
+let twoFactorChallengeToken = null;
 
 function authHeaders() {
   return state.accessToken ? { Authorization: `Bearer ${state.accessToken}` } : {};
@@ -302,6 +303,8 @@ async function viewDashboard(root) {
   const today = todayISO();
   const pending = bookings.filter((b) => b.status === 'pending_review');
   const jobsToday = bookings.filter((b) => b.event_date?.slice(0, 10) === today && ['confirmed', 'ongoing'].includes(b.status));
+  const paymentProofsPending = bookings.filter((b) => b.payment_status === 'pending_verification');
+  const refundsPending = bookings.filter((b) => b.payment_status === 'refund_pending');
   const unreadChats = chatInbox.reduce((sum, t) => sum + Number(t.unread_count || 0), 0);
 
   // Low stock: any item type where 7-day-lookahead availability is thin.
@@ -340,6 +343,16 @@ async function viewDashboard(root) {
         <span class="label">Unread chat messages</span>
         <span class="figure ${unreadChats ? 'hot' : 'zero'}">${unreadChats}</span>
         <a class="jump" data-jump="chat">view →</a>
+      </div>
+      <div class="manifest-line">
+        <span class="label">Payment proofs to review</span>
+        <span class="figure ${paymentProofsPending.length ? 'hot' : 'zero'}">${paymentProofsPending.length}</span>
+        <a class="jump" data-jump="bookings" data-tab="">view →</a>
+      </div>
+      <div class="manifest-line">
+        <span class="label">Refunds pending</span>
+        <span class="figure ${refundsPending.length ? 'hot' : 'zero'}">${refundsPending.length}</span>
+        <a class="jump" data-jump="bookings" data-tab="">view →</a>
       </div>
     </div>
 
@@ -417,20 +430,67 @@ async function viewBookings(root, params = {}) {
   async function loadTab(tab) {
     const path = tab ? `/bookings?status=${tab}` : '/bookings';
     const rows = await api(path);
-    document.getElementById('booking-table').innerHTML = table(
-      ['ID', 'Event date', 'Customer', 'Status', 'Payment', 'Total due'],
-      rows,
-      (b) => `<tr data-id="${b.id}">
-        <td class="mono">#${b.id}</td>
-        <td>${fmtDate(b.event_date)}</td>
-        <td>${esc(b.customer_name)}</td>
-        <td>${statusBadge(b.status)}</td>
-        <td>${esc(b.payment_status)}</td>
-        <td class="money">${money(b.total_due)}</td>
-      </tr>`
-    );
+    const bulkStatusOptions = ['ongoing', 'completed', 'cancelled', 'no_show']
+      .map((status) => `<option value="${status}">${status.replace('_', ' ')}</option>`)
+      .join('');
+    document.getElementById('booking-table').innerHTML = `
+      <div class="action-row" style="margin:10px 0 14px; align-items:center; gap:8px; flex-wrap:wrap;">
+        <label style="font-size:12px; color:var(--muted);"><input type="checkbox" id="booking-select-all" /> Select all</label>
+        <select id="booking-bulk-status" style="min-width:150px;">
+          <option value="">Bulk action…</option>
+          ${bulkStatusOptions}
+        </select>
+        <button class="btn small" id="booking-bulk-apply" type="button">Apply to selected</button>
+      </div>
+      ${table(
+        ['Select', 'ID', 'Event date', 'Customer', 'Status', 'Payment', 'Total due'],
+        rows,
+        (b) => `<tr data-id="${b.id}">
+          <td><input type="checkbox" class="booking-bulk-checkbox" value="${b.id}" /></td>
+          <td class="mono">#${b.id}</td>
+          <td>${fmtDate(b.event_date)}</td>
+          <td>${esc(b.customer_name)}</td>
+          <td>${statusBadge(b.status)}</td>
+          <td>${esc(b.payment_status)}</td>
+          <td class="money">${money(b.total_due)}</td>
+        </tr>`
+      )}
+    `;
+
+    document.getElementById('booking-select-all')?.addEventListener('change', (e) => {
+      const checked = e.target.checked;
+      document.querySelectorAll('.booking-bulk-checkbox').forEach((box) => { box.checked = checked; });
+    });
+
+    document.getElementById('booking-bulk-apply')?.addEventListener('click', async () => {
+      const status = document.getElementById('booking-bulk-status')?.value;
+      const ids = [...document.querySelectorAll('.booking-bulk-checkbox:checked')].map((box) => Number(box.value));
+      if (!status) {
+        toast('Choose a bulk status first.', 'error');
+        return;
+      }
+      if (!ids.length) {
+        toast('Select at least one booking first.', 'error');
+        return;
+      }
+
+      try {
+        const result = await api('/bookings/bulk-status', {
+          method: 'PATCH',
+          body: { ids, status },
+        });
+        toast(`Updated ${result.updated.length} booking(s).`, 'ok');
+        loadTab(tab);
+      } catch (err) {
+        toast(err.message || 'Bulk update failed.', 'error');
+      }
+    });
+
     document.querySelectorAll('#booking-table tr[data-id]').forEach((tr) =>
-      tr.addEventListener('click', () => openBookingDrawer(Number(tr.dataset.id)))
+      tr.addEventListener('click', (event) => {
+        if (event.target.closest('input[type="checkbox"]')) return;
+        openBookingDrawer(Number(tr.dataset.id));
+      })
     );
   }
 
@@ -483,6 +543,34 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     </div>`;
   }).join('') || `<div class="empty">No staff assigned yet.</div>`;
 
+  const refundPanel = (b.payment_status === 'refund_pending' || b.payment_status === 'refunded') ? `
+    <hr class="divider" />
+    <h3 style="font-size:14px;">Refund status</h3>
+    <div class="panel" style="margin:0;">
+      <p class="hint">${b.payment_status === 'refund_pending' ? 'Refund waiting to be processed.' : 'Refund already processed.'}</p>
+      <div class="kv">
+        <span class="k">Current payment status</span><span class="v">${esc(b.payment_status)}</span>
+        <span class="k">Deposit paid</span><span class="v money">${money(b.deposit_paid)}</span>
+        <span class="k">Cancellation fee held</span><span class="v money">${money(b.cancellation_fee_amount)}</span>
+      </div>
+      ${b.payment_status === 'refund_pending' ? `
+        <div class="inline-form">
+          <div><label>Refund amount ₱</label><input type="number" id="refund-amount" min="0" step="0.01" value="${Number(b.deposit_paid || 0) - Number(b.cancellation_fee_amount || 0)}" /></div>
+          <div><label>Method</label><select id="refund-method">
+            <option value="gcash">GCash</option>
+            <option value="maya">Maya</option>
+            <option value="bank_transfer">Bank transfer</option>
+            <option value="cash">Cash</option>
+            <option value="other">Other</option>
+          </select></div>
+          <div><label>Reference</label><input type="text" id="refund-reference" placeholder="e.g. 123456789" /></div>
+        </div>
+        <label>Notes</label>
+        <textarea id="refund-notes" placeholder="Optional refund notes"></textarea>
+        <div class="action-row"><button class="btn good" id="record-refund-btn">Record refund</button></div>
+      ` : ''}
+    </div>` : '';
+
   // "Call customer" checklist — only relevant before a booking has been
   // decided on (matches the window PATCH /:id/call-confirmation accepts).
   const callSection = (b.status === 'inquiry' || b.status === 'pending_review') ? `
@@ -497,6 +585,25 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     <label>Notes (what was discussed/negotiated — optional)</label>
     <textarea id="call-notes-input" placeholder="e.g. confirmed guest count, wants delivery by 2pm">${esc(b.call_notes || '')}</textarea>
     <div class="action-row"><button class="btn" id="mark-called-btn">Mark as called</button></div>
+    <hr class="divider" />` : '';
+
+  const safetySection = b.fulfillment_method === 'delivery' && (b.status === 'inquiry' || b.status === 'pending_review') ? `
+    <h3 style="font-size:14px;">Delivery location safety</h3>
+    <p class="hint">Check the pin/address before assigning a crew. Confirm road access, parking, terrain, and whether the crew can safely load and unload there.</p>
+    ${b.delivery_lat != null && b.delivery_lng != null
+      ? `<div id="delivery-safety-map" style="height:220px; margin:10px 0; border:1px solid var(--line); border-radius:8px;"></div>
+         <a class="jump" href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${b.delivery_lat},${b.delivery_lng}`)}" target="_blank" rel="noopener">Open destination in Google Maps</a>`
+      : '<p class="hint weather-flag-warning">No map pin is saved. Verify the typed address carefully before accepting delivery.</p>'}
+    <div class="kv">
+      <span class="k">Current decision</span><span class="v">${esc((b.delivery_safety_status || 'pending').replace('_', ' '))}</span>
+      <span class="k">Notes</span><span class="v">${esc(b.delivery_safety_notes || 'None')}</span>
+    </div>
+    <textarea id="safety-notes-input" placeholder="e.g. narrow road, confirm parking with customer">${esc(b.delivery_safety_notes || '')}</textarea>
+    <div class="action-row">
+      <button class="btn good" id="mark-location-safe-btn">Mark location safe</button>
+      <button class="btn danger" id="mark-location-unsafe-btn">Decline location</button>
+      <button class="btn" id="mark-location-review-btn">Needs more review</button>
+    </div>
     <hr class="divider" />` : '';
 
   // Rejecting requires a reason (PATCH /:id/reject 400s without one, and
@@ -525,7 +632,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
       ? qrCodes.map((q) => `<option value="${q.id}">${esc(q.provider)}${q.account_name ? ` — ${esc(q.account_name)}` : ''}</option>`).join('')
       : '<option value="">No active QR codes — add one under Settings first</option>';
     actions = `
-      ${callSection}
+      ${callSection}${safetySection}
       <label>Review notes (internal only)</label>
       <textarea id="review-notes" placeholder="e.g. checked address, no issues"></textarea>
       <hr class="divider" />
@@ -550,12 +657,12 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
         </div>` : ''}
       </div>
       <p class="hint">Item subtotal ${money(b.subtotal)}${b.fulfillment_method === 'delivery' ? ' + delivery fee' : ''}${Number(b.labor_fee) > 0 ? ` + labor fee ${money(b.labor_fee)}` : ''} — total due is recalculated by the server when you approve.</p>
-      ${!b.call_confirmed_at ? `
+      ${!b.call_confirmed_at || (b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe') ? `
       <div class="call-warning weather-flag-warning" id="approve-call-warning" style="margin:8px 0;">
-        ⚠️ No confirmation call logged yet — approval requires a logged call.
+        ⚠️ ${!b.call_confirmed_at ? 'Log a confirmation call' : ''}${!b.call_confirmed_at && b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe' ? ' and ' : ''}${b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe' ? 'mark the delivery location safe' : ''} before approval.
       </div>` : ''}
       <div class="action-row">
-        <button class="btn good" id="approve-btn" ${!b.call_confirmed_at ? 'disabled title="Log a confirmation call first"' : ''}>Approve booking</button>
+        <button class="btn good" id="approve-btn" ${!b.call_confirmed_at || (b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe') ? 'disabled title="Complete the call and location-safety review first"' : ''}>Approve booking</button>
       </div>
       ${rejectSection}`;
   } else if (b.status === 'inquiry') {
@@ -648,7 +755,18 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     <div class="action-row">
       <button class="btn" id="print-quotation-btn">${b.payment_status === 'paid' ? 'Print receipt' : 'Print quotation'}</button>
     </div>
+    ${b.payment_status === 'pending_verification' ? `
+      <div class="panel" style="margin-top:10px;">
+        <strong>Payment proof awaiting review</strong>
+        <p class="hint">The customer uploaded proof, but payment is not recorded as paid until you verify it.</p>
+        <textarea id="payment-rejection-note" placeholder="Required only when rejecting the proof"></textarea>
+        <div class="action-row">
+          <button class="btn good" id="verify-payment-btn">Verify payment</button>
+          <button class="btn danger" id="reject-payment-btn">Reject proof</button>
+        </div>
+      </div>` : ''}
     <div id="booking-weather-note" style="margin:6px 0;"></div>
+    ${refundPanel}
 
     <hr class="divider" />
     <h3 style="font-size:14px;">Items</h3>
@@ -665,6 +783,23 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     <hr class="divider" />
     ${actions}
   `);
+
+  if (b.delivery_lat != null && b.delivery_lng != null && typeof L !== 'undefined') {
+    window.bookingSafetyMapInstance?.remove();
+    const mapEl = document.getElementById('delivery-safety-map');
+    if (mapEl) {
+      window.bookingSafetyMapInstance = L.map(mapEl).setView([Number(b.delivery_lat), Number(b.delivery_lng)], 16);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(window.bookingSafetyMapInstance);
+      L.marker([Number(b.delivery_lat), Number(b.delivery_lng)]).addTo(window.bookingSafetyMapInstance).bindPopup('Customer delivery location').openPopup();
+      if (businessSettings.business_lat != null && businessSettings.business_lng != null) {
+        const shopPoint = [Number(businessSettings.business_lat), Number(businessSettings.business_lng)];
+        L.marker(shopPoint).addTo(window.bookingSafetyMapInstance).bindPopup('Shop / warehouse');
+        const radiusKm = Number(businessSettings.max_delivery_radius_km) || 20;
+        L.circle(shopPoint, { radius: radiusKm * 1000, color: '#d97706', fillOpacity: 0.06 }).addTo(window.bookingSafetyMapInstance);
+        window.bookingSafetyMapInstance.fitBounds([shopPoint, [Number(b.delivery_lat), Number(b.delivery_lng)]], { padding: [30, 30] });
+      }
+    }
+  }
 
   document.querySelectorAll('.stage-photo-link').forEach((a) =>
     a.addEventListener('click', (e) => {
@@ -705,6 +840,9 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
       amountPaid: b.payment_status === 'paid' ? b.deposit_paid || b.total_due : null,
     });
   });
+  document.getElementById('verify-payment-btn')?.addEventListener('click', () => verifyPayment(b.id, 'approve'));
+  document.getElementById('reject-payment-btn')?.addEventListener('click', () => verifyPayment(b.id, 'reject'));
+  document.getElementById('record-refund-btn')?.addEventListener('click', () => recordRefund(b.id));
 
   // Weather advisory (new feature) — helps admin decide on tent add-ons,
   // crew prep, etc. while reviewing/managing a booking.
@@ -738,6 +876,9 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
   });
   rejectBtn?.addEventListener('click', () => rejectBooking(b.id, rejectReasonInput.value.trim()));
   document.getElementById('mark-called-btn')?.addEventListener('click', () => markCallConfirmed(b.id));
+  document.getElementById('mark-location-safe-btn')?.addEventListener('click', () => reviewLocationSafety(b.id, 'safe'));
+  document.getElementById('mark-location-unsafe-btn')?.addEventListener('click', () => reviewLocationSafety(b.id, 'unsafe'));
+  document.getElementById('mark-location-review-btn')?.addEventListener('click', () => reviewLocationSafety(b.id, 'needs_review'));
   document.getElementById('mark-ongoing-btn')?.addEventListener('click', () => setBookingStatus(b.id, 'ongoing'));
   document.getElementById('mark-completed-btn')?.addEventListener('click', () => setBookingStatus(b.id, 'completed'));
   document.getElementById('mark-cancelled-btn')?.addEventListener('click', () => setBookingStatus(b.id, 'cancelled'));
@@ -752,6 +893,16 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
   document.getElementById('log-damage-btn')?.addEventListener('click', () => logDamage(b.id));
   document.getElementById('close-damage-window-btn')?.addEventListener('click', () => closeDamageWindow(b.id));
   document.querySelectorAll('#damage-reports-list [data-damage-id]').forEach(wireDamageReportRow);
+}
+
+async function reviewLocationSafety(id, decision) {
+  const notes = document.getElementById('safety-notes-input')?.value || null;
+  try {
+    await api(`/bookings/${id}/location-safety`, { method: 'PATCH', body: { decision, notes } });
+    toast(`Delivery location marked ${decision.replace('_', ' ')}.`, decision === 'safe' ? 'ok' : '');
+    invalidateBookings();
+    await openBookingDrawer(id);
+  } catch (err) { toast(err.message, 'err'); }
 }
 
 async function markCallConfirmed(id) {
@@ -789,6 +940,49 @@ async function reviewBooking(id, decision) {
     reRenderCurrentView();
   } catch (err) { toast(err.message, 'err'); }
 }
+
+async function verifyPayment(id, decision) {
+  const rejection_note = document.getElementById('payment-rejection-note')?.value || null;
+  try {
+    await api(`/payments/${id}/verify`, { method: 'PATCH', body: { decision, rejection_note } });
+    toast(decision === 'approve' ? 'Payment verified.' : 'Payment proof rejected.', decision === 'approve' ? 'ok' : '');
+    invalidateBookings();
+    await openBookingDrawer(id);
+  } catch (err) { toast(err.message, 'err'); }
+}
+
+async function recordRefund(bookingId) {
+  const amountInput = document.getElementById('refund-amount');
+  const methodInput = document.getElementById('refund-method');
+  const referenceInput = document.getElementById('refund-reference');
+  const notesInput = document.getElementById('refund-notes');
+  const amount = Number(amountInput?.value ?? 0);
+  const method = methodInput?.value || 'gcash';
+
+  if (!Number.isFinite(amount) || amount <= 0) {
+    toast('Enter a valid refund amount.', 'error');
+    return;
+  }
+
+  try {
+    await api(`/payments/${bookingId}/refund`, {
+      method: 'PATCH',
+      body: {
+        status: 'refunded',
+        amount,
+        method,
+        reference_number: referenceInput?.value || null,
+        notes: notesInput?.value || null,
+      },
+    });
+    toast('Refund recorded.', 'ok');
+    invalidateBookings();
+    await openBookingDrawer(bookingId);
+  } catch (err) {
+    toast(err.message, 'err');
+  }
+}
+
 async function rejectBooking(id, reason) {
   if (!reason) return; // button should already be disabled in this case — belt and suspenders
   try {
@@ -1364,6 +1558,7 @@ async function viewEarnings(root) {
       <div class="inline-form" style="margin-bottom:16px;">
         <div><label>Owner</label><select id="earnings-owner">${owners.map((o) => `<option value="${o.id}">${esc(o.name)}${o.is_active === false ? ' (removed)' : ''}</option>`).join('')}</select></div>
         <button class="btn" id="load-earnings-btn">Load</button>
+        <button class="btn small" id="export-all-pending-payouts-btn">Export pending payouts</button>
       </div>
       <div id="earnings-body"></div>
     </div>
@@ -1422,18 +1617,88 @@ async function viewEarnings(root) {
   }
   refreshInvestmentWarning();
   document.getElementById('load-earnings-btn').addEventListener('click', () => loadOwnerEarnings(Number(document.getElementById('earnings-owner').value)));
+  document.getElementById('export-all-pending-payouts-btn')?.addEventListener('click', async () => {
+    try {
+      await exportPendingOwnerPayoutsCsv();
+      toast('Pending payouts exported.', 'ok');
+    } catch (err) {
+      toast(err.message || 'Could not export pending payouts.', 'error');
+    }
+  });
   if (owners[0]) loadOwnerEarnings(owners[0].id);
+}
+
+function exportOwnerEarningsCsv(ownerId, data) {
+  const rows = [['Booking', 'Type', 'Date', 'Order gross', 'Op. cost', 'Mgmt fee', 'Inv. %', 'Inv. share', 'Net', 'Payout status', 'Explanation']].concat(
+    (data.transactions || []).map((t) => [
+      `#${t.booking_id}`,
+      t.entry_type === 'personal_fee_income' ? 'Late/cleaning fee' : 'Investment share',
+      t.event_date || '',
+      String(t.order_gross ?? ''),
+      String(t.operational_cost ?? ''),
+      String(t.management_fee_amount ?? ''),
+      t.investment_percent_used != null ? String(t.investment_percent_used) : '',
+      String(t.investment_share_amount ?? ''),
+      String(t.net_amount ?? ''),
+      String(t.payout_status || ''),
+      String(t.explanation || ''),
+    ])
+  );
+  const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `owner-${ownerId}-earnings.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+async function exportPendingOwnerPayoutsCsv() {
+  const owners = await api('/owners');
+  const rows = [['Owner', 'Booking', 'Date', 'Entry type', 'Net', 'Payout status', 'Explanation']];
+
+  for (const owner of owners.filter((o) => o.is_active !== false)) {
+    const data = await api(`/owners/${owner.id}/earnings`);
+    (data.transactions || [])
+      .filter((t) => t.payout_status === 'pending')
+      .forEach((t) => {
+        rows.push([
+          owner.name,
+          `#${t.booking_id}`,
+          t.event_date || '',
+          t.entry_type === 'personal_fee_income' ? 'Late/cleaning fee' : 'Investment share',
+          String(t.net_amount ?? ''),
+          'pending',
+          String(t.explanation || ''),
+        ]);
+      });
+  }
+
+  const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'pending-owner-payouts.csv';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
 async function loadOwnerEarnings(ownerId) {
   const body = document.getElementById('earnings-body');
   body.innerHTML = `<div class="empty">Loading…</div>`;
   const data = await api(`/owners/${ownerId}/earnings`);
+  const pendingIds = (data.transactions || []).filter((t) => t.payout_status === 'pending').map((t) => t.id);
   body.innerHTML = `
     <div class="grid-3" style="margin-bottom:16px;">
       <div class="panel" style="margin-bottom:0;"><div class="hint">Total net earned</div><div class="money good" style="font-size:20px;">${money(data.totals.total_net)}</div></div>
       <div class="panel" style="margin-bottom:0;"><div class="hint">— investment share / — personal fee income</div><div style="font-size:16px;">${money(data.totals.total_investment_share)} / ${money(data.totals.total_personal_fee_income)}</div></div>
       <div class="panel" style="margin-bottom:0;"><div class="hint">Pending payout</div><div class="money" style="font-size:20px;">${money(data.totals.pending_payout)}</div></div>
+    </div>
+    <div class="action-row" style="margin-bottom:12px;">
+      <button class="btn small" id="export-owner-earnings-btn">Export CSV</button>
+      ${pendingIds.length ? `<button class="btn small good" id="mark-all-payouts-btn">Mark all pending as paid</button>` : ''}
     </div>
     ${table(
       ['Booking', 'Type', 'Date', 'Order gross', 'Op. cost', 'Mgmt fee', 'Inv. %', 'Inv. share', 'Net', 'Payout', 'Explanation'],
@@ -1452,6 +1717,20 @@ async function loadOwnerEarnings(ownerId) {
       </tr>`
     )}
   `;
+
+  document.getElementById('export-owner-earnings-btn')?.addEventListener('click', () => exportOwnerEarningsCsv(ownerId, data));
+  document.getElementById('mark-all-payouts-btn')?.addEventListener('click', async () => {
+    try {
+      const pending = (data.transactions || []).filter((t) => t.payout_status === 'pending');
+      if (!pending.length) return;
+      for (const entry of pending) {
+        await api(`/owners/earnings/${entry.id}/payout`, { method: 'PATCH' });
+      }
+      toast(`Marked ${pending.length} payout${pending.length > 1 ? 's' : ''} as paid.`, 'ok');
+      loadOwnerEarnings(ownerId);
+    } catch (err) { toast(err.message, 'err'); }
+  });
+
   body.querySelectorAll('.mark-paid-btn').forEach((btn) => {
     const tr = btn.closest('tr');
     btn.addEventListener('click', async () => {
@@ -1521,6 +1800,97 @@ async function viewExpenses(root) {
 // ============================================================
 // REPORTS
 // ============================================================
+
+async function viewAuditLog(root) {
+  root.innerHTML = `
+    <div class="panel">
+      <h3>Audit log</h3>
+      <p class="hint">Every API action and business change is recorded here for review, escalation, and operational accountability.</p>
+      <div class="inline-form">
+        <div><label>Action</label><input type="text" id="audit-action-filter" placeholder="e.g. PATCH /bookings" /></div>
+        <div><label>User id</label><input type="number" id="audit-user-filter" min="1" /></div>
+        <div><label>Table</label><input type="text" id="audit-table-filter" placeholder="e.g. bookings" /></div>
+        <button class="btn primary" id="audit-refresh-btn">Refresh</button>
+        <button class="btn" id="audit-export-btn">Export CSV</button>
+      </div>
+      <div id="audit-log-body"><div class="empty">Loading…</div></div>
+    </div>
+  `;
+
+  function renderAuditDetails(details) {
+    if (!details) return '—';
+    try {
+      const parsed = JSON.parse(details);
+      const compact = typeof parsed === 'string' ? parsed : JSON.stringify(parsed);
+      return compact.length > 220 ? `${compact.slice(0, 220)}…` : compact;
+    } catch {
+      return details.length > 220 ? `${details.slice(0, 220)}…` : details;
+    }
+  }
+
+  async function loadAudit() {
+    const params = new URLSearchParams();
+    const action = document.getElementById('audit-action-filter')?.value.trim();
+    const userId = document.getElementById('audit-user-filter')?.value.trim();
+    const table = document.getElementById('audit-table-filter')?.value.trim();
+    if (action) params.set('action', action);
+    if (userId) params.set('user_id', userId);
+    if (table) params.set('target_table', table);
+    params.set('limit', '100');
+
+    const data = await api(`/audit?${params.toString()}`);
+    const body = document.getElementById('audit-log-body');
+    if (!data.items.length) {
+      body.innerHTML = '<div class="empty">No audit entries matched those filters.</div>';
+      return;
+    }
+
+    body.innerHTML = table(
+      ['Time', 'User', 'Action', 'Target', 'Details'],
+      data.items,
+      (a) => `
+        <tr class="no-hover">
+          <td>${fmtDate(a.created_at)}</td>
+          <td>${esc(a.user_email || `#${a.user_id ?? 'system'}`)}</td>
+          <td>${esc(a.action || '—')}</td>
+          <td>${esc(a.target_table || '—')}${a.target_id != null ? ` #${a.target_id}` : ''}</td>
+          <td>${esc(renderAuditDetails(a.details))}</td>
+        </tr>`
+    );
+  }
+
+  document.getElementById('audit-refresh-btn')?.addEventListener('click', loadAudit);
+  document.getElementById('audit-export-btn')?.addEventListener('click', async () => {
+    const params = new URLSearchParams();
+    const action = document.getElementById('audit-action-filter')?.value.trim();
+    const userId = document.getElementById('audit-user-filter')?.value.trim();
+    const table = document.getElementById('audit-table-filter')?.value.trim();
+    if (action) params.set('action', action);
+    if (userId) params.set('user_id', userId);
+    if (table) params.set('target_table', table);
+    params.set('limit', '500');
+    const data = await api(`/audit?${params.toString()}`);
+    const rows = [['Time', 'User', 'Action', 'Target', 'Details']].concat(
+      data.items.map((a) => [
+        a.created_at,
+        a.user_email || `#${a.user_id ?? 'system'}`,
+        a.action || '',
+        `${a.target_table || ''}${a.target_id != null ? ` #${a.target_id}` : ''}`,
+        a.details || '',
+      ])
+    );
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'audit-log.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  await loadAudit();
+}
 
 async function viewReports(root) {
   root.innerHTML = `<div class="empty">Pulling reports…</div>`;
@@ -1650,6 +2020,111 @@ async function viewReports(root) {
           <td>${c.contact_number ? `<a class="btn small" href="sms:${esc(c.contact_number)}">Text</a>` : (c.email ? `<a class="btn small" href="mailto:${esc(c.email)}">Email</a>` : '')}</td>
         </tr>`
     );
+  });
+}
+
+async function viewGovernance(root) {
+  root.innerHTML = `<div class="empty">Loading governance overview…</div>`;
+  const [users, audit, summary, bookings] = await Promise.all([
+    api('/auth/users'),
+    api('/audit?limit=8'),
+    api('/reports/summary?period=monthly').catch(() => ({ buckets: [] })),
+    api('/bookings').catch(() => []),
+  ]);
+
+  const activeAdmins = users.filter((u) => u.is_active && ['admin', 'superadmin'].includes(u.role)).length;
+  const disabledUsers = users.filter((u) => !u.is_active).length;
+  const latestAudit = audit.items || [];
+  const summaryBuckets = summary.buckets || [];
+  const totalRevenue = summaryBuckets.reduce((sum, b) => sum + Number(b.revenue || 0), 0);
+  const paymentProofsPending = bookings.filter((b) => b.payment_status === 'pending_verification');
+  const refundsPending = bookings.filter((b) => b.payment_status === 'refund_pending');
+  const pendingPayoutValue = bookings.reduce((sum, b) => {
+    const amount = Number(b.deposit_paid || 0);
+    return b.payment_status === 'refund_pending' ? sum + amount : sum;
+  }, 0);
+
+  root.innerHTML = `
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Account governance</h3>
+        <div class="kv">
+          <span class="k">Active admins</span><span class="v">${activeAdmins}</span>
+          <span class="k">Disabled logins</span><span class="v">${disabledUsers}</span>
+          <span class="k">Total accounts</span><span class="v">${users.length}</span>
+          <span class="k">Access level</span><span class="v">${state.user?.role === 'superadmin' ? badge('Superadmin', 'status-confirmed') : badge('Admin', 'status-confirmed')}</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Recent operational risk</h3>
+        <div class="kv">
+          <span class="k">Audit entries</span><span class="v">${latestAudit.length}</span>
+          <span class="k">Last 12 mo revenue</span><span class="v money">${money(totalRevenue)}</span>
+          <span class="k">Review status</span><span class="v">${latestAudit.some((x) => /refund|payout|payment/i.test(x.action || '')) ? badge('Active monitoring', 'risk-watch') : badge('Stable', 'risk-none')}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="panel">
+        <h3>Financial oversight</h3>
+        <div class="kv">
+          <span class="k">Payment proofs pending</span><span class="v">${paymentProofsPending.length}</span>
+          <span class="k">Refunds pending</span><span class="v">${refundsPending.length}</span>
+          <span class="k">Refund exposure</span><span class="v money">${money(pendingPayoutValue)}</span>
+          <span class="k">Owner payout watch</span><span class="v">${pendingPayoutValue > 0 ? badge('Needs review', 'risk-watch') : badge('Clear', 'risk-none')}</span>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Quick actions</h3>
+        <div class="action-row" style="flex-direction:column; align-items:flex-start;">
+          <button class="btn primary" id="governance-audit-export-btn">Export audit CSV</button>
+          <button class="btn" id="governance-export-payouts-btn">Export pending payouts CSV</button>
+          <button class="btn" id="governance-open-accounts-btn">Open accounts</button>
+          <button class="btn" id="governance-open-earnings-btn">Open owner payouts</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Recent audit trail</h3>
+      ${latestAudit.length ? table(
+        ['Time', 'User', 'Action', 'Target'],
+        latestAudit,
+        (a) => `
+          <tr class="no-hover">
+            <td>${fmtDate(a.created_at)}</td>
+            <td>${esc(a.user_email || `#${a.user_id ?? 'system'}`)}</td>
+            <td>${esc(a.action || '—')}</td>
+            <td>${esc(a.target_table || '—')}${a.target_id != null ? ` #${a.target_id}` : ''}</td>
+          </tr>`
+      ) : '<div class="empty">No activity yet.</div>'}
+    </div>
+  `;
+
+  document.getElementById('governance-open-accounts-btn')?.addEventListener('click', () => navigate('accounts'));
+  document.getElementById('governance-open-earnings-btn')?.addEventListener('click', () => navigate('earnings'));
+  document.getElementById('governance-export-payouts-btn')?.addEventListener('click', async () => {
+    try {
+      await exportPendingOwnerPayoutsCsv();
+      toast('Pending payouts exported.', 'ok');
+    } catch (err) {
+      toast(err.message || 'Could not export pending payouts.', 'error');
+    }
+  });
+  document.getElementById('governance-audit-export-btn')?.addEventListener('click', async () => {
+    const data = await api('/audit?limit=500');
+    const rows = [['Time', 'User', 'Action', 'Target', 'Details']].concat(
+      (data.items || []).map((a) => [a.created_at, a.user_email || `#${a.user_id ?? 'system'}`, a.action || '', `${a.target_table || ''}${a.target_id != null ? ` #${a.target_id}` : ''}`, a.details || ''])
+    );
+    const csv = rows.map((r) => r.map((v) => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'governance-audit.csv';
+    a.click();
+    URL.revokeObjectURL(url);
   });
 }
 
@@ -2876,15 +3351,28 @@ async function renderAddons(root) {
 // accounts, and create new ones. Section L: "enable/disable the users."
 // ============================================================
 
-const ROLE_LABELS = { admin: 'Admin', owner: 'Owner', delivery_staff: 'Delivery Staff', customer: 'Customer' };
+const ROLE_LABELS = { admin: 'Admin', superadmin: 'Superadmin', owner: 'Owner', delivery_staff: 'Delivery Staff', customer: 'Customer' };
 
 async function viewAccounts(root) {
   root.innerHTML = `<div class="empty">Loading…</div>`;
-  const [users, owners, staffList, customersList] = await Promise.all([api('/auth/users'), getOwners(), getStaffList(), getCustomersList()]);
+  const [users, owners, staffList, customersList, twoFactorStatus] = await Promise.all([
+    api('/auth/users'), getOwners(), getStaffList(), getCustomersList(), api('/auth/2fa/status').catch(() => ({ enabled: false })),
+  ]);
   const linkedCustomerIds = new Set(users.filter((u) => u.linked_customer_id).map((u) => u.linked_customer_id));
   const unlinkedCustomers = customersList.filter((c) => !linkedCustomerIds.has(c.id));
 
   root.innerHTML = `
+    <div class="panel">
+      <h3>Admin two-factor authentication</h3>
+      <p class="hint">Use an authenticator app for an additional code when signing in to this admin account.</p>
+      <div class="kv"><span class="k">Status</span><span class="v">${twoFactorStatus.enabled ? badge('Enabled', 'status-confirmed') : badge('Not enabled', 'risk-watch')}</span></div>
+      <div class="action-row">
+        ${twoFactorStatus.enabled
+          ? '<button class="btn danger" id="disable-2fa-btn">Disable 2FA</button>'
+          : '<button class="btn primary" id="setup-2fa-btn">Set up authenticator</button>'}
+      </div>
+      <div id="two-factor-setup-result"></div>
+    </div>
     <div class="panel">
       <h3>Create an account</h3>
       <p class="hint">Every login (admin, owner, delivery staff) is created here. Customers self-register on the booking site, but you can also create one manually.</p>
@@ -2892,6 +3380,7 @@ async function viewAccounts(root) {
         <div><label>Role</label>
           <select id="new-user-role">
             <option value="admin">Admin</option>
+            <option value="superadmin">Superadmin</option>
             <option value="owner">Owner</option>
             <option value="delivery_staff">Delivery Staff</option>
             <option value="customer">Customer</option>
@@ -2920,6 +3409,40 @@ async function viewAccounts(root) {
         </tr>`)}
     </div>
   `;
+
+  document.getElementById('setup-2fa-btn')?.addEventListener('click', async () => {
+    try {
+      const setup = await api('/auth/2fa/setup', { method: 'POST', body: {} });
+      document.getElementById('two-factor-setup-result').innerHTML = `
+        <p class="hint">Add this secret to your authenticator app, then enter the generated six-digit code to confirm.</p>
+        <div id="two-factor-qr" style="margin:10px 0;"></div>
+        <label>Secret</label><input value="${esc(setup.secret)}" readonly />
+        <label>Confirmation code</label><input id="two-factor-enable-code" inputmode="numeric" maxlength="6" />
+        <button class="btn good" id="enable-2fa-btn">Enable 2FA</button>`;
+      if (typeof window.qrcode === 'function') {
+        const qr = window.qrcode(0, 'M');
+        qr.addData(setup.otpauth_uri);
+        qr.make();
+        document.getElementById('two-factor-qr').innerHTML = qr.createSvgTag(4, 8);
+      }
+      document.getElementById('enable-2fa-btn').addEventListener('click', async () => {
+        try {
+          await api('/auth/2fa/enable', { method: 'POST', body: { code: document.getElementById('two-factor-enable-code').value } });
+          toast('Admin 2FA enabled.', 'ok');
+          viewAccounts(root);
+        } catch (err) { toast(err.message, 'err'); }
+      });
+    } catch (err) { toast(err.message, 'err'); }
+  });
+  document.getElementById('disable-2fa-btn')?.addEventListener('click', async () => {
+    const code = prompt('Enter your current authenticator code to disable 2FA:');
+    if (!code) return;
+    try {
+      await api('/auth/2fa/disable', { method: 'POST', body: { code } });
+      toast('Admin 2FA disabled.', 'ok');
+      viewAccounts(root);
+    } catch (err) { toast(err.message, 'err'); }
+  });
 
   function populateLinkedOptions() {
     const role = document.getElementById('new-user-role').value;
@@ -3107,7 +3630,7 @@ async function viewReviews(root) {
 const VIEWS = {
   dashboard: viewDashboard, bookings: viewBookings, inventory: viewInventory,
   customers: viewCustomers, staff: viewStaff, earnings: viewEarnings,
-  expenses: viewExpenses, reports: viewReports, waitlist: viewWaitlist, chat: viewChat, settings: viewSettings,
+  expenses: viewExpenses, reports: viewReports, governance: viewGovernance, waitlist: viewWaitlist, audit: viewAuditLog, chat: viewChat, settings: viewSettings,
   accounts: viewAccounts,
   guestcount: viewGuestCountRules, seasonal: viewSeasonalPricing, blackout: viewBlackoutDates, packages: viewPackages,
   addons: viewAddons, zones: viewDeliveryZones, paymentqr: viewPaymentQr, location: viewShopLocation,
@@ -3124,7 +3647,9 @@ const TITLES = {
   earnings: ['Earnings', 'Per-owner splits and payout tracking'],
   expenses: ['Expenses', 'Repairs, fuel, and other bookkeeping'],
   reports: ['Reports', 'Revenue, retention, and profit at a glance'],
+  governance: ['Governance', 'Superadmin controls, risk checks, and operational oversight'],
   waitlist: ['Waitlist', 'Customers waiting for stock to free up'],
+  audit: ['Audit Log', 'Review every action taken across the business'],
   chat: ['Chat Inbox', 'All customer conversations'],
   settings: ['Terms & Deposits', 'Deposit %, damage deposit, rental window, and cancellation policy'],
   accounts: ['Accounts', 'Create accounts and enable/disable login access'],
@@ -3264,6 +3789,7 @@ function routeForRole(role) {
     customer: { path: '/', prefix: '' },
     owner: { path: '/owner', prefix: 'owner_' },
     admin: { path: '/admin', prefix: 'admin_' },
+    superadmin: { path: '/admin', prefix: 'admin_' },
     delivery_staff: { path: '/delivery', prefix: 'delivery_' },
   }[role];
 }
@@ -3283,7 +3809,15 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   const password = document.getElementById('login-password').value;
   try {
     const data = await api('/auth/login', { method: 'POST', body: { email, password } });
-    if (data.user.role !== 'admin') {
+    if (data.requiresTwoFactor) {
+      twoFactorChallengeToken = data.challengeToken;
+      document.getElementById('login-form').classList.add('hidden');
+      document.getElementById('forgot-form').classList.add('hidden');
+      document.getElementById('two-factor-form').classList.remove('hidden');
+      document.getElementById('two-factor-code').focus();
+      return;
+    }
+    if (!['admin', 'superadmin'].includes(data.user.role)) {
       redirectToRolePortal(data);
       return;
     }
@@ -3292,6 +3826,30 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
   } catch (err) {
     showLogin(err.message);
   }
+});
+
+document.getElementById('two-factor-form').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('two-factor-error');
+  errorEl.textContent = '';
+  try {
+    const data = await api('/auth/login/2fa', {
+      method: 'POST',
+      body: { challengeToken: twoFactorChallengeToken, code: document.getElementById('two-factor-code').value },
+    });
+    twoFactorChallengeToken = null;
+    setSession(data);
+    showApp();
+  } catch (err) {
+    errorEl.textContent = err.message;
+  }
+});
+
+document.getElementById('cancel-two-factor').addEventListener('click', () => {
+  twoFactorChallengeToken = null;
+  document.getElementById('two-factor-form').classList.add('hidden');
+  document.getElementById('login-form').classList.remove('hidden');
+  document.getElementById('two-factor-code').value = '';
 });
 
 // ---------- Show/hide password ----------
@@ -3411,7 +3969,7 @@ startIdleLogout({
 
 // ---------- Init ----------
 
-if (state.accessToken && state.user?.role === 'admin') {
+if (state.accessToken && ['admin', 'superadmin'].includes(state.user?.role)) {
   showApp();
 } else if (state.accessToken && state.user) {
   // A session exists but it's for a different role (e.g. this browser was

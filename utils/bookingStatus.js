@@ -59,10 +59,36 @@ function canTransition(currentStatus, target) {
   return ALLOWED_FROM[target].includes(currentStatus);
 }
 
+function normalizeBulkBookingIds(rawIds) {
+  const ids = Array.isArray(rawIds) ? rawIds : [rawIds];
+  const normalized = [...new Set(ids
+    .map((id) => Number(id))
+    .filter((id) => Number.isInteger(id) && id > 0))];
+
+  if (!normalized.length) {
+    throw new Error('At least one booking id is required.');
+  }
+
+  return normalized;
+}
+
+function validateBulkBookingStatusRequest(rawIds, status) {
+  if (!VALID_TARGET_STATUSES.includes(status)) {
+    throw new Error(`status must be one of ${VALID_TARGET_STATUSES.join(', ')}`);
+  }
+
+  return {
+    ids: normalizeBulkBookingIds(rawIds),
+    status,
+  };
+}
+
 module.exports = {
   ALLOWED_FROM,
   VALID_TARGET_STATUSES,
   PAYMENT_ELIGIBLE_STATUSES,
   getAllowedFrom,
   canTransition,
+  normalizeBulkBookingIds,
+  validateBulkBookingStatusRequest,
 };

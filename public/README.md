@@ -16,7 +16,7 @@ Full build per `MASTER-PROMPT-rental-system.md`, covering all 5 phases from Sect
 3. Install and load the schema:
    ```bash
    npm install
-   npm run db:setup      # runs db/schema.sql then db/seed.sql
+  npm run db:setup      # runs schema, seed, and all numbered migrations
    npm run dev            # API + WebSocket + landing page on http://localhost:3000
    ```
 4. Bootstrap your own admin account (the `/auth/users` endpoint needs an existing admin token, so the very first admin has to be created a different way):
@@ -36,9 +36,10 @@ Full build per `MASTER-PROMPT-rental-system.md`, covering all 5 phases from Sect
 
 ### Migrating an existing database (already ran `db:setup` before)
 
-`npm run db:setup` only applies `schema.sql` on a fresh database — it won't
-retroactively add new columns to a database that's already running. If
-you're upgrading an existing deployment to pick up the delivery-map feature
+`npm run db:setup` is for a fresh database. For an existing deployment, run
+`npm run db:migrate`; it records applied migration filenames in
+`schema_migrations` and safely skips migrations already completed. If you're
+upgrading an existing deployment to pick up the delivery-map feature
 (`delivery_lat`/`delivery_lng` on `bookings`), run this once against your
 live DB:
 
@@ -110,7 +111,7 @@ internal notes), Delivery Staff (rates, schedules, payouts), Earnings
 Reports, Chat Inbox, Settings (deposit/fee/refund rules, delivery zones,
 shop-location map, add-ons), and Accounts (create logins, enable/disable
 any admin/owner/staff/customer account). It's a
-separate login from the customer-facing site — only `role: 'admin'`
+separate login from the customer-facing site — `admin` and `superadmin`
 accounts can get past the login screen; log in with the admin account you
 bootstrapped in Setup step 4. Real-time updates (new bookings, chat, job
 status) arrive over the same WebSocket layer as the customer site.

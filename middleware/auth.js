@@ -22,12 +22,16 @@ function requireAuth(req, res, next) {
 
 // Restricts an endpoint to specific roles. Usage: requireRole('admin')
 // or requireRole('admin', 'owner').
+// `superadmin` is treated as admin-equivalent for governance screens and
+// escalation paths without opening every endpoint to all admins at once.
 function requireRole(...allowedRoles) {
   return (req, res, next) => {
     if (!req.user) {
       return res.status(401).json({ error: 'Not authenticated' });
     }
-    if (!allowedRoles.includes(req.user.role)) {
+    const normalizedRole = req.user.role === 'superadmin' ? 'admin' : req.user.role;
+    const normalizedAllowed = allowedRoles.map((role) => role === 'superadmin' ? 'admin' : role);
+    if (!normalizedAllowed.includes(normalizedRole)) {
       return res.status(403).json({ error: 'Forbidden — insufficient role' });
     }
     next();
@@ -39,13 +43,14 @@ function requireRole(...allowedRoles) {
 // id against the token's linked id, unless the caller is admin (who sees all).
 function requireSelfOrAdmin(linkedIdParam) {
   return (req, res, next) => {
-    if (req.user.role === 'admin') return next();
+    const role = req.user.role === 'superadmin' ? 'admin' : req.user.role;
+    if (role === 'admin') return next();
 
     const resourceId = parseInt(req.params[linkedIdParam], 10);
     const linkedField =
-      req.user.role === 'owner'
+      role === 'owner'
         ? 'linked_owner_id'
-        : req.user.role === 'delivery_staff'
+        : role === 'delivery_staff'
         ? 'linked_staff_id'
         : 'linked_customer_id';
 

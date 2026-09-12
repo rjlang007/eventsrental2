@@ -12,26 +12,16 @@
 //   node scripts/run-migrations.js 028 034          -> runs only migrations numbered 028 through 034 (inclusive)
 //   node scripts/run-migrations.js 034              -> runs only migration 034
 //
-// Safe to re-run: most migrations in this project use IF NOT EXISTS guards,
-// so re-applying an already-applied migration is a no-op. For the few older
-// migration files that DON'T use IF NOT EXISTS, this script recognizes
-// Postgres "already exists" error codes (duplicate_table, duplicate_column,
-// duplicate_object) and treats them as "already applied — skipping" instead
-// of a hard failure, so one already-applied file won't block the rest.
+// Applied filenames are recorded in schema_migrations, so migrations are
+// skipped deliberately on later runs instead of relying on duplicate-object
+// errors. Existing databases without this table are supported because the
+// migration files are written with idempotent IF NOT EXISTS guards.
 
 const fs = require('fs');
 const path = require('path');
 const pool = require('../db/pool');
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'db', 'migrations');
-
-// Postgres error codes that mean "this thing already exists" — safe to skip.
-const ALREADY_EXISTS_CODES = new Set([
-  '42710', // duplicate_object
-  '42P07', // duplicate_table
-  '42701', // duplicate_column
-  '42P16', // invalid_table_definition (some duplicate-constraint cases)
-]);
 
 function parseArgs() {
   const [fromArg, toArg] = process.argv.slice(2);
@@ -46,6 +36,12 @@ function fileNumber(filename) {
 }
 
 async function main() {
+  await pool.query(`
+    CREATE TABLE IF NOT EXISTS schema_migrations (
+      filename TEXT PRIMARY KEY,
+      applied_at TIMESTAMP NOT NULL DEFAULT now()
+    )
+  `);
   const range = parseArgs();
   let files = fs
     .readdirSync(MIGRATIONS_DIR)
@@ -73,23 +69,28 @@ async function main() {
   for (const file of files) {
     const fullPath = path.join(MIGRATIONS_DIR, file);
     const sql = fs.readFileSync(fullPath, 'utf8');
+    const { rows: appliedRows } = await pool.query('SELECT 1 FROM schema_migrations WHERE filename = $1', [file]);
+    if (appliedRows.length) {
+      console.log(`-> ${file} already applied`);
+      skipped++;
+      continue;
+    }
     process.stdout.write(`-> ${file} ... `);
+    await pool.query('BEGIN');
     try {
       await pool.query(sql);
+      await pool.query('INSERT INTO schema_migrations (filename) VALUES ($1)', [file]);
+      await pool.query('COMMIT');
       console.log('OK');
       applied++;
     } catch (err) {
-      if (ALREADY_EXISTS_CODES.has(err.code)) {
-        console.log(`already applied, skipping (${err.code})`);
-        skipped++;
-      } else {
-        console.log('FAILED');
-        console.error(`   ${err.message}`);
-        failed++;
-        // Stop on a real, unexpected error rather than silently continuing
-        // through the rest of the migrations in an unknown schema state.
-        break;
-      }
+      await pool.query('ROLLBACK');
+      console.log('FAILED');
+      console.error(`   ${err.message}`);
+      failed++;
+      // Stop rather than silently continuing through the rest of the
+      // migrations in an unknown schema state.
+      break;
     }
   }
 

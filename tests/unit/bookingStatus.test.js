@@ -5,6 +5,8 @@ const {
   PAYMENT_ELIGIBLE_STATUSES,
   getAllowedFrom,
   canTransition,
+  normalizeBulkBookingIds,
+  validateBulkBookingStatusRequest,
 } = require('../../utils/bookingStatus');
 
 describe('bookingStatus rules', () => {
@@ -149,6 +151,19 @@ describe('bookingStatus rules', () => {
       expect(() => {
         PAYMENT_ELIGIBLE_STATUSES.push('inquiry');
       }).toThrow();
+    });
+  });
+
+  describe('bulk-status validation helpers', () => {
+    test('normalizeBulkBookingIds keeps only valid positive integer ids and rejects empty input', () => {
+      expect(normalizeBulkBookingIds(['1', '2', 'abc', '0', '-5', 7, null, undefined, '9'])).toEqual([1, 2, 7, 9]);
+      expect(() => normalizeBulkBookingIds([])).toThrow(/At least one booking id/i);
+      expect(() => normalizeBulkBookingIds(['abc'])).toThrow(/At least one booking id/i);
+    });
+
+    test('validateBulkBookingStatusRequest accepts a supported target and normalizes the list', () => {
+      expect(validateBulkBookingStatusRequest(['3', '4', 'oops'], 'cancelled')).toEqual({ ids: [3, 4], status: 'cancelled' });
+      expect(() => validateBulkBookingStatusRequest(['3'], 'confirmed')).toThrow(/must be one of/i);
     });
   });
 

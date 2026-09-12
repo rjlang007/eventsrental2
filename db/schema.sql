@@ -153,9 +153,12 @@ CREATE TABLE bookings (
     end_time TIME,
     delivery_address TEXT,
     status TEXT DEFAULT 'inquiry',  -- inquiry, pending_review, confirmed, rejected, ongoing, completed, cancelled
-    payment_status TEXT DEFAULT 'unpaid', -- unpaid, paid, refund_pending, refunded
+    payment_status TEXT DEFAULT 'unpaid', -- unpaid, pending_verification, paid, refund_pending, refunded
     payment_method TEXT,            -- gcash, maya, bank_transfer
     proof_of_payment_url TEXT,
+    payment_verified_at TIMESTAMP,
+    payment_verified_by INT REFERENCES users(id),
+    payment_rejection_note TEXT,
     reviewed_by INT REFERENCES owners(id),  -- who approved/rejected
     review_notes TEXT,              -- admin's reason, internal only
     rejection_note TEXT,            -- admin's reason for PATCH /:id/reject, shown to the customer verbatim
@@ -169,6 +172,10 @@ CREATE TABLE bookings (
     delivery_lng NUMERIC,            -- (Nominatim). NULL if geocoding failed/wasn't attempted —
                                       -- the delivery staff map just skips pins it can't place and
                                       -- falls back to the address text; never blocks the booking.
+    delivery_safety_status TEXT DEFAULT 'pending', -- pending, safe, unsafe, needs_review
+    delivery_safety_notes TEXT,
+    delivery_safety_reviewed_at TIMESTAMP,
+    delivery_safety_reviewed_by INT REFERENCES users(id),
     subtotal NUMERIC,
     delivery_fee NUMERIC,
     labor_fee NUMERIC,

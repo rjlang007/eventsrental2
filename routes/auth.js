@@ -9,7 +9,10 @@ const {
   generatePasswordResetToken,
   hashResetToken,
   generateEmailVerificationToken,
+  signTwoFactorChallenge,
+  verifyTwoFactorChallenge,
 } = require('../utils/auth');
+const { generateSecret, verifyCode, otpauthUri } = require('../utils/totp');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { passwordResetLimiter, emailVerificationLimiter } = require('../middleware/rateLimit');
 const { sendEmail } = require('../services/notify');
@@ -17,6 +20,7 @@ const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
+const { hasValidSignature } = require('../utils/fileValidation');
 
 // ---------- Profile picture uploads ----------
 // Same pattern as routes/inventory.js item photos and routes/settings.js
@@ -29,11 +33,12 @@ if (!fs.existsSync(PROFILE_PICTURE_DIR)) fs.mkdirSync(PROFILE_PICTURE_DIR, { rec
 
 const PROFILE_PICTURE_ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const PROFILE_PICTURE_MAX_SIZE = 5 * 1024 * 1024; // 5MB
+const PROFILE_PICTURE_EXTENSIONS = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp' };
 
 const profilePictureStorage = multer.diskStorage({
   destination: PROFILE_PICTURE_DIR,
   filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).slice(0, 10);
+    const ext = PROFILE_PICTURE_EXTENSIONS[file.mimetype];
     cb(null, `${crypto.randomUUID()}${ext}`);
   },
 });
@@ -114,6 +119,30 @@ async function getCustomerDisplayInfo(linkedCustomerId) {
   return rows[0] || null;
 }
 
+async function createLoginResponse(user) {
+  const accessToken = signAccessToken(user);
+  const { token: refreshToken, expiresAt } = generateRefreshToken();
+  await pool.query('INSERT INTO sessions (user_id, token, expires_at) VALUES ($1, $2, $3)', [user.id, refreshToken, expiresAt]);
+  const customerInfo = await getCustomerDisplayInfo(user.linked_customer_id);
+  return {
+    accessToken,
+    refreshToken,
+    user: {
+      id: user.id,
+      role: user.role,
+      email: user.email,
+      linked_owner_id: user.linked_owner_id,
+      linked_staff_id: user.linked_staff_id,
+      linked_customer_id: user.linked_customer_id,
+      email_verified: !!user.email_verified_at,
+      name: customerInfo ? customerInfo.name : null,
+      username: customerInfo ? customerInfo.username : null,
+      profile_picture_url: user.profile_picture_url,
+      two_factor_enabled: !!user.totp_enabled,
+    },
+  };
+}
+
 // POST /auth/login
 router.post('/login', async (req, res) => {
   const { email, password } = req.body;
@@ -147,36 +176,65 @@ router.post('/login', async (req, res) => {
 
     clearFailures(normalizedEmail);
 
-    const accessToken = signAccessToken(user);
-    const { token: refreshToken, expiresAt } = generateRefreshToken();
+    if (user.role === 'admin' && user.totp_enabled) {
+      return res.json({ requiresTwoFactor: true, challengeToken: signTwoFactorChallenge(user) });
+    }
 
-    await pool.query(
-      'INSERT INTO sessions (user_id, token, expires_at) VALUES ($1, $2, $3)',
-      [user.id, refreshToken, expiresAt]
-    );
-
-    const customerInfo = await getCustomerDisplayInfo(user.linked_customer_id);
-
-    res.json({
-      accessToken,
-      refreshToken,
-      user: {
-        id: user.id,
-        role: user.role,
-        email: user.email,
-        linked_owner_id: user.linked_owner_id,
-        linked_staff_id: user.linked_staff_id,
-        linked_customer_id: user.linked_customer_id,
-        email_verified: !!user.email_verified_at,
-        name: customerInfo ? customerInfo.name : null,
-        username: customerInfo ? customerInfo.username : null,
-        profile_picture_url: user.profile_picture_url,
-      },
-    });
+    res.json(await createLoginResponse(user));
   } catch (err) {
     console.error('LOGIN ERROR:', err);
     res.status(500).json({ error: 'Login failed' });
   }
+});
+
+// POST /auth/login/2fa — completes an admin login after password verification.
+router.post('/login/2fa', async (req, res) => {
+  const { challengeToken, code } = req.body || {};
+  if (!challengeToken || !code) return res.status(400).json({ error: 'challengeToken and code are required' });
+  try {
+    const challenge = verifyTwoFactorChallenge(challengeToken);
+    const { rows } = await pool.query(
+      'SELECT * FROM users WHERE id = $1 AND role = \'admin\' AND deleted_at IS NULL',
+      [challenge.sub]
+    );
+    const user = rows[0];
+    if (!user || !user.totp_enabled || !verifyCode(user.totp_secret, code)) return res.status(401).json({ error: 'Invalid authenticator code' });
+    res.json(await createLoginResponse(user));
+  } catch (err) {
+    res.status(401).json({ error: 'Invalid or expired 2FA challenge' });
+  }
+});
+
+router.post('/2fa/setup', requireAuth, requireRole('admin'), async (req, res) => {
+  const { rows } = await pool.query('SELECT email, totp_enabled FROM users WHERE id = $1', [req.user.sub]);
+  if (!rows[0]) return res.status(404).json({ error: 'User not found' });
+  if (rows[0].totp_enabled) return res.status(409).json({ error: '2FA is already enabled' });
+  const secret = generateSecret();
+  await pool.query('UPDATE users SET totp_secret = $1 WHERE id = $2', [secret, req.user.sub]);
+  res.json({ secret, otpauth_uri: otpauthUri(secret, rows[0].email) });
+});
+
+router.get('/2fa/status', requireAuth, requireRole('admin'), async (req, res) => {
+  const { rows } = await pool.query('SELECT totp_enabled FROM users WHERE id = $1', [req.user.sub]);
+  if (!rows[0]) return res.status(404).json({ error: 'User not found' });
+  res.json({ enabled: !!rows[0].totp_enabled });
+});
+
+router.post('/2fa/enable', requireAuth, requireRole('admin'), async (req, res) => {
+  const { code } = req.body || {};
+  const { rows } = await pool.query('SELECT totp_secret FROM users WHERE id = $1', [req.user.sub]);
+  if (!rows[0]?.totp_secret) return res.status(409).json({ error: 'Run 2FA setup first' });
+  if (!verifyCode(rows[0].totp_secret, code)) return res.status(400).json({ error: 'Invalid authenticator code' });
+  await pool.query('UPDATE users SET totp_enabled = true WHERE id = $1', [req.user.sub]);
+  res.json({ enabled: true });
+});
+
+router.post('/2fa/disable', requireAuth, requireRole('admin'), async (req, res) => {
+  const { code } = req.body || {};
+  const { rows } = await pool.query('SELECT totp_secret, totp_enabled FROM users WHERE id = $1', [req.user.sub]);
+  if (!rows[0]?.totp_enabled || !verifyCode(rows[0].totp_secret, code)) return res.status(400).json({ error: 'Invalid authenticator code' });
+  await pool.query('UPDATE users SET totp_enabled = false, totp_secret = NULL WHERE id = $1', [req.user.sub]);
+  res.json({ enabled: false });
 });
 
 // GET /auth/me — returns the current user's fresh state from the DB, in
@@ -222,6 +280,10 @@ router.get('/me', requireAuth, async (req, res) => {
 // way to set someone else's.
 router.post('/me/profile-picture', requireAuth, profilePictureUpload.single('image'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'An image file is required' });
+  if (!(await hasValidSignature(req.file.path, req.file.mimetype))) {
+    await fs.promises.unlink(req.file.path).catch(() => {});
+    return res.status(400).json({ error: 'The uploaded file content does not match its declared type' });
+  }
 
   const imageUrl = `/uploads/profile-pictures/${req.file.filename}`;
   const { rows } = await pool.query(
@@ -294,7 +356,7 @@ router.post('/logout', async (req, res) => {
 router.post('/users', requireAuth, requireRole('admin'), async (req, res) => {
   const { role, email, password, linked_owner_id, linked_staff_id, linked_customer_id } = req.body;
 
-  const validRoles = ['admin', 'owner', 'delivery_staff', 'customer'];
+  const validRoles = ['admin', 'superadmin', 'owner', 'delivery_staff', 'customer'];
   if (!validRoles.includes(role)) {
     return res.status(400).json({ error: `role must be one of ${validRoles.join(', ')}` });
   }

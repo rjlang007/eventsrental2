@@ -43,6 +43,16 @@ function verifyAccessToken(token) {
   return jwt.verify(token, process.env.JWT_SECRET);
 }
 
+function signTwoFactorChallenge(user) {
+  return jwt.sign({ sub: user.id, role: 'admin', purpose: 'totp_challenge' }, process.env.JWT_SECRET, { expiresIn: '5m' });
+}
+
+function verifyTwoFactorChallenge(token) {
+  const payload = jwt.verify(token, process.env.JWT_SECRET);
+  if (payload.purpose !== 'totp_challenge' || payload.role !== 'admin') throw new Error('Invalid 2FA challenge');
+  return payload;
+}
+
 // --- Password reset ("Forgot password") ---
 // Same shape as generateRefreshToken (raw random token + expiry), but kept
 // separate since reset tokens are short-lived (30 min, set by the caller)
@@ -81,6 +91,8 @@ module.exports = {
   signAccessToken,
   generateRefreshToken,
   verifyAccessToken,
+  signTwoFactorChallenge,
+  verifyTwoFactorChallenge,
   generatePasswordResetToken,
   hashResetToken,
   generateEmailVerificationToken,

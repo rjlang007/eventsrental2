@@ -16,7 +16,7 @@
    labels, where a tabular numeral face still earns its keep.
    ============================================================ */
 
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;1,600&family=JetBrains+Mono:wght@500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
 
 :root {
   --paper: #FFFFFF;
@@ -33,6 +33,8 @@
   --green-bright: #1E7A4C; /* hover / lift accent, a shade of fresh grass */
   --green-wash: #E9F0EA;   /* pale green for chips/badges */
   --black: #0A0B09;
+  --display: 'DM Serif Display', Georgia, serif;
+  --body: 'Manrope', 'Segoe UI', sans-serif;
 
   --radius: 10px;
   --radius-sm: 6px;
@@ -63,7 +65,7 @@ html, body { max-width: 100%; overflow-x: hidden; }
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--body);
   background: var(--paper);
   color: var(--ink);
   font-size: 16px;
@@ -72,7 +74,7 @@ body {
   -webkit-text-size-adjust: 100%;
 }
 
-h1, h2, h3 { font-family: 'Inter', sans-serif; font-weight: 700; margin: 0 0 8px; letter-spacing: -0.015em; line-height: 1.2; }
+h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0 0 8px; letter-spacing: 0; line-height: 1.15; }
 
 img, svg, video { max-width: 100%; }
 
@@ -121,7 +123,7 @@ a, button, .nav-btn, input, select, textarea, .card, .item-card {
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .site-header h1 {
-  font-size: 19px; margin: 0; color: var(--ink); letter-spacing: -0.01em; font-weight: 600;
+  font-family: var(--body); font-size: 19px; margin: 0; color: var(--ink); letter-spacing: -0.01em; font-weight: 700;
 }
 .brand-tagline {
   font-family: 'JetBrains Mono', monospace;
@@ -143,7 +145,7 @@ nav { display: flex; gap: 4px; flex-wrap: wrap; }
   padding: 9px 14px 7px;
   min-height: 40px;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--body);
   font-weight: 600;
   font-size: 14px;
   color: var(--ink-soft);
@@ -180,9 +182,9 @@ main { max-width: 1000px; margin: 0 auto; padding: 0 20px 48px; }
   line-height: 1.1;
   color: var(--ink);
   margin-bottom: 16px;
-  font-weight: 600;
+  font-weight: 400;
 }
-.hero-copy h2 .accent { color: var(--green-deep); font-style: italic; font-weight: 600; }
+.hero-copy h2 .accent { color: var(--green-deep); font-style: italic; font-weight: 400; }
 .hero-copy p.lede {
   font-family: 'Inter', sans-serif;
   font-size: 16px;
@@ -224,7 +226,7 @@ button.primary {
   padding: 12px 22px;
   min-height: 44px;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--body);
   font-weight: 700;
   font-size: 14.5px;
   box-shadow: 0 3px 0 var(--black);
@@ -242,7 +244,7 @@ button.secondary {
   padding: 10px 20px;
   min-height: 44px;
   cursor: pointer;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--body);
   font-weight: 600;
   font-size: 14.5px;
   transition: transform 0.08s, border-color 0.15s, color 0.15s;
@@ -693,6 +695,43 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
   box-shadow: var(--shadow-lift); z-index: 30;
 }
 .chat-toggle:hover { background: var(--green-bright); }
+.call-admin-toggle {
+  position: fixed; bottom: 20px; right: 145px; border-radius: var(--radius-sm); border: 2px solid var(--green-deep);
+  background: var(--paper); color: var(--green-deep); padding: 11px 16px; cursor: pointer;
+  font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px;
+  box-shadow: var(--shadow-lift); z-index: 30; text-decoration: none;
+}
+.call-admin-toggle:hover { background: var(--green-wash); }
+.admin-call-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.admin-contact-prompt { margin-top: 14px; font-weight: 600; }
+.facebook-link { display: inline-flex; align-items: center; gap: 7px; }
+.facebook-logo {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border-radius: 50%; background: #1877F2; color: #fff; font-family: Arial, sans-serif; font-size: 16px; font-weight: 700;
+}
+.phone-choice-backdrop {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 18px;
+  background: rgba(6, 25, 18, 0.62); z-index: 100;
+}
+.phone-choice-backdrop.hidden { display: none; }
+.phone-choice {
+  position: relative; width: min(100%, 360px); padding: 28px 22px 22px; text-align: center;
+  background: var(--panel); border: 1px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-lift);
+}
+.phone-choice h2 { margin: 8px 0 4px; }
+.phone-choice p { margin: 0 0 20px; }
+.phone-choice-icon { font-size: 30px; }
+.phone-choice-close {
+  position: absolute; top: 10px; right: 12px; border: 0; background: transparent; color: var(--ink-soft);
+  font-size: 26px; line-height: 1; cursor: pointer;
+}
+.phone-choice-actions { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.phone-choice-actions a { min-width: 120px; text-align: center; text-decoration: none; }
+.assisted-order-panel {
+  display: flex; flex-direction: column; gap: 5px; margin: 18px 0 14px; padding: 14px;
+  border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--court);
+}
+.assisted-order-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 5px; }
 .chat-widget {
   position: fixed; bottom: 84px; right: 20px; width: 310px; max-height: 440px;
   background: var(--panel); border: 1.5px solid var(--ink); border-radius: var(--radius);
@@ -942,7 +981,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
 }
 
 @media (max-width: 640px) {
-  .hero { padding-top: 30px; flex-direction: column-reverse; }
+  .hero { padding-top: 30px; flex-direction: column; }
   .hero-art { width: 60vw; margin: 0 auto; }
   .hero-copy p.lede { max-width: none; }
   main { padding-left: 16px; padding-right: 16px; }
@@ -951,6 +990,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
     left: 12px; right: 12px; width: auto; bottom: 78px; max-height: 62vh;
   }
   .chat-toggle { right: 14px; bottom: 14px; padding: 12px 18px; }
+  .call-admin-toggle { right: 142px; bottom: 14px; padding: 11px 12px; font-size: 12px; }
   .auth-tab { font-size: 13.5px; padding: 10px 8px; }
   .stat-bar { grid-template-columns: repeat(2, 1fr); }
   .stat-bar .stat:nth-child(3) { border-left: none; }
@@ -964,7 +1004,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
   .hero-copy h2 { font-size: 27px; }
   .nav-btn { padding: 8px 4px 6px; font-size: 12px; }
   .booking-card-head { gap: 6px 8px; }
-  .item-grid, .kiosk-item-grid { grid-template-columns: 1fr 1fr; }
+  .item-grid, .kiosk-item-grid { grid-template-columns: 1fr; }
   .gallery-grid { grid-template-columns: 1fr; }
 }
 

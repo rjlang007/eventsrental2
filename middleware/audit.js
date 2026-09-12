@@ -54,4 +54,4 @@ function auditMiddleware(pool) {
   };
 }
 
-module.exports = auditMiddleware;   
+module.exports = { auditMiddleware, shouldSkip };

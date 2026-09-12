@@ -38,6 +38,15 @@
       <div class="login-success hidden" id="forgot-success"></div>
       <div class="login-links centered"><a id="show-login">Back to login</a></div>
     </form>
+
+    <form id="two-factor-form" class="hidden">
+      <p class="login-subtext">Enter the six-digit code from your authenticator app.</p>
+      <label>Authenticator code</label>
+      <input type="text" id="two-factor-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]{6}" required />
+      <button type="submit" class="btn primary" style="width:100%; margin-top:16px;">Verify code</button>
+      <div class="login-error" id="two-factor-error"></div>
+      <div class="login-links centered"><a id="cancel-two-factor">Back to login</a></div>
+    </form>
   </div>
 </div>
 
@@ -69,6 +78,7 @@
       <button class="side-link" data-view="expenses"><span class="side-icon">&#128179;</span> Expenses</button>
       <button class="side-link" data-view="reports"><span class="side-icon">&#128202;</span> Reports</button>
       <button class="side-link" data-view="waitlist"><span class="side-icon">&#128276;</span> Waitlist</button>
+      <button class="side-link" data-view="audit"><span class="side-icon">&#128221;</span> Audit Log</button>
       <div class="group-label">Other</div>
       <button class="side-link" data-view="chat"><span class="side-icon">&#128172;</span> Chat Inbox<span class="count hidden" id="count-chat"></span></button>
       <button class="side-link" data-view="location"><span class="side-icon">&#128506;</span> Shop Location</button>

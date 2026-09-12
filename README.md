@@ -16,7 +16,7 @@ Full build per `MASTER-PROMPT-rental-system.md`, covering all 5 phases from Sect
 3. Install and load the schema:
    ```bash
    npm install
-   npm run db:setup      # runs db/schema.sql then db/seed.sql
+  npm run db:setup      # runs schema, seed, and all numbered migrations
    npm run dev            # API + WebSocket + landing page on http://localhost:3000
    ```
 4. Bootstrap your own admin account (the `/auth/users` endpoint needs an existing admin token, so the very first admin has to be created a different way):
@@ -36,9 +36,10 @@ Full build per `MASTER-PROMPT-rental-system.md`, covering all 5 phases from Sect
 
 ### Migrating an existing database (already ran `db:setup` before)
 
-`npm run db:setup` only applies `schema.sql` on a fresh database — it won't
-retroactively add new columns to a database that's already running. If
-you're upgrading an existing deployment to pick up the delivery-map feature
+`npm run db:setup` is for a fresh database. For an existing deployment, run
+`npm run db:migrate`; it records applied migration filenames in
+`schema_migrations` and safely skips migrations already completed. If you're
+upgrading an existing deployment to pick up the delivery-map feature
 (`delivery_lat`/`delivery_lng` on `bookings`), run this once against your
 live DB:
 
@@ -46,6 +47,22 @@ live DB:
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS delivery_lat NUMERIC;
 ALTER TABLE bookings ADD COLUMN IF NOT EXISTS delivery_lng NUMERIC;
 ```
+
+The migration runner applies delivery safety, payment/refund hardening,
+admin 2FA, and booking-draft migrations together:
+
+```bash
+npm run db:migrate
+npm run db:verify
+```
+
+Delivery bookings require two separate admin checkpoints before approval: a
+confirmation call with the customer and an explicit safety decision for the
+pinned/address destination. Only a location marked `safe` permits approval;
+payment remains manual through the existing GCash/Maya/bank-transfer review.
+Customer-uploaded payment proofs now remain `pending_verification` until an
+admin explicitly approves them; completed refunds are recorded with amount,
+method, reference number, notes, and processor.
 
 Existing bookings will just have `NULL` coordinates (no pin on the map,
 address text still shows) until they're re-booked or you backfill them
@@ -110,7 +127,7 @@ internal notes), Delivery Staff (rates, schedules, payouts), Earnings
 Reports, Chat Inbox, Settings (deposit/fee/refund rules, delivery zones,
 shop-location map, add-ons), and Accounts (create logins, enable/disable
 any admin/owner/staff/customer account). It's a
-separate login from the customer-facing site — only `role: 'admin'`
+separate login from the customer-facing site — `admin` and `superadmin`
 accounts can get past the login screen; log in with the admin account you
 bootstrapped in Setup step 4. Real-time updates (new bookings, chat, job
 status) arrive over the same WebSocket layer as the customer site.
@@ -122,7 +139,7 @@ status) arrive over the same WebSocket layer as the customer site.
 | Schema | `db/schema.sql`, `db/seed.sql` | All 22 tables from Section 7, indexed per Section 6. Seeded with You/Mother/Wife/Business owners and your actual starting item costs/rates. |
 | Auth & roles | `routes/auth.js`, `middleware/auth.js`, `utils/auth.js` | bcrypt + short-lived JWT + revocable refresh tokens in `sessions`, login rate-limiting, server-side RBAC on every route (Section 6/L). |
 | Inventory & ownership | `routes/inventory.js`, `routes/owners.js` | Batches → auto-generated trackable units, availability formula (5A), per-owner earnings dashboard with running totals + pending payouts. |
-| Bookings | `routes/bookings.js` | Full status lifecycle (`inquiry → pending_review → confirmed/rejected → ongoing → completed/cancelled`), price calc (5B), crew suggestion (5C), blocked-customer check (5F), server-revalidated availability on submit. `PATCH /:id/status` enforces valid transitions server-side (`confirmed→ongoing→completed`, `confirmed/ongoing→cancelled`) — a booking that was never approved cannot be pushed straight to `completed` and cannot fire the earnings split twice.
+| Bookings | `routes/bookings.js` | Full status lifecycle (`inquiry → pending_review → confirmed/rejected → ongoing → completed/cancelled`), price calc (5B), crew suggestion (5C), blocked-customer check (5F), server-revalidated availability on submit. Delivery approval additionally requires a logged confirmation call and a location-safety decision marked `safe`. `PATCH /:id/status` enforces valid transitions server-side (`confirmed→ongoing→completed`, `confirmed/ongoing→cancelled`) — a booking that was never approved cannot be pushed straight to `completed` and cannot fire the earnings split twice.
 | Earnings | `services/earnings.js` | Algorithm 5D v2 — every completed booking's revenue minus its operational costs (delivery/labor + logged fuel/maintenance/travel expenses) is one shared profit pool. Randall (`runs_business = true`) takes a flat management fee off the top; what's left is split among all owners by `investment_percent` — by how much capital each person put in, not by whose stock fulfilled the order. Late/cleaning fees are written separately as Randall's own personal income, never split. Fires automatically when a booking is marked `completed`. |
 | Payments | `routes/payments.js` | GCash/Maya/bank transfer tracking, proof-of-payment upload (via `multer`, stored outside the public web root, served only through an authenticated route), partial payments, refund status. |
 | Delivery staff | `routes/staff.js` | Schedules, job assignment, pay-per-job, status buttons (`en_route/delivered/picked_up`), ID-held/returned checkboxes, own-payout view. |

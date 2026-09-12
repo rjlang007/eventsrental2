@@ -1,6 +1,6 @@
 // scripts/verify-migrations.js
 //
-// Confirms the schema objects added by migrations 028-034 actually exist,
+// Confirms the schema objects added by migrations 028 onward actually exist,
 // without needing psql (avoids the same PowerShell env-var/quoting issues
 // as run-migrations.js). Uses the same pool as the rest of the app.
 //
@@ -27,6 +27,18 @@ const CHECKS = [
     label: 'waitlist_entries table',
     sql: `SELECT 1 FROM information_schema.tables WHERE table_name = 'waitlist_entries'`,
   },
+  {
+    label: 'refund_records table',
+    sql: `SELECT 1 FROM information_schema.tables WHERE table_name = 'refund_records'`,
+  },
+  {
+    label: 'users.totp_enabled column',
+    sql: `SELECT 1 FROM information_schema.columns WHERE table_name = 'users' AND column_name = 'totp_enabled'`,
+  },
+  {
+    label: 'booking_drafts table',
+    sql: `SELECT 1 FROM information_schema.tables WHERE table_name = 'booking_drafts'`,
+  },
 ];
 
 (async () => {
@@ -45,7 +57,7 @@ const CHECKS = [
       allGood = false;
     }
   }
-  console.log(allGood ? '\nAll checks passed.' : '\nSome checks failed — re-run node scripts/run-migrations.js 028 034');
+  console.log(allGood ? '\nAll checks passed.' : '\nSome checks failed — run npm run db:migrate and retry.');
   await pool.end();
   process.exitCode = allGood ? 0 : 1;
 })();

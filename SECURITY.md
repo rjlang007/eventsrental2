@@ -8,14 +8,14 @@ with real customers and real money.
 
 - [x] Passwords hashed with bcrypt (cost factor 12), never logged, never returned in any API response.
 - [x] Role-based access control enforced server-side on every route (`middleware/auth.js`) — verified by direct route inspection, not just hidden UI.
-- [x] File uploads validated for MIME type + 8MB size cap, stored outside the public web root, served only through an authenticated, ownership-checked route (`routes/payments.js`).
+- [x] File uploads validated for MIME type, file signature, and size cap; stored outside the public web root for payment proofs and served only through an authenticated, ownership-checked route (`routes/payments.js`).
 - [x] Rate-limited login (5 failed attempts → 15 min lock) in `routes/auth.js`, plus a global 300-req/15-min ceiling on every route in `server.js`.
 - [x] Parameterized queries throughout — every `pool.query()` call in this codebase uses `$1, $2...` placeholders, never string concatenation.
 - [x] Dependencies audited — `npm audit` reported 7 issues (1 critical, 4 high, 2 moderate) in `tar`/`nodemailer`/`uuid` transitive deps; fixed via `bcrypt` 5→6, `nodemailer` 6→9, `node-cron` 3→4. `npm audit` now reports 0 vulnerabilities. Re-run `npm audit` periodically — this is a point-in-time check, not a permanent guarantee.
 - [x] Session tokens expire (15-min access token) and are invalidated on logout (refresh token deleted from `sessions`).
 - [x] HTTPS redirect enforced when `NODE_ENV=production` (assumes TLS termination at a reverse proxy — see deployment notes below).
 - [ ] **CSRF protection** — not needed as currently built: this is a stateless bearer-token API (Authorization header), not cookie-based sessions, so CSRF doesn't apply. **If you later switch the frontend to store the access token in a cookie instead of memory/localStorage, add CSRF middleware at that point** — the two changes go together.
-- [ ] **2FA on the admin account** — not yet built. Recommended once real money is flowing through the system (Section 6 flags this as a later addition, not a Phase 1-5 requirement). Add via TOTP (e.g. `speakeasy` + an authenticator app) on top of the existing `/auth/login` flow.
+- [x] **Admin 2FA** — TOTP authenticator-app setup, challenge login, enable, and disable flows are implemented in `routes/auth.js`. Enable it for every admin/superadmin account before production use.
 
 ## Data handling
 
@@ -28,13 +28,14 @@ with real customers and real money.
 
 - [x] Foreign keys enforced throughout the schema — no orphaned bookings/earnings possible.
 - [x] Availability re-validated server-side at booking submission (`checkAvailability` in `routes/bookings.js`), not trusted from the frontend.
+- [x] Delivery approval safety gate: delivery bookings require an admin location review marked `safe` before confirmation; the decision and notes are audited.
 - [x] `audit_log` written on every price change, booking approval/rejection, payout, and damage-status change.
 
 ## Backups
 
 - [x] `scripts/backup.sh` — daily `pg_dump`, gzip, 30-day local retention, with an S3-upload hook ready to uncomment once you pick a provider.
 - [x] `scripts/restore-test.sh` — restores the latest backup into a **separate scratch database** so you can actually verify a backup works, per Section 6's "test restoring a backup at least once before going live."
-- [ ] **Action needed from you**: run `restore-test.sh` once before launch, and put `backup.sh` on a cron job (`0 2 * * *`) on whatever host runs the app.
+- [ ] **Action needed from you**: run `restore-test.sh` once before launch, schedule `backup.sh` (`0 2 * * *`), configure `CORS_ORIGIN`, and complete one end-to-end test booking.
 
 ## Before going live — do these once, by hand
 

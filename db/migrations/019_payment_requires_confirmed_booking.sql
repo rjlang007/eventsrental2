@@ -19,10 +19,19 @@
 -- enforcing on all new writes immediately, and existing rows can be
 -- reviewed/fixed before the VALIDATE step is run.
 
-ALTER TABLE bookings
-  ADD CONSTRAINT chk_paid_requires_confirmed_or_later
-  CHECK (payment_status <> 'paid' OR status IN ('confirmed', 'ongoing', 'completed'))
-  NOT VALID;
+DO $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM pg_constraint
+    WHERE conname = 'chk_paid_requires_confirmed_or_later'
+      AND conrelid = 'bookings'::regclass
+  ) THEN
+    ALTER TABLE bookings
+      ADD CONSTRAINT chk_paid_requires_confirmed_or_later
+      CHECK (payment_status <> 'paid' OR status IN ('confirmed', 'ongoing', 'completed'))
+      NOT VALID;
+  END IF;
+END $$;
 
 -- Run this once any pre-existing violating rows (if any) have been
 -- reviewed and corrected:

@@ -2,6 +2,12 @@
 // to the Express API. No build step needed, per Section 2's "any frontend"
 // allowance.
 const API = ''; // same-origin
+const ADMIN_PHONE_DISPLAY = '0975 - 448 - 1955';
+const ADMIN_PHONE_TEL = '09754481955';
+
+function adminCallLink(label = ADMIN_PHONE_DISPLAY) {
+  return `<a class="admin-call-link phone-action-link" href="tel:${ADMIN_PHONE_TEL}" data-phone="${ADMIN_PHONE_TEL}" data-phone-display="${ADMIN_PHONE_DISPLAY}">📞 ${escapeHtml(label)}</a>`;
+}
 
 // PWA: register the service worker (public/sw.js) so the landing page is
 // installable and the static shell (HTML/CSS/JS/icons) loads instantly —
@@ -25,6 +31,8 @@ const state = {
   itemTypes: [],
   portalSession: null, // filled in below, once getPortalSession() exists
   dashboardTab: 'overview', // which sub-tab of the customer Account Dashboard is open
+  savedDrafts: [],
+  rebookDraft: null,
 };
 
 function authHeaders() {
@@ -590,10 +598,10 @@ async function renderBrowse() {
       </div>
       <div class="contact-details">
         <div class="contact-row"><span class="k">Area</span><span class="v">Polomolok, South Cotabato</span></div>
-        <div class="contact-row"><span class="k">Phone</span><span class="v">099 487 7321</span></div>
+        <div class="contact-row"><span class="k">Phone</span><span class="v">${adminCallLink()}</span></div>
         <div class="contact-row"><span class="k">Email</span><span class="v">backyardeventsrental@gmail.com</span></div>
         <div class="contact-row"><span class="k">Hours</span><span class="v">Mon–Sat, 8am–6pm</span></div>
-        <div class="contact-row"><span class="k">Facebook</span><span class="v"><a href="https://www.facebook.com/BackyardEventsRental/" target="_blank" rel="noopener noreferrer">facebook.com/BackyardEventsRental</a></span></div>
+        <div class="contact-row"><span class="k">Facebook</span><span class="v"><a class="facebook-link" href="https://www.facebook.com/BackyardEventsRental/" target="_blank" rel="noopener noreferrer"><span class="facebook-logo" aria-hidden="true">f</span><span>Open Facebook page</span></a></span></div>
       </div>
     </div>`;
 
@@ -816,6 +824,14 @@ async function renderBook() {
       <div id="kiosk-item-grid" class="kiosk-item-grid">Loading catalog…</div>
       <div id="cart-note" class="muted" style="margin-top:10px;"></div>
       <div id="cart-total" class="cart-total hidden"></div>
+      <div class="assisted-order-panel">
+        <strong>Need help using the website?</strong>
+        <span class="muted">Admin can help choose items, prepare the order, or answer questions.</span>
+        <div class="assisted-order-actions">
+          <button type="button" class="secondary-btn" id="assisted-order-btn">💬 Ask admin to help me order</button>
+          ${adminCallLink(`Call ${ADMIN_PHONE_DISPLAY}`)}
+        </div>
+      </div>
       <button type="button" class="primary" id="step1-next">Next: Delivery &amp; date →</button>
     </div>
 
@@ -890,6 +906,7 @@ async function renderBook() {
     if (getCartItems().length === 0) { toast('Add at least one item to your order first.', 'error'); return; }
     goToStep(2);
   });
+  document.getElementById('assisted-order-btn').addEventListener('click', openAssistedOrderChat);
   document.getElementById('step2-back').addEventListener('click', () => goToStep(1));
   document.getElementById('step2-next').addEventListener('click', () => {
     const event_date = document.getElementById('book-date').value;
@@ -1392,6 +1409,125 @@ async function renderBook() {
     toast('Your past order has been added to the cart — pick a new date to continue.', 'ok');
   }
 
+  async function saveCurrentDraft() {
+    const items = getCartItems();
+    const addons = [...addonPicker.querySelectorAll('.addon-qty')]
+      .map(input => ({ addon_id: Number(input.dataset.addonId), quantity: Number(input.value) }))
+      .filter(a => a.quantity > 0);
+    const draft = {
+      event_date: document.getElementById('book-date').value || null,
+      fulfillment_method: document.querySelector('input[name="fulfillment"]:checked')?.value || 'pickup',
+      delivery_address: document.getElementById('book-address').value.trim(),
+      contact_number: document.getElementById('book-contact-number').value.trim(),
+      items,
+      addons,
+      saved_at: new Date().toISOString(),
+    };
+    try {
+      const name = window.prompt('Name this draft', `Draft ${new Date().toLocaleDateString('en-PH')}`) || `Draft ${new Date().toLocaleDateString('en-PH')}`;
+      const saved = await api('/bookings/drafts', { method: 'POST', body: { name, draft } });
+      state.savedDrafts = [saved, ...state.savedDrafts];
+      renderSavedDrafts();
+      toast('Draft saved.', 'ok');
+    } catch (err) {
+      toast(err.message || 'Could not save this draft.', 'error');
+    }
+  }
+
+  function applyDraftToForm(draft) {
+    if (!draft) return;
+    if (draft.event_date) document.getElementById('book-date').value = draft.event_date;
+    const radio = document.querySelector(`input[name="fulfillment"][value="${draft.fulfillment_method || 'pickup'}"]`);
+    if (radio) {
+      radio.checked = true;
+      radio.dispatchEvent(new Event('change'));
+    }
+    if (draft.delivery_address) document.getElementById('book-address').value = draft.delivery_address;
+    if (draft.contact_number) document.getElementById('book-contact-number').value = draft.contact_number;
+    if (Array.isArray(draft.items)) fillLinesWith(draft.items);
+    if (Array.isArray(draft.addons) && addonPicker) {
+      addonPicker.querySelectorAll('.addon-qty').forEach((input) => { input.value = 0; });
+      draft.addons.forEach(({ addon_id, quantity }) => {
+        const input = addonPicker.querySelector(`.addon-qty[data-addon-id="${addon_id}"]`);
+        if (input) input.value = quantity;
+      });
+      addonPicker.querySelectorAll('.addon-qty').forEach((input) => input.dispatchEvent(new Event('input')));
+    }
+    if (draft.delivery_address) refreshDeliveryQuote();
+  }
+
+  function renderSavedDrafts() {
+    const wrap = document.getElementById('saved-drafts-panel');
+    if (!wrap) return;
+    if (!state.savedDrafts.length) {
+      wrap.innerHTML = '<div class="muted">No saved drafts yet.</div>';
+      return;
+    }
+    wrap.innerHTML = state.savedDrafts.map((draft) => `
+      <div class="booking-line" style="justify-content:space-between; gap:8px;">
+        <span>${escapeHtml(draft.name)}<br><small class="muted">${draft.draft_data?.event_date || 'No date yet'}</small></span>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn small load-draft-btn" data-draft-id="${draft.id}">Load</button>
+          <button type="button" class="btn small danger delete-draft-btn" data-draft-id="${draft.id}">Delete</button>
+        </div>
+      </div>`).join('');
+
+    wrap.querySelectorAll('.load-draft-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const draft = state.savedDrafts.find((d) => d.id === Number(btn.dataset.draftId));
+        if (!draft) return;
+        applyDraftToForm(draft.draft_data || {});
+        toast('Draft loaded into your booking.', 'ok');
+      });
+    });
+
+    wrap.querySelectorAll('.delete-draft-btn').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        try {
+          await api(`/bookings/drafts/${btn.dataset.draftId}`, { method: 'DELETE' });
+          state.savedDrafts = state.savedDrafts.filter((d) => d.id !== Number(btn.dataset.draftId));
+          renderSavedDrafts();
+          toast('Draft deleted.', 'ok');
+        } catch (err) {
+          toast(err.message || 'Could not delete draft.', 'error');
+        }
+      });
+    });
+  }
+
+  async function refreshSavedDrafts() {
+    try {
+      state.savedDrafts = await api('/bookings/drafts');
+    } catch {
+      state.savedDrafts = [];
+    }
+    renderSavedDrafts();
+  }
+
+  const draftPanel = document.getElementById('saved-drafts-panel');
+  if (draftPanel) {
+    draftPanel.innerHTML = '<div class="muted">Loading drafts…</div>';
+  }
+  await refreshSavedDrafts();
+
+  const saveDraftBtn = document.createElement('button');
+  saveDraftBtn.type = 'button';
+  saveDraftBtn.className = 'secondary-btn';
+  saveDraftBtn.textContent = 'Save quote draft';
+  saveDraftBtn.addEventListener('click', saveCurrentDraft);
+  const step1Panel = document.getElementById('kiosk-panel-1');
+  if (step1Panel) {
+    const draftWrap = document.createElement('div');
+    draftWrap.innerHTML = `
+      <div class="section-heading" style="margin-top:18px;"><h3>Saved quote drafts</h3></div>
+      <div id="saved-drafts-panel" class="card"></div>
+      <div style="margin-top:10px;"><button type="button" class="secondary-btn" id="save-quote-draft-btn">Save current draft</button></div>
+    `;
+    step1Panel.appendChild(draftWrap);
+    document.getElementById('save-quote-draft-btn').addEventListener('click', saveCurrentDraft);
+    renderSavedDrafts();
+  }
+
   document.getElementById('submit-booking').addEventListener('click', async () => {
     const submitBtn = document.getElementById('submit-booking');
     // Guard against double-clicks / double-taps on a slow connection —
@@ -1474,6 +1610,7 @@ async function renderBook() {
             ? `<div class="order-confirm-total"><span>Deposit (once accepted)</span><span class="money">₱${booking.deposit_required}</span></div>`
             : `<div class="order-confirm-note">Pickup order — no deposit needed.</div>`}
           <p class="muted">Thanks! We'll call ${escapeHtml(booking.contact_number || contact_number)} to confirm your order before anything is charged or delivered — usually within 2–4 hours during business hours (Mon–Sat, 8am–6pm). If that's not the best number, let us know.</p>
+          <div class="admin-contact-prompt">Need a faster answer? ${adminCallLink(`Call admin at ${ADMIN_PHONE_DISPLAY}`)}</div>
           ${bookingTimelineHtml(booking)}
           <div class="order-confirm-actions">
             <button type="button" class="primary" id="confirm-view-bookings">Track this booking →</button>
@@ -1552,7 +1689,9 @@ async function renderMyBookings() {
     // actually need it for the "we'll call you" message below.
     const contactNumber = bookings.some(isAwaitingAdminReview) ? await getMyContactNumber() : null;
     bookingsList.innerHTML = bookings.length
-      ? bookings.map(b => `
+      ? bookings.map(b => {
+        const nextStepHtml = bookingNextStepHtml(b, contactNumber);
+        return `
       <div class="card booking-card" data-booking-id="${b.id}">
         <div class="booking-card-head">
           <strong>${b.event_date}</strong>
@@ -1566,14 +1705,8 @@ async function renderMyBookings() {
         ${['cancelled', 'rejected', 'completed'].includes(b.status) ? `
         <button class="secondary-btn book-again-btn" data-booking-id="${b.id}">Book again</button>` : ''}
         ${hasPaymentSummary(b) ? paymentSummaryHtml(b) : ''}
-        ${isAwaitingAdminReview(b) ? `
-        <div class="muted-note payment-pending-note" style="margin-top:10px;">
-          Your request is being reviewed. Our team will call you${contactNumber ? ` at ${escapeHtml(contactNumber)}` : ''} to confirm before any payment is needed.
-        </div>` : b.status === 'rejected' ? `
-        <div class="muted-note rejection-note" style="margin-top:10px;">
-          We're not able to move forward with this booking.${b.rejection_note ? ` ${escapeHtml(b.rejection_note)}` : ''}
-          If you have questions or believe this was a mistake, feel free to reach out to us directly.
-        </div>` : canSubmitPaymentProof(b) ? `
+        ${nextStepHtml ? `<div class="muted-note ${nextStepHtml.className}" style="margin-top:10px;">${nextStepHtml.text}</div>` : ''}
+        ${canSubmitPaymentProof(b) ? `
         <button class="secondary-btn submit-proof-btn" data-booking-id="${b.id}">Submit payment proof</button>
         <div class="proof-form" data-booking-id="${b.id}" style="display:none; margin-top:10px;">
           <label>Paid via</label>
@@ -1622,7 +1755,8 @@ async function renderMyBookings() {
             <button class="secondary-btn review-cancel-btn" data-booking-id="${b.id}">Cancel</button>
           </div>
         </div>` : ''}
-      </div>`).join('')
+      </div>`;
+      }).join('')
     : `<div class="empty-state">
         <div class="empty-state-icon">🪑</div>
         <p><strong>No bookings yet</strong></p>
@@ -1810,6 +1944,58 @@ function hasPaymentSummary(b) {
   return ['confirmed', 'ongoing', 'completed'].includes(b.status) && !!b.payment_qr_image_url;
 }
 
+function bookingNextStepHtml(b, contactNumber) {
+  if (isAwaitingAdminReview(b)) {
+    return {
+      className: 'payment-pending-note',
+      text: `Your request is being reviewed. Our team will call you${contactNumber ? ` at ${escapeHtml(contactNumber)}` : ''} to confirm before any payment is needed. Need a faster answer? ${adminCallLink(`Call admin at ${ADMIN_PHONE_DISPLAY}`)}`,
+    };
+  }
+  if (b.status === 'rejected') {
+    return {
+      className: 'rejection-note',
+      text: `We're not able to move forward with this booking.${b.rejection_note ? ` ${escapeHtml(b.rejection_note)}` : ''} If you have questions or believe this was a mistake, feel free to reach out to us directly.`,
+    };
+  }
+  if (b.payment_status === 'pending_verification') {
+    return {
+      className: 'payment-pending-note',
+      text: 'Payment proof received. Our team will verify it manually before marking the payment as paid.',
+    };
+  }
+  if (b.payment_status === 'refund_pending') {
+    return {
+      className: 'rejection-note',
+      text: 'A refund is in progress for this booking. We will update you once it has been processed.',
+    };
+  }
+  if (b.payment_status === 'refunded') {
+    return {
+      className: 'payment-pending-note',
+      text: 'This booking has been refunded and settled.',
+    };
+  }
+  if (b.payment_rejection_note) {
+    return {
+      className: 'rejection-note',
+      text: `Payment proof was not accepted: ${escapeHtml(b.payment_rejection_note)} Please submit a clearer proof or contact us.`,
+    };
+  }
+  if (canSubmitPaymentProof(b)) {
+    return {
+      className: 'payment-pending-note',
+      text: 'Your booking is confirmed. Send the payment proof to complete this reservation and we will confirm it on our end.',
+    };
+  }
+  if (b.payment_status === 'paid') {
+    return {
+      className: 'payment-pending-note',
+      text: 'Payment received and confirmed. Your receipt is ready to view above.',
+    };
+  }
+  return null;
+}
+
 function paymentSummaryHtml(b) {
   const subtotal = Number(b.subtotal || 0);
   const deliveryFee = Number(b.delivery_fee || 0);
@@ -1905,14 +2091,23 @@ async function submitPaymentProof(bookingId) {
     const { file_ref } = await uploadRes.json();
 
     const amount = amountInput.value ? Number(amountInput.value) : null;
-    await api(`/bookings/${bookingId}/payment`, {
-      method: 'PATCH',
-      body: {
-        proof_of_payment_url: file_ref,
-        deposit_paid: amount,
-        payment_method: methodSelect.value,
-      },
-    });
+    try {
+      await api(`/bookings/${bookingId}/payment`, {
+        method: 'PATCH',
+        body: {
+          proof_of_payment_url: file_ref,
+          deposit_paid: amount,
+          payment_method: methodSelect.value,
+        },
+      });
+    } catch (attachError) {
+      await fetch(`/payments/proof/${encodeURIComponent(file_ref)}`, {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json', ...authHeaders() },
+        body: JSON.stringify({ booking_id: bookingId }),
+      }).catch(() => {});
+      throw attachError;
+    }
 
     statusEl.textContent = 'Payment proof submitted — we\'ll review it and confirm shortly.';
     setTimeout(() => renderMyBookings(), 1200);
@@ -2206,11 +2401,12 @@ const ACTIVE_BOOKING_STATUSES = ['inquiry', 'pending_review', 'confirmed', 'ongo
 async function renderDashOverview(panel) {
   const customerId = getCustomerId();
   if (!customerId) return showCustomerAccountPrompt();
-  const [customer, bookings, vouchers, notifications] = await Promise.all([
+  const [customer, bookings, vouchers, notifications, drafts] = await Promise.all([
     api(`/customers/${customerId}`),
     api('/bookings'),
     api(`/loyalty/vouchers/${customerId}`).catch(() => []),
     api('/settings/notifications').catch(() => []),
+    api('/bookings/drafts').catch(() => []),
   ]);
 
   const active = bookings.filter(b => ACTIVE_BOOKING_STATUSES.includes(b.status));
@@ -2227,6 +2423,7 @@ async function renderDashOverview(panel) {
       <div class="stat-card"><div class="label">Active bookings</div><div class="value">${active.length}</div></div>
       <div class="stat-card"><div class="label">Completed bookings</div><div class="value good">${customer.loyalty_count}</div></div>
       <div class="stat-card"><div class="label">Active vouchers</div><div class="value good">${activeVoucherCount}</div></div>
+      <div class="stat-card"><div class="label">Saved drafts</div><div class="value${drafts.length ? ' pending' : ''}">${drafts.length}</div></div>
       <div class="stat-card"><div class="label">Unread notifications</div><div class="value${unreadCount ? ' pending' : ''}">${unreadCount}</div></div>
     </div>
 
@@ -2658,6 +2855,43 @@ const chatWidget = document.getElementById('chat-widget');
 const chatMessages = document.getElementById('chat-messages');
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
+const phoneChoiceBackdrop = document.getElementById('phone-choice-backdrop');
+const phoneChoiceCall = document.getElementById('phone-choice-call');
+const phoneChoiceText = document.getElementById('phone-choice-text');
+
+function closePhoneChoice() {
+  phoneChoiceBackdrop?.classList.add('hidden');
+}
+
+document.addEventListener('click', (event) => {
+  const phoneLink = event.target.closest('.phone-action-link');
+  if (phoneLink) {
+    event.preventDefault();
+    const phone = phoneLink.dataset.phone || ADMIN_PHONE_TEL;
+    phoneChoiceCall.href = `tel:${phone}`;
+    phoneChoiceText.href = `sms:${phone}`;
+    phoneChoiceBackdrop.classList.remove('hidden');
+    phoneChoiceCall.focus();
+    return;
+  }
+  if (event.target === phoneChoiceBackdrop || event.target.closest('#phone-choice-close')) closePhoneChoice();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') closePhoneChoice();
+});
+
+function openAssistedOrderChat() {
+  if (!state.user || state.user.role !== 'customer') {
+    toast('Please log in as a customer to chat with admin.', 'error');
+    document.getElementById('nav-account')?.click();
+    return;
+  }
+  if (chatWidget.classList.contains('hidden')) chatToggle.click();
+  if (!chatInput.value.trim()) {
+    chatInput.value = 'Hi admin, I need help placing my order.';
+    chatInput.focus();
+  }
+}
 
 chatToggle.addEventListener('click', async () => {
   chatWidget.classList.toggle('hidden');
