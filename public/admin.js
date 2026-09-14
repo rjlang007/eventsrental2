@@ -430,10 +430,12 @@ async function viewBookings(root, params = {}) {
   async function loadTab(tab) {
     const path = tab ? `/bookings?status=${tab}` : '/bookings';
     const rows = await api(path);
+    const bookingTable = document.getElementById('booking-table');
+    if (!bookingTable) return;
     const bulkStatusOptions = ['ongoing', 'completed', 'cancelled', 'no_show']
       .map((status) => `<option value="${status}">${status.replace('_', ' ')}</option>`)
       .join('');
-    document.getElementById('booking-table').innerHTML = `
+    bookingTable.innerHTML = `
       <div class="action-row" style="margin:10px 0 14px; align-items:center; gap:8px; flex-wrap:wrap;">
         <label style="font-size:12px; color:var(--muted);"><input type="checkbox" id="booking-select-all" /> Select all</label>
         <select id="booking-bulk-status" style="min-width:150px;">

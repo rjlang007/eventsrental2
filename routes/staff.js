@@ -30,7 +30,7 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
 // "Profile" / Section L "Manage own profile"). Mirrors the self-vs-admin
 // field gating already used in routes/customers.js — rate_per_job can never
 // be touched by the staff member themself.
-router.patch('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
+router.patch('/:id(\\d+)', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const isAdmin = req.user.role === 'admin';
   const { name, contact_number } = req.body;
   const { rate_per_job } = isAdmin ? req.body : {};
@@ -46,7 +46,7 @@ router.patch('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => 
 
 // GET /staff/:id — admin, or the staff member themself (needed by the
 // Delivery Staff portal's Profile screen).
-router.get('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
+router.get('/:id(\\d+)', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
   if (!rows[0]) return res.status(404).json({ error: 'Staff not found' });
   res.json(rows[0]);
