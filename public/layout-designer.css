@@ -327,7 +327,7 @@ body { background: var(--court); }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
-  .ld-panel { position: fixed; top: 0; bottom: 0; width: 82vw; max-width: 320px; transition: transform 0.2s ease; box-shadow: var(--shadow-lift); }
+  .ld-panel { position: fixed; top: 0; bottom: 0; width: 88vw; max-width: 320px; transition: transform 0.2s ease; box-shadow: var(--shadow-lift); }
   .ld-palette { left: 0; transform: translateX(-100%); }
   .ld-palette.open { transform: translateX(0); }
   .ld-props { right: 0; transform: translateX(100%); }
@@ -346,6 +346,22 @@ body { background: var(--court); }
      each button for anyone who taps and holds or uses a mouse. */
   .ld-icon-btn-wide { padding: 0 8px; }
   .ld-icon-btn-wide span { display: none; }
+}
+
+@media (max-width: 600px) {
+  .ld-topbar { padding: 8px 10px; gap: 6px; }
+  .ld-topbar-left { flex: 1 1 150px; gap: 7px; }
+  .ld-topbar-right { flex: 1 1 100%; justify-content: flex-end; gap: 5px; }
+  .ld-name-input { max-width: 52vw; font-size: 13px; }
+  .ld-save-state { font-size: 10px; padding-left: 4px; }
+  .ld-toolbar { gap: 8px; padding: 7px 10px; }
+  .ld-toolbar-group { gap: 4px; }
+  .ld-toolbar-group-end { width: 100%; margin-left: 0; justify-content: flex-end; }
+  .ld-viewport { padding: 20px 12px 86px; }
+  .ld-mobile-toggle { bottom: 12px; padding: 11px 14px; min-height: 44px; }
+  .ld-mobile-toggle-left { left: 10px; }
+  .ld-mobile-toggle-right { right: 10px; }
+  .ld-modal { padding: 20px 16px; }
 }
 
 .ld-print-header { display: none; }

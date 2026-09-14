@@ -547,6 +547,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
 @media (max-width: 640px) {
   .kiosk-steps { flex-direction: column; }
   .kiosk-item-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .planner-fields .primary { flex: 1 1 100%; width: 100%; }
+  .kiosk-nav { gap: 10px; flex-wrap: wrap; }
+  .kiosk-nav > * { flex: 1 1 140px; text-align: center; }
 }
 
 .fulfillment-toggle { display: flex; gap: 20px; margin: 6px 0 16px; }
@@ -1006,6 +1009,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
   .booking-card-head { gap: 6px 8px; }
   .item-grid, .kiosk-item-grid { grid-template-columns: 1fr; }
   .gallery-grid { grid-template-columns: 1fr; }
+  .fulfillment-toggle { flex-direction: column; gap: 10px; }
 }
 
 /* ---------- Table overflow (mobile-safe, in case any view renders a
