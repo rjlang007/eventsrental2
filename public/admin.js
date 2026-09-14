@@ -14,6 +14,8 @@ const state = {
   socket: null,
 };
 let twoFactorChallengeToken = null;
+let refreshPromise = null;
+let authFailureHandled = false;
 
 function authHeaders() {
   return state.accessToken ? { Authorization: `Bearer ${state.accessToken}` } : {};
@@ -27,20 +29,26 @@ function authHeaders() {
 // screen again.
 async function tryRefreshAccessToken() {
   if (!state.refreshToken) return false;
-  try {
-    const res = await fetch('/auth/refresh', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ refreshToken: state.refreshToken }),
-    });
-    if (!res.ok) return false;
-    const data = await res.json();
-    state.accessToken = data.accessToken;
-    localStorage.setItem('admin_accessToken', data.accessToken);
-    return true;
-  } catch {
-    return false;
-  }
+  if (refreshPromise) return refreshPromise;
+  refreshPromise = (async () => {
+    try {
+      const res = await fetch('/auth/refresh', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ refreshToken: state.refreshToken }),
+      });
+      if (!res.ok) return false;
+      const data = await res.json();
+      state.accessToken = data.accessToken;
+      localStorage.setItem('admin_accessToken', data.accessToken);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      refreshPromise = null;
+    }
+  })();
+  return refreshPromise;
 }
 
 // Fetches a printable HTML quotation/receipt from POST /quotation/receipt-html
@@ -133,8 +141,11 @@ async function api(path, opts = {}) {
 
   if (!res.ok) {
     if (res.status === 401) {
-      clearSession();
-      showLogin('Your session expired - please log in again.');
+      if (!authFailureHandled) {
+        authFailureHandled = true;
+        clearSession();
+        showLogin('Your session expired - please log in again.');
+      }
     }
     const err = await res.json().catch(() => ({ error: res.statusText }));
     throw new Error(err.error || 'Request failed');
@@ -150,6 +161,7 @@ function setSession(data) {
   localStorage.setItem('admin_accessToken', data.accessToken);
   localStorage.setItem('admin_refreshToken', data.refreshToken);
   localStorage.setItem('admin_user', JSON.stringify(data.user));
+  authFailureHandled = false;
 }
 function clearSession() {
   state.accessToken = state.refreshToken = state.user = null;
@@ -3968,6 +3980,14 @@ function connectSocket() {
   if (state.socket) state.socket.disconnect();
   state.socket = io({ auth: { token: state.accessToken } });
 
+  state.socket.on('connect_error', (err) => {
+    if (!/auth|token|expired|invalid/i.test(err.message || '')) return;
+    if (authFailureHandled) return;
+    authFailureHandled = true;
+    clearSession();
+    showLogin('Your session expired - please log in again.');
+  });
+
   state.socket.on('new_booking_request', () => { toast('New booking request received.'); invalidateBookings(); refreshSidebarCounts(); if (state.view === 'bookings' || state.view === 'dashboard') reRenderCurrentView(); });
   state.socket.on('booking_updated', () => { invalidateBookings(); refreshSidebarCounts(); if (state.view === 'bookings' || state.view === 'dashboard') reRenderCurrentView(); });
   state.socket.on('new_change_request', () => { toast('New change request received.'); refreshSidebarCounts(); if (state.view === 'changerequests') reRenderCurrentView(); });
@@ -4005,13 +4025,26 @@ startIdleLogout({
 
 // ---------- Init ----------
 
-if (state.accessToken && ['admin', 'superadmin'].includes(state.user?.role)) {
-  showApp();
-} else if (state.accessToken && state.user) {
-  // A session exists but it's for a different role (e.g. this browser was
-  // last logged in as Owner) - send them to the right dashboard instead of
-  // just showing this portal's login screen.
-  redirectToRolePortal({ accessToken: state.accessToken, refreshToken: state.refreshToken, user: state.user });
-} else {
+async function restoreSession() {
+  if (state.accessToken && ['admin', 'superadmin'].includes(state.user?.role)) {
+    try {
+      const user = await api('/auth/me');
+      state.user = user;
+      localStorage.setItem('admin_user', JSON.stringify(user));
+      showApp();
+    } catch {
+      showLogin('Your session expired - please log in again.');
+    }
+    return;
+  }
+  if (state.accessToken && state.user) {
+    // A session exists but it's for a different role (e.g. this browser was
+    // last logged in as Owner) - send them to the right dashboard instead of
+    // just showing this portal's login screen.
+    redirectToRolePortal({ accessToken: state.accessToken, refreshToken: state.refreshToken, user: state.user });
+    return;
+  }
   showLogin();
 }
+
+restoreSession();
