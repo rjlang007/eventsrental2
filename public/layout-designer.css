@@ -101,7 +101,13 @@ body { background: var(--court); }
   background: var(--paper); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center;
   color: var(--ink);
 }
-.ld-icon-btn#ld-print { width: auto; padding: 0 10px; gap: 6px; font-size: 13px; font-weight: 600; }
+.ld-icon-btn svg { flex-shrink: 0; }
+/* Buttons that carry a text label (List / Export / Print) need to grow to
+   fit "icon + word" on one line instead of being squeezed into the 30px
+   icon-only square, which used to wrap and clip their labels. */
+.ld-icon-btn-wide {
+  width: auto; padding: 0 12px; gap: 6px; font-size: 13px; font-weight: 600; white-space: nowrap;
+}
 .ld-icon-btn:hover { background: var(--green-wash); border-color: var(--green-bright); }
 .ld-icon-danger:hover { background: #fdeceb; border-color: #e3a89f; }
 .ld-zoom-label { font-size: 12px; color: var(--muted); min-width: 38px; text-align: center; }
@@ -335,13 +341,25 @@ body { background: var(--court); }
   .ld-mobile-toggle-right { right: 14px; }
   .ld-name-input { max-width: 38vw; font-size: 14px; }
   .ld-topbar-right .ld-btn span { display: none; }
+  /* Icon-only on narrow screens so the List/Export/Print group doesn't
+     crowd out the rest of the toolbar — the title attribute still labels
+     each button for anyone who taps and holds or uses a mouse. */
+  .ld-icon-btn-wide { padding: 0 8px; }
+  .ld-icon-btn-wide span { display: none; }
 }
 
 .ld-print-header { display: none; }
+.ld-screen-watermark {
+  position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  background-repeat: repeat; background-position: center;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='170'%3E%3Ctext x='170' y='90' font-family='sans-serif' font-size='20' font-weight='700' fill='rgba(12,59,42,0.08)' text-anchor='middle' transform='rotate(-28 170 85)'%3EBACKYARD EVENTS RENTAL%3C/text%3E%3C/svg%3E");
+}
+.ld-print-watermark { display: none; }
 
 @media print {
   .ld-topbar, .ld-toolbar, .ld-panel, .ld-mobile-toggle, .ld-hint, .toast-stack, .ld-readonly-banner,
   .ld-empty-state, .ld-guides, .ld-measure-line, .ld-lock-badge, .ld-rotate-handle { display: none !important; }
+  .ld-screen-watermark { display: none; }
   .ld-viewport { overflow: visible; padding: 0; }
   .ld-canvas-wrap, .ld-body, .ld { height: auto; overflow: visible; }
   body { overflow: visible; }
@@ -351,4 +369,20 @@ body { background: var(--court); }
   }
   .ld-print-header h2 { margin: 0 0 2px; font-size: 18px; }
   .ld-print-header p { margin: 0; font-size: 12px; color: #444; }
+
+  /* Diagonal, tiled watermark stamped over the entire printed page so a
+     printed/exported layout is clearly attributable to us. `fixed`
+     positioning repeats it on every page when the layout spans more than
+     one sheet. Kept very low-opacity so it never interferes with reading
+     the layout itself. */
+  .ld-print-watermark {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-position: center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='340' height='170'%3E%3Ctext x='170' y='90' font-family='sans-serif' font-size='20' font-weight='700' fill='rgba(12,59,42,0.10)' text-anchor='middle' transform='rotate(-28 170 85)'%3EBACKYARD EVENTS RENTAL%3C/text%3E%3C/svg%3E");
+  }
 }

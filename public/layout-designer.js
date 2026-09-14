@@ -81,6 +81,25 @@ function debounce(fn, ms) {
   return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), ms); };
 }
 
+// Browser pages cannot prevent OS-level screenshots, but these guards stop
+// the usual in-page capture and copy shortcuts for this protected module.
+function installCaptureGuards() {
+  document.addEventListener('contextmenu', (event) => event.preventDefault());
+  document.addEventListener('dragstart', (event) => event.preventDefault());
+  document.addEventListener('selectstart', (event) => event.preventDefault());
+  document.addEventListener('copy', (event) => event.preventDefault());
+  document.addEventListener('keydown', (event) => {
+    const key = event.key.toLowerCase();
+    const blocked = event.key === 'PrintScreen'
+      || (event.ctrlKey && ['c', 's', 'u'].includes(key))
+      || (event.metaKey && ['c', 's', 'u'].includes(key));
+    if (blocked) {
+      event.preventDefault();
+      event.stopPropagation();
+    }
+  }, true);
+}
+
 // ---------- Catalog ----------
 const CHAIR_W = 1.5, CHAIR_H = 1.5, CHAIR_GAP = 0.15;
 
@@ -1215,6 +1234,27 @@ function drawItemOnCanvas(ctx, item, ppf) {
   }
   ctx.restore();
 }
+// Tiled, semi-transparent diagonal watermark stamped across the exported
+// image so a saved/shared layout is clearly attributable to us.
+function drawExportWatermark(ctx, width, height) {
+  ctx.save();
+  ctx.globalAlpha = 0.09;
+  ctx.fillStyle = '#0C3B2A';
+  ctx.font = '700 22px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  const text = 'BACKYARD EVENTS RENTAL';
+  const stepX = 260, stepY = 130;
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(-Math.PI / 8);
+  ctx.translate(-width / 2, -height / 2);
+  for (let y = -height * 0.5; y < height * 1.5; y += stepY) {
+    for (let x = -width * 0.5; x < width * 1.5; x += stepX) {
+      ctx.fillText(text, x, y);
+    }
+  }
+  ctx.restore();
+}
 async function exportPNG() {
   try {
     const longSide = Math.max(state.venue.w, state.venue.h);
@@ -1246,6 +1286,8 @@ async function exportPNG() {
     ctx.clip();
     state.items.forEach((item) => drawItemOnCanvas(ctx, item, ppf));
     ctx.restore();
+
+    drawExportWatermark(ctx, canvas.width, canvas.height);
 
     const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
     if (!blob) throw new Error('Could not generate image');
@@ -1785,6 +1827,7 @@ function applyReadOnlyMode() {
 }
 
 async function init() {
+  installCaptureGuards();
   if (isReadOnly) applyReadOnlyMode(); else renderPalette();
   wireEvents();
 

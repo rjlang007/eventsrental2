@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Event Layout Designer — Backyard Event Rentals by rjo&amp;co.</title>
+<link rel="stylesheet" href="/style.css" />
+<link rel="stylesheet" href="/layout-designer.css" />
+<link rel="icon" href="/icons/icon-192.png" />
+<link rel="manifest" href="/manifest.json" />
+<meta name="theme-color" content="#0C3B2A" />
+</head>
+<body>
+
+<div class="ld" id="ld">
+
+  <!-- Top bar -->
+  <header class="ld-topbar">
+    <div class="ld-topbar-left">
+      <a href="/" class="ld-back" title="Back to dashboard">&larr;</a>
+      <div class="ld-brand">
+        <input type="text" id="ld-layout-name" class="ld-name-input" value="Untitled layout" maxlength="120" aria-label="Layout name" />
+        <span class="ld-save-state" id="ld-save-state">Not saved yet</span>
+      </div>
+    </div>
+    <div class="ld-topbar-right">
+      <button type="button" class="ld-btn" id="ld-btn-history" title="Recent auto-saved versions">🕐 History</button>
+      <button type="button" class="ld-btn" id="ld-btn-myLayouts">📁 My Layouts</button>
+      <button type="button" class="ld-btn" id="ld-btn-new">✚ New</button>
+      <button type="button" class="ld-btn ld-btn-primary" id="ld-btn-save">💾 Save</button>
+    </div>
+  </header>
+
+  <div class="ld-body">
+
+    <!-- Left palette -->
+    <aside class="ld-panel ld-palette" id="ld-palette">
+      <div class="ld-panel-scroll" id="ld-palette-scroll"></div>
+    </aside>
+
+    <button type="button" class="ld-mobile-toggle ld-mobile-toggle-left" id="ld-toggle-palette" aria-label="Toggle item catalog">➕ Items</button>
+
+    <!-- Canvas -->
+    <main class="ld-canvas-wrap" id="ld-canvas-wrap">
+      <div class="ld-toolbar">
+        <div class="ld-toolbar-group">
+          <button type="button" class="ld-icon-btn" id="ld-zoom-out" title="Zoom out">−</button>
+          <span class="ld-zoom-label" id="ld-zoom-label">100%</span>
+          <button type="button" class="ld-icon-btn" id="ld-zoom-in" title="Zoom in">+</button>
+          <button type="button" class="ld-icon-btn" id="ld-zoom-fit" title="Fit to screen">⤢</button>
+        </div>
+        <div class="ld-toolbar-group">
+          <label class="ld-check"><input type="checkbox" id="ld-toggle-grid" checked /> Grid</label>
+          <label class="ld-check"><input type="checkbox" id="ld-toggle-snap" checked /> Snap</label>
+        </div>
+        <div class="ld-toolbar-group">
+          <button type="button" class="ld-icon-btn" id="ld-undo" title="Undo (Ctrl+Z)">↩</button>
+          <button type="button" class="ld-icon-btn" id="ld-redo" title="Redo (Ctrl+Shift+Z)">↪</button>
+        </div>
+        <div class="ld-toolbar-group">
+          <button type="button" class="ld-icon-btn" id="ld-duplicate" title="Duplicate selected (Ctrl+D)">⧉</button>
+          <button type="button" class="ld-icon-btn ld-icon-danger" id="ld-delete" title="Delete selected (Del)">🗑</button>
+        </div>
+        <div class="ld-toolbar-group">
+          <button type="button" class="ld-icon-btn" id="ld-measure" title="Measure distance between two points">📏</button>
+        </div>
+        <div class="ld-toolbar-group ld-toolbar-group-end">
+          <button type="button" class="ld-icon-btn" id="ld-copy-list" title="Copy a plain-text list of items in this layout, to paste into a quote request">📋 List</button>
+          <button type="button" class="ld-icon-btn" id="ld-export-png" title="Export as image (PNG)">🖼 Export</button>
+          <button type="button" class="ld-icon-btn" id="ld-print" title="Print / export layout">🖨 Print</button>
+        </div>
+      </div>
+
+      <div class="ld-print-header" id="ld-print-header"></div>
+      <div class="ld-print-watermark" aria-hidden="true"></div>
+
+      <div class="ld-viewport" id="ld-viewport">
+        <div class="ld-stage" id="ld-stage">
+          <div class="ld-grid" id="ld-grid"></div>
+          <div class="ld-items" id="ld-items"></div>
+          <div class="ld-guides" id="ld-guides"></div>
+          <div class="ld-empty-state" id="ld-empty-state">
+            <div class="ld-empty-icon">🪑🪑</div>
+            <p><strong>Your event area is ready.</strong><br>Pick a Quick Start template, or add tables and chairs from the left panel.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ld-summary" id="ld-summary"></div>
+      <div class="ld-hint" id="ld-hint">Tap an item on the left to add it, then drag it into place. Shift-click or drag a box around items to select several and move them together.</div>
+    </main>
+
+    <button type="button" class="ld-mobile-toggle ld-mobile-toggle-right" id="ld-toggle-props" aria-label="Toggle properties panel">⚙️ Setup</button>
+
+    <!-- Right properties panel -->
+    <aside class="ld-panel ld-props" id="ld-props">
+      <div class="ld-panel-scroll">
+
+        <section class="ld-section" id="ld-venue-section">
+          <h3>Your Event Area</h3>
+          <p class="ld-section-hint">Set this to the real size of your space (in feet) so everything on the canvas is to scale.</p>
+          <div class="ld-field-row">
+            <label>Width (ft)<input type="number" id="ld-venue-w" min="5" max="300" step="1" value="40" /></label>
+            <label>Length (ft)<input type="number" id="ld-venue-h" min="5" max="300" step="1" value="30" /></label>
+          </div>
+          <label class="ld-field">Area name / venue<input type="text" id="ld-venue-label" maxlength="80" placeholder="e.g. Backyard, Covered court" /></label>
+          <label class="ld-field">Attach to a booking (optional)
+            <select id="ld-booking-select"><option value="">— Not linked —</option></select>
+          </label>
+        </section>
+
+        <section class="ld-section" id="ld-multi-section" hidden>
+          <h3>Group Selection</h3>
+          <p class="ld-section-hint" id="ld-multi-count"></p>
+          <div class="ld-item-actions">
+            <button type="button" class="ld-btn" id="ld-multi-duplicate">⧉ Duplicate all</button>
+            <button type="button" class="ld-btn ld-btn-danger" id="ld-multi-delete">🗑 Delete all</button>
+          </div>
+        </section>
+
+        <section class="ld-section" id="ld-item-section" hidden>
+          <h3>Selected Item</h3>
+          <p class="ld-section-hint ld-availability-hint" id="ld-item-availability-hint" hidden></p>
+          <label class="ld-field">Label<input type="text" id="ld-item-label" maxlength="60" /></label>
+
+          <div class="ld-field-row" id="ld-item-dims-rect">
+            <label>Width (ft)<input type="number" id="ld-item-w" min="0.5" step="0.5" /></label>
+            <label>Depth (ft)<input type="number" id="ld-item-h" min="0.5" step="0.5" /></label>
+          </div>
+          <label class="ld-field" id="ld-item-dims-round">Diameter (ft)<input type="number" id="ld-item-d" min="0.5" step="0.5" /></label>
+
+          <div class="ld-field" id="ld-item-seats-row" hidden>
+            <span class="ld-field-label">Chairs around this table</span>
+            <div class="ld-stepper">
+              <button type="button" id="ld-seats-minus" class="ld-icon-btn">−</button>
+              <span id="ld-seats-count">4</span>
+              <button type="button" id="ld-seats-plus" class="ld-icon-btn">+</button>
+            </div>
+            <p class="ld-section-hint" id="ld-seats-hint"></p>
+          </div>
+
+          <div class="ld-field">
+            <span class="ld-field-label">Rotate</span>
+            <div class="ld-rotate-row">
+              <button type="button" class="ld-icon-btn" id="ld-rotate-ccw" title="Rotate left 15°">⟲</button>
+              <input type="range" id="ld-item-rotation" min="0" max="359" step="1" value="0" />
+              <button type="button" class="ld-icon-btn" id="ld-rotate-cw" title="Rotate right 15°">⟳</button>
+            </div>
+          </div>
+
+          <div class="ld-field">
+            <span class="ld-field-label">Color</span>
+            <div class="ld-swatches" id="ld-swatches"></div>
+          </div>
+
+          <div class="ld-field">
+            <span class="ld-field-label">Layer order</span>
+            <div class="ld-item-actions">
+              <button type="button" class="ld-btn" id="ld-layer-back" title="Send to back">⬇ To back</button>
+              <button type="button" class="ld-btn" id="ld-layer-front" title="Bring to front">⬆ To front</button>
+            </div>
+          </div>
+
+          <div class="ld-item-actions">
+            <button type="button" class="ld-btn" id="ld-item-lock">🔓 Lock</button>
+            <button type="button" class="ld-btn" id="ld-item-duplicate">⧉ Duplicate</button>
+            <button type="button" class="ld-btn ld-btn-danger" id="ld-item-delete">🗑 Delete</button>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+  </div>
+</div>
+
+<!-- History modal (local auto-checkpoints, works even without an account) -->
+<div class="ld-modal-backdrop hidden" id="ld-history-modal">
+  <div class="ld-modal" role="dialog" aria-modal="true" aria-labelledby="ld-history-title">
+    <button type="button" class="ld-modal-close" id="ld-history-close" aria-label="Close">&times;</button>
+    <h2 id="ld-history-title">Recent Versions</h2>
+    <p class="ld-section-hint">Auto-saved checkpoints of this layout on this device — handy if you want to undo a change from an earlier session (undo/redo only covers this session).</p>
+    <div id="ld-history-list" class="ld-layouts-list"></div>
+  </div>
+</div>
+
+<!-- My Layouts modal -->
+<div class="ld-modal-backdrop hidden" id="ld-layouts-modal">
+  <div class="ld-modal" role="dialog" aria-modal="true" aria-labelledby="ld-layouts-title">
+    <button type="button" class="ld-modal-close" id="ld-layouts-close" aria-label="Close">&times;</button>
+    <h2 id="ld-layouts-title">My Layouts</h2>
+    <div id="ld-layouts-list" class="ld-layouts-list"></div>
+  </div>
+</div>
+
+<!-- Login-required modal -->
+<div class="ld-modal-backdrop hidden" id="ld-login-modal">
+  <div class="ld-modal" role="dialog" aria-modal="true" aria-labelledby="ld-login-title">
+    <button type="button" class="ld-modal-close" id="ld-login-close" aria-label="Close">&times;</button>
+    <h2 id="ld-login-title">Log in to save</h2>
+    <p>You can keep designing as a guest — your work is kept safely in this browser. Log in or create a free account to save it to your account and access it anywhere.</p>
+    <div class="ld-modal-actions">
+      <a class="ld-btn ld-btn-primary" href="/" id="ld-login-goto">Log in / Create account</a>
+      <button type="button" class="ld-btn" id="ld-login-dismiss">Keep designing</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-stack" id="toast-stack"></div>
+
+<script src="/layout-designer.js"></script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+/* Event Layout Designer — uses the same design tokens (--green-deep, --ink,
+   --line, etc.) already declared in :root by style.css, which this page
+   also loads, so it stays visually consistent with the rest of the site. */
+
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--court); }
+
+.ld { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+
+/* ---------- Top bar ---------- */
+.ld-topbar {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 10px 16px; background: var(--green-deep); color: #fff;
+  box-shadow: var(--shadow); z-index: 30; flex-wrap: wrap;
+}
+.ld-topbar-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.ld-back {
+  color: #fff; text-decoration: none; font-size: 20px; line-height: 1;
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  border-radius: var(--radius-sm); background: rgba(255,255,255,0.12); flex-shrink: 0;
+}
+.ld-back:hover { background: rgba(255,255,255,0.22); }
+.ld-brand { display: flex; flex-direction: column; min-width: 0; }
+.ld-name-input {
+  background: transparent; border: 1px solid transparent; color: #fff;
+  font-family: var(--display); font-size: 17px; padding: 2px 6px; border-radius: var(--radius-sm);
+  max-width: 46vw;
+}
+.ld-name-input:hover, .ld-name-input:focus { border-color: rgba(255,255,255,0.4); background: rgba(255,255,255,0.08); outline: none; }
+.ld-save-state { font-size: 11px; color: rgba(255,255,255,0.7); padding-left: 8px; }
+.ld-topbar-right { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.ld-btn {
+  border: 1px solid rgba(255,255,255,0.3); background: rgba(255,255,255,0.08); color: #fff;
+  padding: 7px 12px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600;
+  cursor: pointer; white-space: nowrap;
+}
+.ld-btn:hover { background: rgba(255,255,255,0.18); }
+.ld-btn-primary { background: var(--green-bright); border-color: var(--green-bright); }
+.ld-btn-primary:hover { background: #22935a; }
+.ld-btn-danger { background: #a23b2e; border-color: #a23b2e; color: #fff; }
+.ld-btn-danger:hover { background: #8c3226; }
+
+/* Inside panels (light background) the buttons need dark text */
+.ld-props .ld-btn, .ld-modal .ld-btn {
+  background: var(--court); border-color: var(--line-strong); color: var(--ink);
+}
+.ld-props .ld-btn:hover, .ld-modal .ld-btn:hover { background: var(--line); }
+.ld-props .ld-btn-danger, .ld-modal .ld-btn-danger { background: #fdeceb; border-color: #e3a89f; color: #a23b2e; }
+.ld-props .ld-btn-danger:hover { background: #fadedb; }
+
+/* ---------- Body layout ---------- */
+.ld-body { flex: 1; display: flex; min-height: 0; }
+
+.ld-panel {
+  width: 250px; flex-shrink: 0; background: var(--panel); border-right: 1px solid var(--line);
+  display: flex; flex-direction: column; z-index: 20;
+}
+.ld-props { border-right: none; border-left: 1px solid var(--line); }
+.ld-panel-scroll { overflow-y: auto; padding: 14px; flex: 1; }
+
+/* ---------- Palette ---------- */
+.ld-cat-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted);
+  font-weight: 700; margin: 14px 0 8px;
+}
+.ld-cat-label:first-child { margin-top: 0; }
+.ld-palette-item {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  padding: 9px 10px; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius-sm);
+  margin-bottom: 6px; cursor: pointer; font-size: 13px; color: var(--ink);
+}
+.ld-palette-item:hover { border-color: var(--green-bright); background: var(--green-wash); }
+.ld-palette-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
+.ld-palette-dims { font-size: 11px; color: var(--muted); display: block; }
+
+/* "Planning only" badges + legend — see availabilityFor() in layout-designer.js */
+.ld-palette-legend {
+  font-size: 11px; line-height: 1.5; color: var(--muted); background: var(--green-wash);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; margin: 0 0 12px;
+}
+.ld-palette-badge {
+  display: inline-block; font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.03em; padding: 1px 6px; border-radius: 999px; margin-left: 6px;
+  vertical-align: middle; white-space: nowrap;
+}
+.ld-palette-badge-planning { background: #fff4d6; color: #6b4c00; }
+.ld-availability-hint { background: #fff4d6; color: #6b4c00; border-radius: var(--radius-sm); padding: 8px 9px; }
+
+/* ---------- Canvas ---------- */
+.ld-canvas-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
+
+.ld-toolbar {
+  display: flex; align-items: center; gap: 14px; padding: 8px 14px; background: var(--paper);
+  border-bottom: 1px solid var(--line); flex-wrap: wrap;
+}
+.ld-toolbar-group { display: flex; align-items: center; gap: 6px; }
+.ld-toolbar-group-end { margin-left: auto; }
+.ld-icon-btn {
+  width: 30px; height: 30px; border-radius: var(--radius-sm); border: 1px solid var(--line-strong);
+  background: var(--paper); cursor: pointer; font-size: 15px; display: flex; align-items: center; justify-content: center;
+  color: var(--ink);
+}
+.ld-icon-btn#ld-print { width: auto; padding: 0 10px; gap: 6px; font-size: 13px; font-weight: 600; }
+.ld-icon-btn:hover { background: var(--green-wash); border-color: var(--green-bright); }
+.ld-icon-danger:hover { background: #fdeceb; border-color: #e3a89f; }
+.ld-zoom-label { font-size: 12px; color: var(--muted); min-width: 38px; text-align: center; }
+.ld-check { display: flex; align-items: center; gap: 5px; font-size: 13px; color: var(--ink-soft); cursor: pointer; }
+
+.ld-viewport {
+  flex: 1; overflow: auto; background: var(--court);
+  display: flex; align-items: flex-start; justify-content: flex-start; padding: 40px;
+}
+.ld-stage {
+  position: relative; background: #fbfcf9; box-shadow: var(--shadow-card); flex-shrink: 0;
+  border: 2px solid var(--line-strong); touch-action: none;
+  transition: width .18s ease, height .18s ease;
+}
+.ld-grid { position: absolute; inset: 0; pointer-events: none; }
+.ld-items { position: absolute; inset: 0; }
+
+.ld-summary {
+  padding: 6px 14px; font-size: 12px; color: var(--muted); background: var(--paper);
+  border-top: 1px solid var(--line);
+}
+.ld-hint {
+  padding: 0 14px 8px; font-size: 12px; color: var(--muted); background: var(--paper);
+}
+
+/* ---------- Placed items ---------- */
+.ld-item {
+  position: absolute; display: flex; align-items: center; justify-content: center;
+  border: 1.5px solid rgba(0,0,0,0.35); cursor: grab; user-select: none; touch-action: none;
+  font-size: 10px; color: var(--ink); text-align: center; box-sizing: border-box; overflow: hidden;
+  line-height: 1.15; padding: 2px; box-shadow: 0 1px 2px rgba(10,20,14,0.12);
+  transition: left .12s cubic-bezier(.4,0,.2,1), top .12s cubic-bezier(.4,0,.2,1),
+              width .12s ease, height .12s ease, transform .12s cubic-bezier(.4,0,.2,1),
+              box-shadow .15s ease, outline-color .15s ease;
+}
+.ld-item.dragging {
+  cursor: grabbing; opacity: 0.92; z-index: 50; box-shadow: 0 8px 18px rgba(10,20,14,0.28);
+  transition: box-shadow .15s ease; /* no left/top/transform easing while actively dragging — must track the pointer 1:1 */
+}
+.ld-item.selected { outline: 2px solid var(--green-bright); outline-offset: 2px; z-index: 40; box-shadow: 0 3px 10px rgba(10,20,14,0.2); }
+.ld-item.group-selected { outline: 2px dashed var(--green-bright); outline-offset: 2px; z-index: 39; }
+.ld-marquee {
+  position: absolute; border: 1.5px dashed var(--green-bright);
+  background: rgba(58, 138, 92, 0.12); pointer-events: none; z-index: 45;
+}
+.ld-item.is-round { border-radius: 50%; }
+.ld-item.type-chair { border-radius: 4px 4px 10px 10px; font-size: 14px; }
+.ld-item.type-label { border: 1px dashed var(--line-strong); background: transparent !important; font-weight: 700; box-shadow: none; }
+.ld-item.type-arch { border-radius: 999px 999px 0 0; }
+.ld-item.auto-chair { cursor: grab; }
+
+/* Tents are a roof over the setup, not another piece of furniture
+   competing for floor space — keep them see-through by default so
+   whatever's placed underneath (tables, chairs, the dance floor) stays
+   readable, and only firm up a bit while actively selected/dragged so
+   it's still easy to grab and resize. */
+.ld-item.type-tent_10, .ld-item.type-tent_20 {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: rgba(0,0,0,0.5);
+}
+.ld-item.type-tent_10.selected, .ld-item.type-tent_20.selected,
+.ld-item.type-tent_10.dragging, .ld-item.type-tent_20.dragging {
+  opacity: 0.75;
+}
+
+/* Entrance animation for newly-added items */
+@keyframes ld-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.ld-item-enter { animation: ld-fade-in .18s ease; }
+
+/* Brief shake when a drag is stopped at the edge of the venue */
+@keyframes ld-shake {
+  0%, 100% { filter: none; }
+  20% { filter: drop-shadow(2px 0 0 rgba(196,64,48,0.55)); }
+  40% { filter: drop-shadow(-2px 0 0 rgba(196,64,48,0.55)); }
+  60% { filter: drop-shadow(1px 0 0 rgba(196,64,48,0.55)); }
+  80% { filter: drop-shadow(-1px 0 0 rgba(196,64,48,0.55)); }
+}
+.ld-item-blocked { animation: ld-shake .32s ease; }
+
+/* Soft warnings — never block placement, just flag it */
+.ld-item.has-overlap { outline: 2px dashed #c44030; outline-offset: 2px; }
+.ld-item.out-of-bounds { outline: 2px dashed #c48a1a; outline-offset: 2px; }
+.ld-item.locked { cursor: not-allowed; }
+.ld-lock-badge {
+  position: absolute; top: 1px; right: 1px; font-size: 9px; line-height: 1;
+  background: rgba(255,255,255,0.85); border-radius: 3px; padding: 1px 2px;
+}
+
+/* Alignment ("smart") guides shown while dragging a single item */
+.ld-guides { position: absolute; inset: 0; pointer-events: none; z-index: 48; }
+.ld-guide { position: absolute; background: #e0518a; }
+.ld-guide-v { top: 0; bottom: 0; width: 1px; }
+.ld-guide-h { left: 0; right: 0; height: 1px; }
+
+/* Measure tool */
+.ld-stage.measuring { cursor: crosshair; }
+.ld-measure-line {
+  position: absolute; height: 2px; background: #1c6fd6; transform-origin: 0 0;
+  pointer-events: none; z-index: 47;
+}
+.ld-measure-line::before, .ld-measure-line::after {
+  content: ''; position: absolute; top: -4px; width: 2px; height: 10px; background: #1c6fd6;
+}
+.ld-measure-line::before { left: 0; }
+.ld-measure-line::after { right: 0; }
+.ld-measure-label {
+  position: absolute; top: -22px; left: 50%; transform: translateX(-50%);
+  background: #1c6fd6; color: #fff; font-size: 11px; font-weight: 700;
+  padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+}
+#ld-measure.active { background: #1c6fd6; border-color: #1c6fd6; color: #fff; }
+
+/* Empty-state placeholder shown before any item is placed */
+.ld-empty-state {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; text-align: center; gap: 10px; pointer-events: none; padding: 20px;
+}
+.ld-empty-state.hidden { display: none; }
+.ld-empty-icon { font-size: 34px; opacity: 0.5; }
+.ld-empty-state p { margin: 0; color: var(--muted); font-size: 13px; max-width: 260px; line-height: 1.5; }
+
+.ld-summary-warn { color: #a23b2e; font-weight: 700; }
+
+.ld-rotate-handle {
+  position: absolute; top: -26px; left: 50%; transform: translateX(-50%);
+  width: 16px; height: 16px; border-radius: 50%; background: var(--green-bright);
+  border: 2px solid #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.3); cursor: alias;
+}
+.ld-rotate-handle::after {
+  content: ''; position: absolute; top: 15px; left: 50%; width: 1px; height: 11px;
+  background: var(--green-bright); transform: translateX(-50%);
+}
+.ld-item-label-tag {
+  position: absolute; bottom: -18px; left: 50%; transform: translateX(-50%);
+  font-size: 10px; color: var(--muted); white-space: nowrap; background: rgba(255,255,255,0.85);
+  padding: 0 4px; border-radius: 3px;
+}
+
+/* ---------- Right properties panel ---------- */
+.ld-section { margin-bottom: 18px; }
+.ld-section h3 { font-family: var(--display); font-size: 15px; margin: 0 0 4px; color: var(--ink); }
+.ld-section-hint { font-size: 11.5px; color: var(--muted); margin: 0 0 10px; line-height: 1.4; }
+.ld-field { display: block; margin-bottom: 10px; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.ld-field input, .ld-field select {
+  display: block; width: 100%; margin-top: 4px; padding: 7px 9px; border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm); font-size: 13px; font-family: var(--body); box-sizing: border-box;
+}
+.ld-field-label { display: block; margin-bottom: 6px; }
+.ld-field-row { display: flex; gap: 10px; margin-bottom: 10px; }
+.ld-field-row label { flex: 1; font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+.ld-field-row input { width: 100%; margin-top: 4px; padding: 7px 9px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); box-sizing: border-box; }
+
+.ld-stepper { display: flex; align-items: center; gap: 10px; }
+.ld-stepper #ld-seats-count { font-size: 16px; font-weight: 700; min-width: 20px; text-align: center; }
+
+.ld-rotate-row { display: flex; align-items: center; gap: 8px; }
+.ld-rotate-row input[type="range"] { flex: 1; }
+
+.ld-swatches { display: flex; gap: 6px; flex-wrap: wrap; }
+.ld-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+.ld-swatch.selected { border-color: var(--ink); }
+
+.ld-item-actions { display: flex; gap: 8px; margin-top: 4px; }
+.ld-item-actions .ld-btn { flex: 1; }
+
+/* ---------- Mobile panel toggles (hidden on desktop) ---------- */
+.ld-mobile-toggle { display: none; }
+
+/* ---------- Modals ---------- */
+.ld-modal-backdrop {
+  position: fixed; inset: 0; background: rgba(10,11,9,0.55); display: flex; align-items: center;
+  justify-content: center; z-index: 200; padding: 16px;
+}
+.ld-modal-backdrop.hidden { display: none; }
+@keyframes ld-modal-in { from { opacity: 0; transform: translateY(6px) scale(0.98); } to { opacity: 1; transform: none; } }
+.ld-modal {
+  background: var(--paper); border-radius: var(--radius-lg); padding: 24px; max-width: 460px; width: 100%;
+  max-height: 80vh; overflow-y: auto; position: relative; box-shadow: var(--shadow-lift);
+  animation: ld-modal-in .16s ease;
+}
+.ld-modal h2 { font-family: var(--display); margin: 0 0 12px; font-size: 20px; }
+.ld-modal p { color: var(--ink-soft); font-size: 14px; line-height: 1.5; }
+.ld-modal-close {
+  position: absolute; top: 14px; right: 14px; border: none; background: none; font-size: 22px;
+  cursor: pointer; color: var(--muted); line-height: 1;
+}
+.ld-modal-actions { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.ld-modal-actions .ld-btn { text-decoration: none; text-align: center; }
+
+.ld-layouts-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.ld-layout-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer;
+}
+.ld-layout-row:hover { border-color: var(--green-bright); background: var(--green-wash); }
+.ld-layout-row-main { min-width: 0; }
+.ld-layout-row-name { font-weight: 700; font-size: 14px; color: var(--ink); }
+.ld-layout-row-meta { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+.ld-layout-row-del {
+  border: none; background: none; color: var(--muted); font-size: 16px; cursor: pointer; flex-shrink: 0;
+  padding: 4px 8px; border-radius: var(--radius-sm);
+}
+.ld-layout-row-del:hover { background: #fdeceb; color: #a23b2e; }
+.ld-layouts-empty { color: var(--muted); font-size: 13px; text-align: center; padding: 24px 0; }
+
+/* ---------- Read-only viewer (delivery/setup crew) ---------- */
+.ld-readonly-banner {
+  background: #fff4d6; color: #6b4c00; font-size: 13px; font-weight: 600;
+  text-align: center; padding: 8px 12px; flex-shrink: 0;
+}
+.ld-readonly .ld-item { cursor: default; }
+.ld-readonly .ld-btn:disabled, .ld-readonly .ld-icon-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+
+/* ---------- Quick-start templates ---------- */
+.ld-palette-template { border-left: 3px solid var(--green-deep); }
+
+/* ---------- Responsive ---------- */
+@media (max-width: 900px) {
+  .ld-panel { position: fixed; top: 0; bottom: 0; width: 82vw; max-width: 320px; transition: transform 0.2s ease; box-shadow: var(--shadow-lift); }
+  .ld-palette { left: 0; transform: translateX(-100%); }
+  .ld-palette.open { transform: translateX(0); }
+  .ld-props { right: 0; transform: translateX(100%); }
+  .ld-props.open { transform: translateX(0); }
+  .ld-mobile-toggle {
+    display: flex; position: fixed; bottom: 16px; z-index: 25; align-items: center; gap: 6px;
+    border: none; border-radius: 999px; background: var(--green-deep); color: #fff; padding: 10px 16px;
+    font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lift); cursor: pointer;
+  }
+  .ld-mobile-toggle-left { left: 14px; }
+  .ld-mobile-toggle-right { right: 14px; }
+  .ld-name-input { max-width: 38vw; font-size: 14px; }
+  .ld-topbar-right .ld-btn span { display: none; }
+}
+
+.ld-print-header { display: none; }
+.ld-print-watermark { display: none; }
+
+@media print {
+  .ld-topbar, .ld-toolbar, .ld-panel, .ld-mobile-toggle, .ld-hint, .toast-stack, .ld-readonly-banner,
+  .ld-empty-state, .ld-guides, .ld-measure-line, .ld-lock-badge, .ld-rotate-handle { display: none !important; }
+  .ld-viewport { overflow: visible; padding: 0; }
+  .ld-canvas-wrap, .ld-body, .ld { height: auto; overflow: visible; }
+  body { overflow: visible; }
+  .ld-summary { border: none; }
+  .ld-print-header {
+    display: block; font-family: var(--display); margin-bottom: 8px;
+  }
+  .ld-print-header h2 { margin: 0 0 2px; font-size: 18px; }
+  .ld-print-header p { margin: 0; font-size: 12px; color: #444; }
+
+  /* Diagonal, tiled watermark stamped over the entire printed page so a
+     printed/exported layout is clearly attributable to us. `fixed`
+     positioning repeats it on every page when the layout spans more than
+     one sheet. Kept very low-opacity so it never interferes with reading
+     the layout itself. */
+  .ld-print-watermark {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 999;
+    pointer-events: none;
+    background-repeat: repeat;
+    background-position: center;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='160'%3E%3Ctext x='160' y='85' font-family='sans-serif' font-size='20' font-weight='700' fill='rgba(12,59,42,0.10)' text-anchor='middle' transform='rotate(-28 160 80)'%3EBACKYARD EVENT RENTALS%3C/text%3E%3C/svg%3E");
+  }
+}
