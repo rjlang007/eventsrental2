@@ -207,6 +207,12 @@ startReviewNudgeScheduler();
 const { startWaitlistScheduler } = require('./services/waitlist-notifier');
 startWaitlistScheduler(io);
 
+// Fail loudly (in the logs) if outgoing email is broken, instead of only
+// finding out when a customer says "I never got my password reset link".
+// See services/notify.js#verifySmtpConfig for why this was added.
+const { verifySmtpConfig } = require('./services/notify');
+verifySmtpConfig();
+
 const PORT = process.env.PORT || 3000;
 httpServer.listen(PORT, () => console.log(`Rental system API + WebSocket listening on port ${PORT}`));
 

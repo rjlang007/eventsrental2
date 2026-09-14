@@ -21,6 +21,7 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { hasValidSignature } = require('../utils/fileValidation');
+const { verifyCaptcha, captchaConfigured } = require('../utils/captcha');
 
 // ---------- Profile picture uploads ----------
 // Same pattern as routes/inventory.js item photos and routes/settings.js
@@ -519,8 +520,18 @@ router.delete('/users/:id', requireAuth, requireRole('admin'), async (req, res) 
 });
 
 // POST /auth/register — public self-registration, customers only.
+// GET /auth/config — public. Lets the frontend know whether to render the
+// hCaptcha widget on the register form without hardcoding the site key
+// (not secret, but keeping it server-driven means it can be added/removed
+// via .env alone, no frontend deploy needed).
+router.get('/config', (req, res) => {
+  res.json({ captchaSiteKey: process.env.HCAPTCHA_SITE_KEY || null });
+});
+
+let warnedCaptchaNotConfigured = false;
+
 router.post('/register', async (req, res) => {
-  const { name, email, password, contact_number, address } = req.body;
+  const { name, email, password, contact_number, address, h_captcha_token } = req.body;
   if (!name || !email || !password) {
     return res.status(400).json({ error: 'name, email and password are required' });
   }
@@ -528,15 +539,51 @@ router.post('/register', async (req, res) => {
     return res.status(400).json({ error: 'password must be at least 8 characters' });
   }
 
+  // Fake/bot signups are the root of fake bookings: each account gets its
+  // own booking-creation allowance (see middleware/rateLimit.js), so
+  // scripted account creation via disposable emails is the cheapest way
+  // to get around that limiter entirely. See .env for setup — this fails
+  // open (with one console warning) until HCAPTCHA_SECRET is configured,
+  // rather than locking out registration on a fresh install.
+  if (captchaConfigured()) {
+    const captchaResult = await verifyCaptcha(h_captcha_token, req.ip);
+    if (!captchaResult.success) {
+      return res.status(400).json({ error: captchaResult.error || 'Captcha verification failed.' });
+    }
+  } else if (!warnedCaptchaNotConfigured) {
+    warnedCaptchaNotConfigured = true;
+    console.warn('[captcha] HCAPTCHA_SECRET is not set — registration is unprotected against scripted sign-ups. See .env.');
+  }
+
   const normalizedEmail = email.trim().toLowerCase();
+  const normalizedContact = contact_number ? contact_number.trim() : null;
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
+    // Tie new signups back to any customer already flagged risky by
+    // reusing the same contact number. A blocked/watched customer can
+    // otherwise sidestep that flag entirely just by registering a second
+    // account under a new email address — the phone number is the one
+    // piece of contact info that doesn't change as easily. This only sets
+    // 'watch' (never auto-'blocked') so a false-positive shared/reissued
+    // number doesn't lock someone out; an admin still makes the actual
+    // call using customers.internal_notes for context.
+    let initialRiskFlag = 'none';
+    if (normalizedContact) {
+      const { rows: matchingRiskyRows } = await client.query(
+        `SELECT id, risk_flag FROM customers WHERE contact_number = $1 AND risk_flag IN ('watch', 'blocked') LIMIT 1`,
+        [normalizedContact]
+      );
+      if (matchingRiskyRows[0]) {
+        initialRiskFlag = 'watch';
+      }
+    }
+
     const customerResult = await client.query(
-      `INSERT INTO customers (name, contact_number, email, address)
-       VALUES ($1, $2, $3, $4) RETURNING id`,
-      [name, contact_number || null, normalizedEmail, address || null]
+      `INSERT INTO customers (name, contact_number, email, address, risk_flag)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [name, normalizedContact, normalizedEmail, address || null, initialRiskFlag]
     );
     const customerId = customerResult.rows[0].id;
 
@@ -547,6 +594,14 @@ router.post('/register', async (req, res) => {
        RETURNING id, role, email, linked_customer_id, created_at`,
       [normalizedEmail, password_hash, customerId]
     );
+
+    if (initialRiskFlag === 'watch') {
+      await client.query(
+        `INSERT INTO audit_log (user_id, action, target_table, target_id, details)
+         VALUES ($1, 'auto_flagged_watch', 'customers', $2, 'contact number matches an existing watch/blocked customer at signup')`,
+        [userResult.rows[0].id, customerId]
+      );
+    }
 
     await client.query('COMMIT');
 

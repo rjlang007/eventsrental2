@@ -46,6 +46,43 @@ function getMailTransporter() {
   return mailTransporter;
 }
 
+// Called once at server startup (see server.js). Emails were failing
+// silently in production: with SMTP_HOST/USER/PASS unset, sendEmail() just
+// logs a SKIPPED line to mail-debug.log and returns normally, so
+// forgot-password/verify-email endpoints kept responding with their
+// generic "check your email" success message even though nothing was
+// ever sent — nothing in the request/response cycle surfaced the problem.
+// This runs a loud, one-time check at boot instead of waiting for a real
+// user's password-reset attempt to reveal a misconfigured/expired
+// mailbox. Never throws — a bad SMTP config should stop email, not the app.
+async function verifySmtpConfig() {
+  if (!process.env.SMTP_HOST) {
+    console.warn(
+      '\n[email] SMTP_HOST is not set — verification emails, password ' +
+      'resets, receipts, and reminders will NOT be sent (they will be ' +
+      'silently skipped and logged to mail-debug.log).\n' +
+      '[email] To enable email, set SMTP_HOST / SMTP_PORT / SMTP_SECURE / ' +
+      'SMTP_USER / SMTP_PASS / SMTP_FROM in .env, then restart the server.\n'
+    );
+    return { configured: false };
+  }
+  const transporter = getMailTransporter();
+  try {
+    await transporter.verify();
+    console.log(`[email] SMTP connection OK (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587}) — mail sending is enabled.`);
+    return { configured: true, ok: true };
+  } catch (err) {
+    console.error(
+      `\n[email] SMTP_HOST is set (${process.env.SMTP_HOST}) but the connection/login check FAILED: ${err.message}\n` +
+      '[email] Emails will keep failing until this is fixed. Common causes: ' +
+      'wrong SMTP_PORT/SMTP_SECURE pairing (465 needs secure=true, 587/25 need ' +
+      'secure=false), an expired app password, or the mailbox provider blocking ' +
+      'this server\'s IP.\n'
+    );
+    return { configured: true, ok: false, error: err.message };
+  }
+}
+
 const fs = require('fs');
 const path = require('path');
 const MAIL_LOG_PATH = path.join(__dirname, '..', 'mail-debug.log');
@@ -134,4 +171,4 @@ async function notifyCustomer(pool, io, { userId, email, phone }, type, message,
   return notification;
 }
 
-module.exports = { notifyUser, broadcast, sendEmail, sendSms, notifyCustomer, sendDocumentEmail };
+module.exports = { notifyUser, broadcast, sendEmail, sendSms, notifyCustomer, sendDocumentEmail, verifySmtpConfig };

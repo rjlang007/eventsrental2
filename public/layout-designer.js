@@ -84,20 +84,26 @@ function debounce(fn, ms) {
 // ---------- Catalog ----------
 const CHAIR_W = 1.5, CHAIR_H = 1.5, CHAIR_GAP = 0.15;
 
+// `matchNames` lets us cross-check each catalog symbol against the real,
+// live rental fleet (GET /inventory/item-types) so the palette can be
+// honest about what we can actually deliver vs. what's here purely to
+// help you sketch the space. `overlay: true` marks items that are meant
+// to sit "over" everything else (a tent roof) rather than compete for
+// the same floor space — see isOverlayType()/renders below.
 const CATALOG = [
-  { type: 'table_4ft', cat: 'Tables', label: '4ft Table', icon: '▭', w: 4, h: 2.5, isTable: true },
-  { type: 'table_6ft', cat: 'Tables', label: '6ft Table', icon: '▭', w: 6, h: 2.5, isTable: true },
-  { type: 'table_round', cat: 'Tables', label: 'Round Table', icon: '⬤', w: 5, h: 5, isTable: true, round: true },
-  { type: 'chair', cat: 'Seating', label: 'Monoblock Chair', icon: '🪑', w: CHAIR_W, h: CHAIR_H },
-  { type: 'bench', cat: 'Seating', label: 'Bench / Long Sofa', icon: '🛋️', w: 5, h: 1.5 },
-  { type: 'tent_10', cat: 'Structures', label: 'Parabolic Tent 10×10', icon: '⛺', w: 10, h: 10 },
-  { type: 'tent_20', cat: 'Structures', label: 'Parabolic Tent 20×20', icon: '⛺', w: 20, h: 20 },
-  { type: 'stage', cat: 'Structures', label: 'Stage / Platform', icon: '🎤', w: 8, h: 6 },
-  { type: 'dancefloor', cat: 'Structures', label: 'Dance Floor', icon: '✨', w: 12, h: 12 },
-  { type: 'buffet', cat: 'Structures', label: 'Buffet Table', icon: '🍽️', w: 6, h: 2 },
-  { type: 'arch', cat: 'Structures', label: 'Entrance / Arch', icon: '🌸', w: 6, h: 1 },
-  { type: 'cake', cat: 'Structures', label: 'Cake / Gift Table', icon: '🎂', w: 3, h: 2 },
-  { type: 'label', cat: 'Notes', label: 'Text Label', icon: '🏷️', w: 3, h: 1 },
+  { type: 'table_4ft', cat: 'Tables', label: '4ft Table', icon: '▭', w: 4, h: 2.5, isTable: true, matchNames: ['4ft table', '4 ft table'] },
+  { type: 'table_6ft', cat: 'Tables', label: '6ft Table', icon: '▭', w: 6, h: 2.5, isTable: true, matchNames: ['6ft table', '6 ft table'] },
+  { type: 'table_round', cat: 'Tables', label: 'Round Table', icon: '⬤', w: 5, h: 5, isTable: true, round: true, matchNames: ['round table'] },
+  { type: 'chair', cat: 'Seating', label: 'Monoblock Chair', icon: '🪑', w: CHAIR_W, h: CHAIR_H, matchNames: ['monoblock chair', 'chair'] },
+  { type: 'bench', cat: 'Seating', label: 'Bench / Long Sofa', icon: '🛋️', w: 5, h: 1.5, matchNames: ['bench', 'sofa'] },
+  { type: 'tent_10', cat: 'Structures', label: 'Parabolic Tent 10×10', icon: '⛺', w: 10, h: 10, overlay: true, matchNames: ['tent'] },
+  { type: 'tent_20', cat: 'Structures', label: 'Parabolic Tent 20×20', icon: '⛺', w: 20, h: 20, overlay: true, matchNames: ['tent'] },
+  { type: 'stage', cat: 'Structures', label: 'Stage / Platform', icon: '🎤', w: 8, h: 6, matchNames: ['stage', 'platform'] },
+  { type: 'dancefloor', cat: 'Structures', label: 'Dance Floor', icon: '✨', w: 12, h: 12, matchNames: ['dance floor', 'dancefloor'] },
+  { type: 'buffet', cat: 'Structures', label: 'Buffet Table', icon: '🍽️', w: 6, h: 2, matchNames: ['buffet'] },
+  { type: 'arch', cat: 'Structures', label: 'Entrance / Arch', icon: '🌸', w: 6, h: 1, matchNames: ['arch'] },
+  { type: 'cake', cat: 'Structures', label: 'Cake / Gift Table', icon: '🎂', w: 3, h: 2, matchNames: ['cake'] },
+  { type: 'label', cat: 'Notes', label: 'Text Label', icon: '🏷️', w: 3, h: 1, planningTool: true },
 ];
 const CATALOG_BY_TYPE = Object.fromEntries(CATALOG.map((c) => [c.type, c]));
 
@@ -112,7 +118,46 @@ const SWATCHES = ['#C9A26B', '#7FB3D5', '#E68A73', '#8FCB9B', '#F2B5C4', '#E3C56
 
 function isTableType(type) { return CATALOG_BY_TYPE[type]?.isTable; }
 function isRoundType(type) { return !!CATALOG_BY_TYPE[type]?.round; }
+function isOverlayType(type) { return !!CATALOG_BY_TYPE[type]?.overlay; }
 function defaultColorFor(type) { return DEFAULT_COLORS[type] || '#B9C4B0'; }
+
+// ---------- Live rental-fleet availability ----------
+// The palette shouldn't just show every shape we can draw — it should be
+// honest about which of those shapes are things this business actually
+// has in stock to rent out right now (tables/chairs from item_types) vs.
+// symbols that only exist to help plan the space (round tables, tents,
+// stage, dance floor, etc. aren't tracked as rentable inventory in this
+// system yet). We check the public, unauthenticated catalog endpoint so
+// this works for guests too, and fail silently if it's unreachable —
+// worst case the palette just doesn't show badges yet.
+const inventoryStatus = { loaded: false, byType: {} };
+
+async function loadInventoryAvailability() {
+  try {
+    const list = await api('/inventory/item-types');
+    const rows = Array.isArray(list) ? list : [];
+    CATALOG.forEach((def) => {
+      if (!def.matchNames) return;
+      const hit = rows.find((row) => {
+        const name = String(row.name || '').toLowerCase();
+        return def.matchNames.some((k) => name.includes(k));
+      });
+      inventoryStatus.byType[def.type] = !!hit;
+    });
+  } catch {
+    // Non-critical — palette simply won't show availability badges.
+  } finally {
+    inventoryStatus.loaded = true;
+  }
+}
+
+// Returns { offered: true|false } once we know, or null before the check
+// finishes / for items (like the text label) that aren't rental items at all.
+function availabilityFor(type) {
+  const def = CATALOG_BY_TYPE[type];
+  if (!def || def.planningTool || !inventoryStatus.loaded) return null;
+  return { offered: !!inventoryStatus.byType[type] };
+}
 
 // ---------- State ----------
 const PPF_BASE = 20; // px per ft at 100% zoom
@@ -365,7 +410,10 @@ function addItemFromCatalog(type) {
   if (def.isTable) {
     item.seats = seatCapacity(item).defaultSeats;
   }
-  state.items.push(item);
+  // Overlay items (tent roofs) go behind whatever's already on the canvas —
+  // and, being translucent (see .type-tent_10/.type-tent_20 in the CSS),
+  // whatever gets placed on top of them afterwards stays clearly visible.
+  if (def.overlay) state.items.unshift(item); else state.items.push(item);
   if (def.isTable) syncTable(item);
   pushHistory();
   render();
@@ -380,7 +428,7 @@ function duplicateItem(id, batch = false) {
   delete copy.slotIndex;
   copy.customPos = true;
   copy.locked = false; // a duplicate always starts unlocked so it's easy to place
-  state.items.push(copy);
+  if (isOverlayType(copy.type)) state.items.unshift(copy); else state.items.push(copy);
   if (isTableType(copy.type)) syncTable(copy);
   if (!batch) {
     pushHistory();
@@ -560,6 +608,40 @@ function renderSummary() {
   }
 }
 
+// ---------- Shareable item list ----------
+// Turns the current canvas into a plain-text tally so a customer can paste
+// it straight into a message/quote request, and staff can quickly see what
+// actually needs pulling from stock vs. what's just there for the sketch.
+function buildInventoryText() {
+  const counts = {};
+  state.items.forEach((i) => { counts[i.type] = (counts[i.type] || 0) + 1; });
+  const rentable = [];
+  const planning = [];
+  Object.keys(counts).forEach((type) => {
+    const def = CATALOG_BY_TYPE[type];
+    if (!def || def.planningTool) return; // text labels aren't rental items
+    const line = `${counts[type]} × ${def.label}`;
+    const avail = availabilityFor(type);
+    if (avail && !avail.offered) planning.push(line); else rentable.push(line);
+  });
+  const lines = [`${state.name || 'Untitled layout'} — ${state.venue.w} × ${state.venue.h} ft venue`];
+  if (rentable.length) { lines.push('', 'Items to rent:'); rentable.forEach((l) => lines.push(`- ${l}`)); }
+  if (planning.length) { lines.push('', 'For space planning only — please confirm availability:'); planning.forEach((l) => lines.push(`- ${l}`)); }
+  if (!rentable.length && !planning.length) lines.push('', '(No items placed yet.)');
+  return lines.join('\n');
+}
+
+async function copyInventoryList() {
+  const text = buildInventoryText();
+  try {
+    if (!navigator.clipboard) throw new Error('no clipboard API');
+    await navigator.clipboard.writeText(text);
+    toast('Item list copied — paste it into a message to us to request a quote.', 'ok');
+  } catch {
+    toast('Could not copy automatically. Please select and copy the summary bar manually.', 'error');
+  }
+}
+
 // ---------- Selection & properties panel ----------
 // `additive` is true on a shift/ctrl-click: it adds/removes one item from
 // the current group instead of replacing the selection, so a customer can
@@ -658,6 +740,17 @@ function renderPropsPanel() {
 
   document.getElementById('ld-item-label').value = item.label || '';
   document.getElementById('ld-item-rotation').value = Math.round(item.rotation || 0);
+
+  const availHint = document.getElementById('ld-item-availability-hint');
+  const avail = availabilityFor(item.type);
+  if (availHint) {
+    if (avail && !avail.offered) {
+      availHint.hidden = false;
+      availHint.textContent = '📝 Planning symbol — not yet part of our rentable inventory. Great for sketching the space; check with us if you\'d like us to source it for your event.';
+    } else {
+      availHint.hidden = true;
+    }
+  }
   if (isReadOnly) {
     ['ld-item-label', 'ld-item-w', 'ld-item-h', 'ld-item-d', 'ld-item-rotation',
       'ld-rotate-ccw', 'ld-rotate-cw', 'ld-seats-minus', 'ld-seats-plus',
@@ -1449,6 +1542,19 @@ function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 // ---------- Wiring ----------
 function renderPalette() {
   const scroll = document.getElementById('ld-palette-scroll');
+  scroll.innerHTML = '';
+
+  // Only show the "what's actually rentable" legend once we've heard back
+  // from the server and there's at least one planning-only symbol to
+  // explain — no point showing it before we know, or if everything in
+  // the catalog happens to be real stock.
+  const anyPlanningOnly = CATALOG.some((d) => availabilityFor(d.type)?.offered === false);
+  if (anyPlanningOnly) {
+    const legend = document.createElement('p');
+    legend.className = 'ld-palette-legend';
+    legend.innerHTML = 'Items marked <span class="ld-palette-badge ld-palette-badge-planning">Planning only</span> aren\'t part of our rentable fleet yet. Use them to sketch the space — just check with us before assuming we can supply them.';
+    scroll.appendChild(legend);
+  }
 
   const tplLabel = document.createElement('div');
   tplLabel.className = 'ld-cat-label';
@@ -1477,7 +1583,11 @@ function renderPalette() {
       btn.type = 'button';
       btn.className = 'ld-palette-item';
       const dims = def.round ? `⌀ ${def.w} ft` : `${def.w} × ${def.h} ft`;
-      btn.innerHTML = `<span class="ld-palette-icon">${def.icon}</span><span><span>${def.label}</span><span class="ld-palette-dims">${dims}</span></span>`;
+      const avail = availabilityFor(def.type);
+      const badge = avail && !avail.offered
+        ? '<span class="ld-palette-badge ld-palette-badge-planning" title="Space-planning symbol — not yet part of our rentable inventory. Ask us if you need this for your event.">Planning only</span>'
+        : '';
+      btn.innerHTML = `<span class="ld-palette-icon">${def.icon}</span><span><span>${def.label}${badge}</span><span class="ld-palette-dims">${dims}</span></span>`;
       btn.addEventListener('click', () => {
         addItemFromCatalog(def.type);
         if (window.innerWidth <= 900) document.getElementById('ld-palette').classList.remove('open');
@@ -1579,6 +1689,7 @@ function wireEvents() {
 
   document.getElementById('ld-measure').addEventListener('click', toggleMeasureMode);
   document.getElementById('ld-export-png').addEventListener('click', exportPNG);
+  document.getElementById('ld-copy-list').addEventListener('click', copyInventoryList);
 
   document.getElementById('ld-btn-history').addEventListener('click', openHistoryModal);
   document.getElementById('ld-history-close').addEventListener('click', () => closeModal('ld-history-modal'));
@@ -1676,6 +1787,14 @@ function applyReadOnlyMode() {
 async function init() {
   if (isReadOnly) applyReadOnlyMode(); else renderPalette();
   wireEvents();
+
+  // Fire-and-refresh: paint immediately with whatever we already know, then
+  // quietly refresh the palette + selected-item hint once we hear back from
+  // the server about which items are real rentable stock right now.
+  loadInventoryAvailability().then(() => {
+    if (!isReadOnly) renderPalette();
+    renderPropsPanel();
+  });
 
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get('id');

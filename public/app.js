@@ -2194,6 +2194,7 @@ function renderAccountForm() {
         <button type="button" class="password-toggle-btn" data-target="reg-password" aria-label="Show password">&#128065;</button>
       </div>
       <p class="hint-note">At least 8 characters.</p>
+      <div id="register-captcha"></div>
       <button class="primary" id="register-btn">Create account</button>
       <div class="form-error hidden" id="register-error"></div>
       <div class="form-success hidden" id="register-success"></div>
@@ -2218,6 +2219,38 @@ function renderAccountForm() {
     });
     return;
   }
+
+  // ---------- Anti-bot captcha on the register form ----------
+  // Only rendered if the server has HCAPTCHA_SITE_KEY configured (see
+  // GET /auth/config) — keeps this a purely additive, zero-config-required
+  // feature on installs that haven't set up hCaptcha yet.
+  let captchaWidgetId = null;
+  (async () => {
+    try {
+      const { captchaSiteKey } = await api('/auth/config');
+      if (!captchaSiteKey) return;
+      if (!document.getElementById('hcaptcha-script')) {
+        const script = document.createElement('script');
+        script.id = 'hcaptcha-script';
+        script.src = 'https://js.hcaptcha.com/1/api.js';
+        script.async = true;
+        script.defer = true;
+        document.head.appendChild(script);
+      }
+      const renderWhenReady = () => {
+        if (window.hcaptcha && document.getElementById('register-captcha')) {
+          captchaWidgetId = window.hcaptcha.render('register-captcha', { sitekey: captchaSiteKey });
+        } else {
+          setTimeout(renderWhenReady, 200);
+        }
+      };
+      renderWhenReady();
+    } catch {
+      // Config fetch failing shouldn't block the rest of the auth view —
+      // registration just falls back to uncaptcha'd (server still applies
+      // whatever it's configured to require).
+    }
+  })();
 
   // ---------- Show/hide password ----------
   wrapper.querySelectorAll('.password-toggle-btn').forEach((btn) => {
@@ -2308,15 +2341,24 @@ function renderAccountForm() {
   wireSubmit(document.getElementById('register-btn'), document.getElementById('register-error'), 'Creating account…', async () => {
     const email = document.getElementById('reg-email').value;
     const password = document.getElementById('reg-password').value;
-    await api('/auth/register', {
-      method: 'POST',
-      body: {
-        name: document.getElementById('reg-name').value,
-        email,
-        contact_number: document.getElementById('reg-contact').value,
-        password,
-      },
-    });
+    try {
+      await api('/auth/register', {
+        method: 'POST',
+        body: {
+          name: document.getElementById('reg-name').value,
+          email,
+          contact_number: document.getElementById('reg-contact').value,
+          password,
+          h_captcha_token: (captchaWidgetId !== null && window.hcaptcha) ? window.hcaptcha.getResponse(captchaWidgetId) : undefined,
+        },
+      });
+    } catch (err) {
+      // A captcha token is single-use — reset the widget so a retry (e.g.
+      // after fixing a duplicate-email error) doesn't just resubmit the
+      // same already-consumed token and fail again for an unrelated reason.
+      if (captchaWidgetId !== null && window.hcaptcha) window.hcaptcha.reset(captchaWidgetId);
+      throw err;
+    }
     const successEl = document.getElementById('register-success');
     successEl.textContent = 'Account created! Signing you in…';
     successEl.classList.remove('hidden');

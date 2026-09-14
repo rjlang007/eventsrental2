@@ -74,6 +74,19 @@ body { background: var(--court); }
 .ld-palette-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
 .ld-palette-dims { font-size: 11px; color: var(--muted); display: block; }
 
+/* "Planning only" badges + legend — see availabilityFor() in layout-designer.js */
+.ld-palette-legend {
+  font-size: 11px; line-height: 1.5; color: var(--muted); background: var(--green-wash);
+  border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; margin: 0 0 12px;
+}
+.ld-palette-badge {
+  display: inline-block; font-size: 9.5px; font-weight: 700; text-transform: uppercase;
+  letter-spacing: 0.03em; padding: 1px 6px; border-radius: 999px; margin-left: 6px;
+  vertical-align: middle; white-space: nowrap;
+}
+.ld-palette-badge-planning { background: #fff4d6; color: #6b4c00; }
+.ld-availability-hint { background: #fff4d6; color: #6b4c00; border-radius: var(--radius-sm); padding: 8px 9px; }
+
 /* ---------- Canvas ---------- */
 .ld-canvas-wrap { flex: 1; display: flex; flex-direction: column; min-width: 0; position: relative; }
 
@@ -139,6 +152,21 @@ body { background: var(--court); }
 .ld-item.type-label { border: 1px dashed var(--line-strong); background: transparent !important; font-weight: 700; box-shadow: none; }
 .ld-item.type-arch { border-radius: 999px 999px 0 0; }
 .ld-item.auto-chair { cursor: grab; }
+
+/* Tents are a roof over the setup, not another piece of furniture
+   competing for floor space — keep them see-through by default so
+   whatever's placed underneath (tables, chairs, the dance floor) stays
+   readable, and only firm up a bit while actively selected/dragged so
+   it's still easy to grab and resize. */
+.ld-item.type-tent_10, .ld-item.type-tent_20 {
+  opacity: 0.45;
+  border-style: dashed;
+  border-color: rgba(0,0,0,0.5);
+}
+.ld-item.type-tent_10.selected, .ld-item.type-tent_20.selected,
+.ld-item.type-tent_10.dragging, .ld-item.type-tent_20.dragging {
+  opacity: 0.75;
+}
 
 /* Entrance animation for newly-added items */
 @keyframes ld-fade-in { from { opacity: 0; } to { opacity: 1; } }

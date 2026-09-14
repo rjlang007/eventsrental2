@@ -65,6 +65,7 @@
           <button type="button" class="ld-icon-btn" id="ld-measure" title="Measure distance between two points">📏</button>
         </div>
         <div class="ld-toolbar-group ld-toolbar-group-end">
+          <button type="button" class="ld-icon-btn" id="ld-copy-list" title="Copy a plain-text list of items in this layout, to paste into a quote request">📋 List</button>
           <button type="button" class="ld-icon-btn" id="ld-export-png" title="Export as image (PNG)">🖼 Export</button>
           <button type="button" class="ld-icon-btn" id="ld-print" title="Print / export layout">🖨 Print</button>
         </div>
@@ -118,6 +119,7 @@
 
         <section class="ld-section" id="ld-item-section" hidden>
           <h3>Selected Item</h3>
+          <p class="ld-section-hint ld-availability-hint" id="ld-item-availability-hint" hidden></p>
           <label class="ld-field">Label<input type="text" id="ld-item-label" maxlength="60" /></label>
 
           <div class="ld-field-row" id="ld-item-dims-rect">

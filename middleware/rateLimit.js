@@ -58,4 +58,27 @@ const emailVerificationLimiter = rateLimit({
   message: { error: 'Too many verification emails requested. Please try again later.' },
 });
 
-module.exports = { publicApiLimiter, bookingCreationLimiter, passwordResetLimiter, emailVerificationLimiter };
+// bookingCreationLimiter above is keyed by IP (express-rate-limit's
+// default), which is trivial to sidestep by switching networks/mobile
+// data or using a proxy — the account itself pays no price for that. This
+// is keyed on the authenticated customer/admin id instead, so it must run
+// AFTER requireAuth in the route chain (req.user needs to already be set).
+// Same 10/hour ceiling, but it now travels with the account, not the
+// connection — the two limiters are complementary, not a replacement for
+// one another.
+const bookingCreationLimiterPerCustomer = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => `booking-user:${req.user?.sub ?? req.ip}`,
+  message: { error: 'Too many booking attempts from this account. Please try again later or contact us directly.' },
+});
+
+module.exports = {
+  publicApiLimiter,
+  bookingCreationLimiter,
+  bookingCreationLimiterPerCustomer,
+  passwordResetLimiter,
+  emailVerificationLimiter,
+};

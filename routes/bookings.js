@@ -19,7 +19,7 @@ const { getSeasonalSurcharge, getBlackoutConflict } = require('../services/prici
 // req/15min limiter in server.js, not the intentionally tighter 10/hour
 // booking-specific one. Wiring it here so a spammed connection can't flood
 // the admin's pending-review queue or repeatedly tie up limited inventory.
-const { bookingCreationLimiter } = require('../middleware/rateLimit');
+const { bookingCreationLimiter, bookingCreationLimiterPerCustomer } = require('../middleware/rateLimit');
 
 // Guard every :id param on this router — a malformed id (e.g. 'abc') was
 // previously falling through to the query layer and surfacing as a bare
@@ -469,7 +469,7 @@ router.get('/:id', requireAuth, async (req, res) => {
 // ---------- POST /bookings — customer submits a booking request ----------
 // Implements Algorithm 5B (price calc) + 5F (blocked customer check) +
 // re-validates availability server-side (5A) before accepting.
-router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'admin'), async (req, res) => {
+router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'admin'), bookingCreationLimiterPerCustomer, async (req, res) => {
   const {
     customer_id: bodyCustomerId, // admin can book on behalf of a customer
     event_date,
@@ -593,18 +593,26 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
   try {
     await client.query('BEGIN');
 
-    // No blocklist: a customer can always submit a new booking request,
-    // even after a past rejection. Safety review happens per-booking via
-    // the admin call-confirmation + approve/reject flow (see
-    // PATCH /:id/call-confirmation and PATCH /:id/reject), not by
-    // permanently banning an account. `customers.risk_flag` is kept only
-    // as an internal, informational note admins can see on the customer's
-    // profile — it does not block booking creation.
+    // 'watch' customers can still submit — that flag is informational only,
+    // surfaced to admins on the customer profile so they know to pay extra
+    // attention during the call-confirmation step. 'blocked' now actually
+    // blocks new booking requests (previously it didn't — see prior
+    // comment history — which meant a customer an admin had explicitly
+    // blocked could keep tying up inventory with new requests indefinitely).
+    // Admins can still create a booking on a blocked customer's behalf
+    // (bodyCustomerId path, requireRole('customer','admin') above) for
+    // cases like an in-person cash arrangement.
     const customerResult = await client.query('SELECT * FROM customers WHERE id = $1 FOR UPDATE', [customer_id]);
     const customer = customerResult.rows[0];
     if (!customer) {
       await client.query('ROLLBACK');
       return res.status(404).json({ error: 'Customer not found' });
+    }
+    if (customer.risk_flag === 'blocked' && req.user.role !== 'admin') {
+      await client.query('ROLLBACK');
+      return res.status(403).json({
+        error: 'This account is currently restricted from creating new bookings. Please contact us directly to resolve this.',
+      });
     }
 
     // 5A — re-validate availability & resolve owning batches per line item
