@@ -1237,12 +1237,14 @@ function drawItemOnCanvas(ctx, item, ppf) {
 // Add one subtle attribution label to the exported image.
 function drawExportWatermark(ctx, width, height) {
   ctx.save();
-  ctx.globalAlpha = 0.42;
+  ctx.globalAlpha = 0.24;
   ctx.fillStyle = '#0C3B2A';
-  ctx.font = '700 16px sans-serif';
+  ctx.font = '700 30px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('Backyard Events Rental', width / 2, height - 24);
+  ctx.translate(width / 2, height / 2);
+  ctx.rotate(-Math.PI / 7);
+  ctx.fillText('Backyard Events Rental', 0, 0);
   ctx.restore();
 }
 async function exportPNG() {

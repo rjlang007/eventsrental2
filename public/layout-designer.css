@@ -368,15 +368,16 @@ body { background: var(--court); }
   .ld-print-watermark {
     display: block;
     position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 10mm;
+    top: 50%;
+    left: 50%;
     z-index: 999;
     pointer-events: none;
-    color: rgba(12,59,42,0.42);
-    font: 700 11px sans-serif;
-    letter-spacing: 0.04em;
+    color: rgba(12,59,42,0.24);
+    font: 700 30px sans-serif;
+    letter-spacing: 0.06em;
     text-align: center;
+    white-space: nowrap;
+    transform: translate(-50%, -50%) rotate(-28deg);
   }
   .ld-print-watermark::after { content: 'Backyard Events Rental'; }
 }
