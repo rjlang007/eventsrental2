@@ -756,6 +756,12 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
 .chat-form input { border: none; border-radius: 0; }
 .chat-form button { border: none; background: var(--ink); color: var(--paper); padding: 0 16px; cursor: pointer; font-weight: 700; }
 
+/* Keep fixed actions usable above the phone home indicator. */
+@supports (padding: max(0px)) {
+  .chat-toggle { bottom: max(14px, env(safe-area-inset-bottom)); }
+  .call-admin-toggle { bottom: max(14px, env(safe-area-inset-bottom)); }
+}
+
 /* ---------- Avatars (profile pictures) ---------- */
 .avatar {
   width: 32px; height: 32px; border-radius: 50%; flex: none; object-fit: cover;
@@ -1026,6 +1032,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
   .contact-panel { padding: 22px 18px; }
   .order-confirm { padding: 24px 14px; }
   button.primary, button.secondary { min-height: 44px; }
+  .chat-toggle { right: 12px; padding: 12px 15px; }
+  .call-admin-toggle { right: auto; left: 12px; padding: 10px 12px; font-size: 12px; }
+  .chat-widget { bottom: 76px; left: 12px; right: 12px; width: auto; max-height: min(440px, 62dvh); }
 }
 
 /* ---------- Customer account dashboard ---------- */

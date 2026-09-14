@@ -33,10 +33,13 @@
   .msg.success { color: var(--good); }
   .spinner { margin: 20px auto 0; width: 26px; height: 26px; border: 3px solid var(--line-strong); border-top-color: var(--brand); border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .btn { display: inline-block; margin-top: 18px; background: var(--brand); border: 1px solid var(--brand); color: #fff;
-    border-radius: 7px; padding: 10px 16px; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; margin-top: 18px; background: var(--brand); border: 1px solid var(--brand); color: #fff;
+    border-radius: 7px; padding: 12px 18px; min-height: 46px; box-sizing: border-box; font-size: 15px; font-weight: 600; cursor: pointer; text-decoration: none; }
   .btn:hover { background: var(--brand-dark); border-color: var(--brand-dark); }
   .hidden { display: none !important; }
+  @media (max-width: 380px) {
+    .card { padding: 22px 18px; }
+  }
 </style>
 </head>
 <body>

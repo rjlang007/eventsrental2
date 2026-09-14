@@ -178,3 +178,16 @@ input[type="checkbox"] { width: auto; accent-color: var(--amber); }
   .content { padding-bottom: 40px; }
   .tabbar { max-width: 640px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
 }
+
+/* Very small phones — this app is already mobile-first, but the job-card
+   time column plus a long address can still crowd a 320-360px screen. */
+@media (max-width: 360px) {
+  .content { padding: 14px 14px 88px; }
+  .job-card { padding: 12px 14px; gap: 8px; }
+  .job-card .jc-time { min-width: 46px; font-size: 13.5px; }
+  .job-card .jc-title { font-size: 13.5px; }
+  .stat-card .value { font-size: 19px; }
+  .tab-link { font-size: 10px; }
+  .tab-link .ti { font-size: 17px; }
+  button.btn { padding: 10px 12px; font-size: 13px; }
+}

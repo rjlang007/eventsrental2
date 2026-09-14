@@ -14,7 +14,7 @@
 html, body { height: 100%; }
 body { margin: 0; }
 
-.cshell { display: flex; min-height: 100vh; background: var(--court); }
+.cshell { display: flex; min-height: 100vh; min-height: 100dvh; background: var(--court); }
 
 /* Guest mode (not logged in, no other-portal session either): no sidebar,
    no admin-style topbar — just the marketing landing page + login, like a
@@ -79,6 +79,7 @@ body { margin: 0; }
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh;
   z-index: 30;
 }
 
@@ -150,7 +151,7 @@ body { margin: 0; }
 }
 .c-menu-toggle:hover { background: var(--court); border-color: var(--green-deep); }
 
-.c-app { padding: 24px 28px 60px; max-width: 1040px; width: 100%; margin: 0 auto; box-sizing: border-box; }
+.c-app { padding: clamp(16px, 3vw, 28px) clamp(12px, 4vw, 32px) 72px; max-width: 1120px; width: 100%; margin: 0 auto; box-sizing: border-box; }
 
 .c-sidebar-backdrop { display: none; }
 
@@ -159,7 +160,7 @@ body { margin: 0; }
 @media (max-width: 900px) {
   .c-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
   .c-sidebar {
-    position: fixed; left: 0; top: 0; height: 100vh;
+    position: fixed; left: 0; top: 0; height: 100vh; height: 100dvh;
     transform: translateX(-100%); transition: transform 0.22s var(--ease, ease);
     box-shadow: 8px 0 30px rgba(0,0,0,0.2);
   }
@@ -169,18 +170,23 @@ body { margin: 0; }
     backdrop-filter: blur(1.5px);
   }
   .cshell.nav-open .c-sidebar-backdrop { display: block; }
-  .c-app { padding: 20px 16px 48px; }
+  .c-app { padding: 20px 16px 84px; }
   .c-topbar { padding: 14px 16px; }
   .c-sidebar button.c-side-link,
   .c-sidebar button.nav-btn.c-side-link { min-height: 44px; }
 }
 
 @media (max-width: 480px) {
-  .c-app { padding: 16px 12px 44px; }
+  .c-app { padding: 16px 12px 92px; }
   .c-topbar { padding: 12px 14px; }
   .c-topbar h1 { font-size: 17px; }
   .guest-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
   .guest-header .c-brand-name { font-size: 16px; }
+}
+
+@media (min-width: 901px) and (max-width: 1100px) {
+  .c-sidebar { width: 224px; }
+  .c-app { padding-left: 22px; padding-right: 22px; }
 }
 
 /* Respect the home-indicator / notch area on iOS when the app is added
