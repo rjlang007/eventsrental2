@@ -1,10 +1,10 @@
 // ============================================================
-// Owner (Mother/Wife) Portal — Master Prompt Section M "Owner" sitemap:
-//   1. Dashboard — items rented this week, total earned
-//   2. My Inventory — their batches only, add new batch
-//   3. My Earnings — per-transaction breakdown, payout history
+// Owner (Mother/Wife) Portal - Master Prompt Section M "Owner" sitemap:
+//   1. Dashboard - items rented this week, total earned
+//   2. My Inventory - their batches only, add new batch
+//   3. My Earnings - per-transaction breakdown, payout history
 // Plus a Profile screen (Section K.4 "Manage own profile").
-// Vanilla JS, no build step — same pattern as public/admin.js, but its
+// Vanilla JS, no build step - same pattern as public/admin.js, but its
 // own localStorage keys so an owner session never collides with an
 // admin or customer session open in another tab.
 // ============================================================
@@ -88,12 +88,12 @@ function esc(s) {
   return d.innerHTML;
 }
 function money(n) {
-  if (n == null) return '—';
+  if (n == null) return '-';
   const num = Number(n);
   return `₱${num.toLocaleString('en-PH', { maximumFractionDigits: 2 })}`;
 }
 function fmtDate(d) {
-  if (!d) return '—';
+  if (!d) return '-';
   return new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function badge(text, cls) {
@@ -196,21 +196,21 @@ async function viewDashboard(root) {
 
     <div class="panel">
       <h3>Recent transactions</h3>
-      <p class="hint">Your last few bookings — see "My Earnings" for the full history.</p>
+      <p class="hint">Your last few bookings - see "My Earnings" for the full history.</p>
       ${
         recent.length
           ? recent
               .map(
                 (t) => `<div class="passbook-line">
             <div class="pl-main">
-              <div class="pl-title">Booking #${t.booking_id} — ${fmtDate(t.event_date)}</div>
+              <div class="pl-title">Booking #${t.booking_id} - ${fmtDate(t.event_date)}</div>
               <div class="pl-sub">${statusBadge(t.booking_status)} ${payoutBadge(t.payout_status)}</div>
             </div>
             <div class="pl-figure money good">${money(t.net_amount)}</div>
           </div>`
               )
               .join('')
-          : `<div class="empty">No transactions yet — once a booking with your items completes, it'll show up here.</div>`
+          : `<div class="empty">No transactions yet - once a booking with your items completes, it'll show up here.</div>`
       }
     </div>
   `;
@@ -239,7 +239,7 @@ async function viewInventory(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Add a new batch</h3>
-      <p class="hint">New purchases become a batch under your name — trackable units are generated automatically.</p>
+      <p class="hint">New purchases become a batch under your name - trackable units are generated automatically.</p>
       <form id="batch-form" class="inline-form">
         <div>
           <label>Item type</label>
@@ -309,14 +309,14 @@ async function viewEarnings(root) {
   root.innerHTML = `
     <div class="stat-row">
       <div class="stat-card"><div class="label">Total net (all-time)</div><div class="value good">${money(totals.total_net)}</div></div>
-      <div class="stat-card"><div class="label">— from your investment share</div><div class="value">${money(totals.total_investment_share)}</div></div>
-      <div class="stat-card"><div class="label">— from late/cleaning fees (admin only)</div><div class="value">${money(totals.total_personal_fee_income)}</div></div>
+      <div class="stat-card"><div class="label">- from your investment share</div><div class="value">${money(totals.total_investment_share)}</div></div>
+      <div class="stat-card"><div class="label">- from late/cleaning fees (admin only)</div><div class="value">${money(totals.total_personal_fee_income)}</div></div>
       <div class="stat-card"><div class="label">Pending payout</div><div class="value pending">${money(totals.pending_payout)}</div></div>
     </div>
 
     <div class="panel">
-      <h3>Investment share — shared profit pool</h3>
-      <p class="hint">Each booking's revenue minus operational costs (delivery/labor/fuel/maintenance/travel) is the shared profit pool. The management fee comes off the top; what's left is split by investment %. The explanation column shows exactly how each number was calculated at the time — it won't change even if rates are updated later.</p>
+      <h3>Investment share - shared profit pool</h3>
+      <p class="hint">Each booking's revenue minus operational costs (delivery/labor/fuel/maintenance/travel) is the shared profit pool. The management fee comes off the top; what's left is split by investment %. The explanation column shows exactly how each number was calculated at the time - it won't change even if rates are updated later.</p>
       ${table(
         ['Booking', 'Date', 'Status', 'Order gross', 'Operational cost', 'Mgmt fee', 'Investment %', 'Investment share', 'Net', 'Payout', 'Explanation'],
         shareRows,
@@ -326,7 +326,7 @@ async function viewEarnings(root) {
           <td>${statusBadge(t.booking_status)}</td>
           <td class="money">${money(t.order_gross)}</td>
           <td class="money bad">− ${money(t.operational_cost)}</td>
-          <td class="money bad">${Number(t.management_fee_amount) > 0 ? '− ' + money(t.management_fee_amount) : '—'}</td>
+          <td class="money bad">${Number(t.management_fee_amount) > 0 ? '− ' + money(t.management_fee_amount) : '-'}</td>
           <td>${esc(t.investment_percent_used)}%</td>
           <td class="money">${money(t.investment_share_amount)}</td>
           <td class="money good">${money(t.net_amount)}</td>
@@ -338,7 +338,7 @@ async function viewEarnings(root) {
 
     ${feeRows.length ? `
     <div class="panel">
-      <h3>Late/cleaning fee income — personal, not shared</h3>
+      <h3>Late/cleaning fee income - personal, not shared</h3>
       <p class="hint">These come from late returns and cleaning fees charged to customers. Per business policy, these are kept entirely as the admin's personal income (offsetting his own time/cost) rather than split with co-owners.</p>
       ${table(
         ['Booking', 'Date', 'Status', 'Net', 'Payout', 'Explanation'],
@@ -464,7 +464,7 @@ function showApp() {
   document.getElementById('whoami').textContent = state.user.email;
   navigate('dashboard');
 }
-// This page no longer has its own login form — Owner accounts log in at
+// This page no longer has its own login form - Owner accounts log in at
 // the shared /staff-login page. Anything that used to call showLogin()
 // here (no session, session expired, logged out) now sends the browser
 // there instead.
@@ -509,7 +509,7 @@ startIdleLogout({
   timeoutMs: 20 * 60 * 1000,
   warnBeforeMs: 60 * 1000,
   isActive: () => !!state.accessToken,
-  onWarn: () => toast("You'll be logged out in a minute due to inactivity — move the mouse or press a key to stay signed in.", ''),
+  onWarn: () => toast("You'll be logged out in a minute due to inactivity - move the mouse or press a key to stay signed in.", ''),
   onTimeout: logoutDueToInactivity,
 });
 

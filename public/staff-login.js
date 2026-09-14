@@ -1,6 +1,6 @@
 // ============================================================
 // Shared login page for Owner (Mother/Wife) and Delivery Crew accounts.
-// This page has no dashboard of its own — it only authenticates, then
+// This page has no dashboard of its own - it only authenticates, then
 // sends the browser on to /owner or /delivery depending on the account's
 // actual role, using the same routeForRole/redirectToRolePortal pattern
 // as app.js/admin.js/owner.js/delivery.js. Admin and Customer accounts

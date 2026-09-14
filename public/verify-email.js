@@ -1,5 +1,5 @@
 // Verify-email page: reads the single-use token from the URL query string
-// (?token=...) and immediately posts it to POST /auth/verify-email — no
+// (?token=...) and immediately posts it to POST /auth/verify-email - no
 // button to click, the link itself is the confirmation action. No auth
 // headers here; this page is deliberately reachable while logged out.
 

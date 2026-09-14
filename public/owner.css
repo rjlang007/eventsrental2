@@ -1,8 +1,8 @@
 /* ============================================================
-   Owner (Mother/Wife) Portal — visual identity
+   Owner (Mother/Wife) Portal - visual identity
    A personal passbook: soft blush paper, a stitched "cover" accent on
    the login card, a plum accent instead of the Admin Console's brand
-   orange, and a simple rounded serif hand — this is meant to feel like
+   orange, and a simple rounded serif hand - this is meant to feel like
    flipping open your own little earnings book, not an operations desk.
    ============================================================ */
 
@@ -82,6 +82,7 @@ a { color: var(--brand-dark); }
 .sidebar-foot button:hover { border-color: #fff; color: #fff; }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.main > * { min-width: 0; }
 .topbar { display: flex; align-items: center; gap: 12px; justify-content: flex-start; padding: 16px 28px; border-bottom: 1px solid var(--line); background: var(--panel); box-shadow: 0 2px 8px rgba(58, 37, 48, 0.05); position: sticky; top: 0; z-index: 5; }
 .topbar h1 { font-size: 20px; margin: 0; }
 .topbar .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
@@ -112,7 +113,7 @@ a { color: var(--brand-dark); }
 .stat-card .value.good { color: var(--good); }
 .stat-card .value.pending { color: var(--pending); }
 
-/* A single "passbook line" — the stitched-notebook row used for a
+/* A single "passbook line" - the stitched-notebook row used for a
    transaction entry, echoing a real bankbook's ruled line. */
 .passbook-line { display: flex; justify-content: space-between; align-items: center; padding: 11px 2px; border-bottom: 1px dashed var(--line-strong); gap: 12px; }
 .passbook-line:last-child { border-bottom: none; }
@@ -209,7 +210,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .login-links.centered { text-align: center; }
 
 /* ============================================================
-   Responsive — mobile / tablet
+   Responsive - mobile / tablet
    ============================================================ */
 
 @media (max-width: 900px) {
@@ -236,6 +237,8 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .toast-stack { left: 12px; right: 12px; bottom: 12px; align-items: stretch; }
   .toast { max-width: none; }
+  .passbook-line, .action-row { min-width: 0; }
+  .passbook-line > *, .kv .v, table.data td { min-width: 0; overflow-wrap: anywhere; }
 }
 
 @media (min-width: 901px) and (max-width: 1100px) {
@@ -252,9 +255,12 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .tabs { gap: 2px; }
   .tab { padding: 8px 10px; font-size: 13px; }
   .panel { padding: 16px 14px; }
+  .topbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .passbook-line { align-items: flex-start; flex-wrap: wrap; }
+  .passbook-line .pl-figure { margin-left: auto; }
 }
 
-/* Very small phones — same tightening pass as the admin console, kept
+/* Very small phones - same tightening pass as the admin console, kept
    consistent since owner and admin share the same underlying layout. */
 @media (max-width: 380px) {
   .topbar h1 { font-size: 17px; }

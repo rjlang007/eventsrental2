@@ -1,9 +1,9 @@
 /* ============================================================
-   Delivery Staff Portal — visual identity
+   Delivery Staff Portal - visual identity
    Built for a phone screen in the back of a truck, possibly in direct
    sunlight: navy/charcoal base, a hi-vis amber accent for anything
    actionable, big tap targets, a fixed bottom tab bar (thumb reach)
-   instead of a sidebar. No serif flourishes — this is a work tool.
+   instead of a sidebar. No serif flourishes - this is a work tool.
    ============================================================ */
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap');
@@ -62,6 +62,7 @@ a { color: var(--amber); }
 .topbar button#logout-btn:hover { border-color: var(--amber); color: var(--amber); }
 
 .content { flex: 1; padding: clamp(14px, 3vw, 22px) clamp(12px, 4vw, 20px) 96px; max-width: 720px; width: 100%; margin: 0 auto; }
+.content > * { min-width: 0; }
 
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--panel); border-top: 1px solid var(--line); z-index: 10; padding-bottom: env(safe-area-inset-bottom); }
 .tab-link { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 8px; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -144,7 +145,7 @@ input[type="checkbox"] { width: auto; accent-color: var(--amber); }
 .map-embed { width: 100%; height: 200px; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; margin-bottom: 10px; }
 .map-embed iframe { width: 100%; height: 100%; border: 0; filter: invert(0.92) hue-rotate(180deg) contrast(0.9); }
 
-/* "Map" tab — all upcoming delivery stops at once (Leaflet + OSM tiles).
+/* "Map" tab - all upcoming delivery stops at once (Leaflet + OSM tiles).
    Leaflet requires the container to have an explicit height or it renders
    as 0px. Left at normal map colors (no invert filter) since Leaflet tiles
    already read fine on both light/dark and the invert trick above was
@@ -184,7 +185,7 @@ input[type="checkbox"] { width: auto; accent-color: var(--amber); }
   .tabbar { max-width: 720px; }
 }
 
-/* Very small phones — this app is already mobile-first, but the job-card
+/* Very small phones - this app is already mobile-first, but the job-card
    time column plus a long address can still crowd a 320-360px screen. */
 @media (max-width: 360px) {
   .content { padding: 14px 14px 88px; }
@@ -195,4 +196,7 @@ input[type="checkbox"] { width: auto; accent-color: var(--amber); }
   .tab-link { font-size: 10px; }
   .tab-link .ti { font-size: 17px; }
   button.btn { padding: 10px 12px; font-size: 13px; }
+  .topbar { padding-left: 14px; padding-right: 14px; }
+  .topbar button#logout-btn { padding-left: 9px; padding-right: 9px; }
+  .job-card .jc-sub { white-space: normal; overflow-wrap: anywhere; }
 }

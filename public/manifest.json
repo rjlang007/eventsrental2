@@ -1,7 +1,7 @@
 {
   "name": "Backyard Event Rentals by rjo&co.",
   "short_name": "Backyard Rentals",
-  "description": "Browse tables, chairs, and tents, check live availability, and book your event delivery — Polomolok, South Cotabato.",
+  "description": "Browse tables, chairs, and tents, check live availability, and book your event delivery - Polomolok, South Cotabato.",
   "start_url": "/?source=pwa",
   "scope": "/",
   "display": "standalone",

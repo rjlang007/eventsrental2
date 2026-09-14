@@ -1,5 +1,5 @@
 /* ============================================================
-   Customer App — Dashboard Shell
+   Customer App - Dashboard Shell
    Same structural pattern as the Admin Console (admin.css):
    a fixed sidebar with grouped nav links + a topbar + a content
    pane. Themed in the site's own ivy-green identity (style.css's
@@ -17,7 +17,7 @@ body { margin: 0; }
 .cshell { display: flex; min-height: 100vh; min-height: 100dvh; background: var(--court); }
 
 /* Guest mode (not logged in, no other-portal session either): no sidebar,
-   no admin-style topbar — just the marketing landing page + login, like a
+   no admin-style topbar - just the marketing landing page + login, like a
    normal storefront homepage. Applied/removed by customer-shell.js. */
 .cshell.guest-mode .c-sidebar,
 .cshell.guest-mode .c-sidebar-backdrop,
@@ -135,6 +135,8 @@ body { margin: 0; }
 /* ---------- Main / topbar / content ---------- */
 
 .c-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.c-topbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.c-app > * { min-width: 0; }
 
 .c-topbar {
   display: flex; align-items: center; gap: 12px;
@@ -182,6 +184,8 @@ body { margin: 0; }
   .c-topbar h1 { font-size: 17px; }
   .guest-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
   .guest-header .c-brand-name { font-size: 16px; }
+  .c-topbar { gap: 8px; }
+  .c-menu-toggle { width: 40px; height: 40px; }
 }
 
 @media (min-width: 901px) and (max-width: 1100px) {

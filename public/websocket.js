@@ -1,12 +1,12 @@
-// Section J — real-time layer. Rooms:
-//   admin_room       — admin dashboard: new bookings, chat, job status changes
-//   calendar:<date>  — anyone viewing that date's availability
-//   chat:<customerId> — that customer's chat thread (admin + the customer)
-//   staff:<staffId>   — a delivery staff member's own job feed
-//   user:<userId>     — personal notifications
+// Section J - real-time layer. Rooms:
+//   admin_room       - admin dashboard: new bookings, chat, job status changes
+//   calendar:<date>  - anyone viewing that date's availability
+//   chat:<customerId> - that customer's chat thread (admin + the customer)
+//   staff:<staffId>   - a delivery staff member's own job feed
+//   user:<userId>     - personal notifications
 //
 // Section 6: "Real-time layer degrades gracefully to polling if connection
-// drops" — Socket.IO's client does this automatically (polling fallback +
+// drops" - Socket.IO's client does this automatically (polling fallback +
 // auto-reconnect), so no extra work needed here beyond enabling it.
 const { Server } = require('socket.io');
 const { verifyAccessToken } = require('./utils/auth');
