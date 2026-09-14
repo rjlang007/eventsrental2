@@ -19,7 +19,7 @@ const publicApiLimiter = rateLimit({
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many requests — please slow down and try again shortly.' },
+  message: { error: 'Too many requests - please slow down and try again shortly.' },
 });
 
 // Tighter limiter specifically for booking creation and review submission —

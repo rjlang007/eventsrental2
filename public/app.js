@@ -6,7 +6,7 @@ const ADMIN_PHONE_DISPLAY = '0975 - 448 - 1955';
 const ADMIN_PHONE_TEL = '09754481955';
 
 function adminCallLink(label = ADMIN_PHONE_DISPLAY) {
-  return `<a class="admin-call-link phone-action-link" href="tel:${ADMIN_PHONE_TEL}" data-phone="${ADMIN_PHONE_TEL}" data-phone-display="${ADMIN_PHONE_DISPLAY}">📞 ${escapeHtml(label)}</a>`;
+  return `<a class="admin-call-link phone-action-link" href="tel:${ADMIN_PHONE_TEL}" data-phone="${ADMIN_PHONE_TEL}" data-phone-display="${ADMIN_PHONE_DISPLAY}">${escapeHtml(label)}</a>`;
 }
 
 // PWA: register the service worker (public/sw.js) so the landing page is
@@ -622,8 +622,10 @@ async function renderBrowse() {
       </div>
       <div class="contact-details">
         <div class="contact-row"><span class="k">Area</span><span class="v">Polomolok, South Cotabato</span></div>
+        <div class="contact-row"><span class="k">Phone</span><span class="v">${adminCallLink()}</span></div>
         <div class="contact-row"><span class="k">Email</span><span class="v">backyardeventsrental@gmail.com</span></div>
         <div class="contact-row"><span class="k">Hours</span><span class="v">Mon-Sat, 8am-6pm</span></div>
+        <div class="contact-row"><span class="k">Facebook</span><span class="v"><a class="facebook-link" href="https://www.facebook.com/BackyardEventsRental/" target="_blank" rel="noopener noreferrer">Facebook page</a></span></div>
       </div>
     </div>`;
 

@@ -200,3 +200,11 @@ input[type="checkbox"] { width: auto; accent-color: var(--amber); }
   .topbar button#logout-btn { padding-left: 9px; padding-right: 9px; }
   .job-card .jc-sub { white-space: normal; overflow-wrap: anywhere; }
 }
+
+@media (max-width: 640px) {
+  .topbar { min-height: 58px; padding: 10px 12px; }
+  .content { padding: 12px 12px calc(86px + env(safe-area-inset-bottom)); max-width: none; }
+  .panel, .job-card, .stat-card { border-radius: 10px; }
+  .panel { padding: 14px; }
+  .tab-link { min-height: 58px; padding-top: 9px; }
+}

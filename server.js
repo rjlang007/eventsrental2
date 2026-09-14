@@ -96,24 +96,22 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
+// Public static assets are not API traffic and should not consume the API
+// request budget while a browser loads the app shell.
+app.use(express.static(path.join(__dirname, 'public')));
+
 // Section 6 hardening pass: a global ceiling on top of the login-specific
 // limiter already in routes/auth.js, so no single client can hammer any
-// endpoint (booking creation, file uploads, etc.) into the ground.
+// JSON endpoint (booking creation, file uploads, etc.) into the ground.
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 300, // generous for a small operator system; tighten once real traffic patterns are known
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: 'Too many requests — please slow down and try again shortly.' },
+    message: { error: 'Too many requests - please slow down and try again shortly.' },
   })
 );
-
-// Public landing page + customer-facing static assets (Section H).
-// NOTE: uploads/ (payment proofs, condition photos) is intentionally NOT
-// served here — it's outside the public web root per Section 6, and only
-// reachable through the authenticated GET /payments/file/:ref route.
-app.use(express.static(path.join(__dirname, 'public')));
 
 // Checks the actual DB connection, not just that the Node process is
 // alive — a "server up but DB down" state is the one that matters most

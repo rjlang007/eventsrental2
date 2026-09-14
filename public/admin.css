@@ -507,3 +507,13 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   text-align: center;
   line-height: 28px;
 }
+
+@media (max-width: 640px) {
+  .topbar { min-height: 58px; padding: 10px 12px; }
+  .content { padding: 12px 12px calc(64px + env(safe-area-inset-bottom)); max-width: none; }
+  .panel, .manifest { border-radius: 8px; }
+  .panel { padding: 14px; margin-bottom: 12px; }
+  .action-row { gap: 6px; }
+  .action-row > .btn { min-height: 42px; }
+  .drawer { padding: 16px 14px calc(32px + env(safe-area-inset-bottom)); }
+}

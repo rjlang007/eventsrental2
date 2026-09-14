@@ -112,7 +112,10 @@ body { margin: 0; }
 }
 .c-sidebar button.c-side-link:hover { background: rgba(255,255,255,0.08); color: #fff; }
 .c-sidebar button.c-side-link.active { background: rgba(255,255,255,0.16); color: #fff; border-left-color: #e8a33d; }
-.c-side-icon { width: 18px; text-align: center; flex-shrink: 0; }
+.c-side-icon {
+  width: 24px; height: 24px; display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0; border-radius: 7px; background: rgba(255,255,255,0.1); font-size: 14px; line-height: 1;
+}
 .c-side-link .c-count {
   margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 700;
   background: #e8a33d; color: #2a1c00; padding: 1px 7px; border-radius: 999px;
@@ -179,13 +182,14 @@ body { margin: 0; }
 }
 
 @media (max-width: 480px) {
-  .c-app { padding: 16px 12px 92px; }
-  .c-topbar { padding: 12px 14px; }
+  .c-app { padding: 14px 12px calc(84px + env(safe-area-inset-bottom)); max-width: none; }
+  .c-topbar { padding: 10px 12px; min-height: 60px; }
   .c-topbar h1 { font-size: 17px; }
   .guest-header { padding: 14px 16px; flex-wrap: wrap; gap: 10px; }
   .guest-header .c-brand-name { font-size: 16px; }
   .c-topbar { gap: 8px; }
-  .c-menu-toggle { width: 40px; height: 40px; }
+  .c-menu-toggle { width: 40px; height: 40px; border-radius: 8px; }
+  .verify-email-banner { padding: 10px 12px; font-size: 12.5px; }
 }
 
 @media (min-width: 901px) and (max-width: 1100px) {
