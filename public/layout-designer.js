@@ -1234,25 +1234,15 @@ function drawItemOnCanvas(ctx, item, ppf) {
   }
   ctx.restore();
 }
-// Tiled, semi-transparent diagonal watermark stamped across the exported
-// image so a saved/shared layout is clearly attributable to us.
+// Add one subtle attribution label to the exported image.
 function drawExportWatermark(ctx, width, height) {
   ctx.save();
-  ctx.globalAlpha = 0.09;
+  ctx.globalAlpha = 0.42;
   ctx.fillStyle = '#0C3B2A';
-  ctx.font = '700 22px sans-serif';
+  ctx.font = '700 16px sans-serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const text = 'BACKYARD EVENTS RENTAL';
-  const stepX = 260, stepY = 130;
-  ctx.translate(width / 2, height / 2);
-  ctx.rotate(-Math.PI / 8);
-  ctx.translate(-width / 2, -height / 2);
-  for (let y = -height * 0.5; y < height * 1.5; y += stepY) {
-    for (let x = -width * 0.5; x < width * 1.5; x += stepX) {
-      ctx.fillText(text, x, y);
-    }
-  }
+  ctx.fillText('Backyard Events Rental', width / 2, height - 24);
   ctx.restore();
 }
 async function exportPNG() {
