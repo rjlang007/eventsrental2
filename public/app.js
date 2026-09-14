@@ -239,6 +239,21 @@ function setSession({ accessToken, refreshToken, user }) {
   renderVerifyEmailBanner();
 }
 
+// If the customer came from "Log in to save" inside the Layout Designer
+// (a guest sketching a floor plan who hit a save wall), send them straight
+// back there instead of the ordering module — their draft is still sitting
+// in that page's local autosave, waiting to be attached to the account.
+function returnToLayoutDesigner() {
+  try {
+    if (localStorage.getItem('ld_return_after_login')) {
+      localStorage.removeItem('ld_return_after_login');
+      window.location.href = '/layout-designer.html';
+      return true;
+    }
+  } catch { /* ignore */ }
+  return false;
+}
+
 function clearSession() {
   state.accessToken = state.refreshToken = state.user = null;
   cachedMyContactNumber = undefined;
@@ -2281,6 +2296,7 @@ function renderAccountForm() {
       return;
     }
     setSession(data);
+    if (returnToLayoutDesigner()) return;
     // Land the customer straight in the ordering module (kiosk catalog +
     // booking wizard) rather than the marketing landing page — this is
     // the "different module" a signed-in customer actually needs.
@@ -2311,6 +2327,7 @@ function renderAccountForm() {
     try {
       const data = await api('/auth/login', { method: 'POST', body: { email, password } });
       setSession(data);
+      if (returnToLayoutDesigner()) return;
       setActiveSidebar('nav-book');
       pageTitleEl.textContent = 'Book Now';
       renderView('book');
@@ -2832,6 +2849,9 @@ async function renderView(name) {
 document.getElementById('nav-browse').addEventListener('click', () => renderView('browse'));
 document.getElementById('nav-book').addEventListener('click', () => renderView('book'));
 document.getElementById('nav-mybookings').addEventListener('click', () => renderView('mybookings'));
+// Standalone page (own full-bleed canvas), not part of the renderView() SPA
+// switcher above — so this just navigates there like nav-chat's widget toggle.
+document.getElementById('nav-layout').addEventListener('click', () => { window.location.href = '/layout-designer.html'; });
 
 const navAccountBtn = document.getElementById('nav-account');
 // A signed-in Owner/Admin/Delivery visitor has nothing to log into here —

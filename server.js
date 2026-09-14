@@ -40,6 +40,8 @@ const availabilityRoutes = require('./routes/availability');
 const waitlistRoutes = require('./routes/waitlist');
 // New: event-day weather forecast + advisory (outdoor setups).
 const weatherRoutes = require('./routes/weather');
+// New: customer self-service 2D event layout designer (save/load floor plans).
+const layoutRoutes = require('./routes/layouts');
 // New: system-wide audit logging (every request, success and failure).
 const { auditMiddleware } = require('./middleware/audit');
 const pool = require('./db/pool');
@@ -142,6 +144,9 @@ app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'adm
 app.get('/owner', (req, res) => res.sendFile(path.join(__dirname, 'public', 'owner.html')));
 app.get('/delivery', (req, res) => res.sendFile(path.join(__dirname, 'public', 'delivery.html')));
 
+// Friendly alias for the customer-facing 2D Event Layout Designer.
+app.get('/layout-designer', (req, res) => res.sendFile(path.join(__dirname, 'public', 'layout-designer.html')));
+
 // Shared login page for Owner (Mother/Wife) and Delivery Crew accounts.
 // One login form, POSTs to the same /auth/login as everything else; which
 // dashboard it lands on afterward depends on the account's role. Customer
@@ -170,6 +175,7 @@ app.use('/change-requests', changeRequestRoutes);
 app.use('/reports', reportRoutes);
 app.use('/audit', auditRoutes);
 app.use('/waitlist', waitlistRoutes);
+app.use('/layouts', layoutRoutes);
 // These routers define their own full paths (e.g. '/quotation/preview'),
 // so they're mounted at '/' rather than under a prefix.
 app.use('/', quotationRoutes);

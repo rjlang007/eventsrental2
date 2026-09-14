@@ -327,6 +327,11 @@ async function viewJobDetail(root, params) {
     </div>
 
     <div class="panel">
+      <h3>Floor plan</h3>
+      <div id="job-layout-panel"><div class="empty">Loading…</div></div>
+    </div>
+
+    <div class="panel">
       <h3>Count items (QR scan)</h3>
       <p class="hint">Scan each unit's printed QR tag — a barcode scanner or phone QR app types the code + Enter automatically, no photo needed.</p>
       <label>Direction</label>
@@ -397,6 +402,22 @@ async function viewJobDetail(root, params) {
     }
   }
   renderScanSummary();
+
+  (async () => {
+    const panel = document.getElementById('job-layout-panel');
+    try {
+      const layouts = await api(`/layouts/booking/${bookingId}`);
+      panel.innerHTML = layouts.length
+        ? layouts.map((l) => `
+            <div class="kv">
+              <div class="k">${esc(l.name)}</div>
+              <div class="v"><a href="/layout-designer.html?id=${l.id}" target="_blank" rel="noopener"><button class="btn block">Open floor plan ↗</button></a></div>
+            </div>`).join('')
+        : '<div class="empty">Customer hasn\'t sketched a floor plan for this event.</div>';
+    } catch {
+      panel.innerHTML = '<div class="empty">Could not load floor plan.</div>';
+    }
+  })();
 
   const scanInput = document.getElementById('scan-input');
   scanInput.addEventListener('keydown', async (e) => {

@@ -775,6 +775,10 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     ${itemsRows}
 
     <hr class="divider" />
+    <h3 style="font-size:14px;">Floor plan</h3>
+    <div id="booking-layout-panel"><div class="empty">Loading…</div></div>
+
+    <hr class="divider" />
     <h3 style="font-size:14px;">Delivery staff</h3>
     ${staffRows}
 
@@ -813,6 +817,22 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
       `);
     })
   );
+
+  (async () => {
+    const panel = document.getElementById('booking-layout-panel');
+    try {
+      const layouts = await api(`/layouts/booking/${b.id}`);
+      panel.innerHTML = layouts.length
+        ? layouts.map((l) => `
+          <div class="manifest-line">
+            <span class="label">${esc(l.name)}<br><span class="hint">${(l.layout_data?.venue?.w ?? '?')} × ${(l.layout_data?.venue?.h ?? '?')} ft · updated ${fmtDate(l.updated_at)}</span></span>
+            <span class="figure"><a class="jump" href="/layout-designer.html?id=${l.id}" target="_blank" rel="noopener">Open ↗</a></span>
+          </div>`).join('')
+        : '<div class="empty">Customer hasn\'t sketched a floor plan for this booking yet.</div>';
+    } catch {
+      panel.innerHTML = '<div class="empty">Could not load floor plan.</div>';
+    }
+  })();
 
   (async () => {
     const panel = document.getElementById('scan-summary-panel');
