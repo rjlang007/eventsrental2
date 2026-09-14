@@ -2925,7 +2925,13 @@ async function renderBusinessSettings(root) {
       </details>
     </div>
   `;
-  api('/settings/terms').then(({ text }) => { document.getElementById('terms-preview').textContent = text; });
+  api('/settings/terms').then(({ text }) => {
+    const preview = document.getElementById('terms-preview');
+    if (preview) preview.textContent = text;
+  }).catch(() => {
+    const preview = document.getElementById('terms-preview');
+    if (preview) preview.textContent = 'Terms preview is currently unavailable.';
+  });
 
   guardedClick('save-business-btn', async () => {
     try {
@@ -3040,10 +3046,18 @@ async function viewDeliveryRoutes(root, params) {
 
 async function renderDeliveryRoutes(root, date) {
   root.innerHTML = `<div class="empty">Loading…</div>`;
-  const [{ depot, stops }, staffList] = await Promise.all([
-    api(`/staff/route?date=${encodeURIComponent(date)}`),
-    (async () => { if (!state.cache.staff) state.cache.staff = await api('/staff'); return state.cache.staff; })(),
-  ]);
+  let depot;
+  let stops;
+  let staffList;
+  try {
+    [{ depot, stops }, staffList] = await Promise.all([
+      api(`/staff/route?date=${encodeURIComponent(date)}`),
+      (async () => { if (!state.cache.staff) state.cache.staff = await api('/staff'); return state.cache.staff; })(),
+    ]);
+  } catch (err) {
+    root.innerHTML = `<div class="panel"><div class="empty">Could not load delivery routes: ${esc(err.message)}</div></div>`;
+    return;
+  }
 
   const hasDepot = depot && depot.business_lat != null && depot.business_lng != null;
 

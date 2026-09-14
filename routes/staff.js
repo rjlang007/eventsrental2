@@ -286,8 +286,11 @@ const { optimizeRoute } = require('../services/routeOptimizer');
 // planner works from — it does not filter out unassigned bookings, since
 // planning who-goes-where is exactly what this screen is for.
 router.get('/route', requireAuth, requireRole('admin'), async (req, res) => {
-  const { date } = req.query;
-  if (!date) return res.status(400).json({ error: 'date is required (YYYY-MM-DD)' });
+  const requestedDate = typeof req.query.date === 'string' ? req.query.date.trim() : '';
+  const date = requestedDate || new Date().toISOString().slice(0, 10);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return res.status(400).json({ error: 'date must use YYYY-MM-DD format' });
+  }
 
   const { rows } = await pool.query(
     `SELECT b.id AS booking_id, b.event_date, b.start_time, b.status,

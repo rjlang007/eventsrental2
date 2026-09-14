@@ -126,6 +126,12 @@ app.get('/health', async (req, res) => {
   }
 });
 
+// Reuse the installed app icon for browsers that request the conventional
+// favicon path. The source icon is a PNG, but browsers accept it here.
+app.get('/favicon.ico', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'icons', 'icon-192.png'));
+});
+
 // Friendly alias for the admin console (same file as /admin.html).
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
