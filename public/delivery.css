@@ -54,14 +54,14 @@ a { color: var(--amber); }
 
 /* ---------- Shell layout (mobile-first, bottom tab bar) ---------- */
 
-.shell { display: flex; flex-direction: column; min-height: 100vh; }
+.shell { display: flex; flex-direction: column; min-height: 100vh; min-height: 100dvh; }
 
 .topbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 18px; background: var(--panel); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
 .brand-mini { font-weight: 800; font-size: 16px; letter-spacing: -0.01em; }
 .topbar button#logout-btn { background: none; border: 1px solid var(--line); color: var(--ink-soft); border-radius: 8px; padding: 7px 12px; font-size: 12.5px; cursor: pointer; }
 .topbar button#logout-btn:hover { border-color: var(--amber); color: var(--amber); }
 
-.content { flex: 1; padding: 16px 16px 90px; max-width: 640px; width: 100%; margin: 0 auto; }
+.content { flex: 1; padding: clamp(14px, 3vw, 22px) clamp(12px, 4vw, 20px) 96px; max-width: 720px; width: 100%; margin: 0 auto; }
 
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; display: flex; background: var(--panel); border-top: 1px solid var(--line); z-index: 10; padding-bottom: env(safe-area-inset-bottom); }
 .tab-link { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 10px 4px 8px; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; }
@@ -177,6 +177,11 @@ input[type="checkbox"] { width: auto; accent-color: var(--amber); }
 @media (min-width: 720px) {
   .content { padding-bottom: 40px; }
   .tabbar { max-width: 640px; left: 50%; transform: translateX(-50%); border-radius: 16px 16px 0 0; }
+}
+
+@media (min-width: 720px) and (max-width: 1100px) {
+  .content { max-width: 860px; padding-left: 28px; padding-right: 28px; }
+  .tabbar { max-width: 720px; }
 }
 
 /* Very small phones — this app is already mobile-first, but the job-card

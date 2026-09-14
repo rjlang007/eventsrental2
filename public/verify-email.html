@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>Verify Email — Backyard Event Rentals</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <style>
@@ -19,7 +19,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0; font-family: 'Manrope', 'Segoe UI', Arial, sans-serif; background: var(--paper);
-    color: var(--ink); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    color: var(--ink); min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   }
   .card {
     width: 100%; max-width: 380px; background: var(--panel); border: 1px solid var(--line);
