@@ -161,7 +161,7 @@ async function loadInventoryAvailability() {
         const name = String(row.name || '').toLowerCase();
         return def.matchNames.some((k) => name.includes(k));
       });
-      inventoryStatus.byType[def.type] = !!hit;
+      inventoryStatus.byType[def.type] = { offered: !!hit, itemTypeId: hit?.id || null };
     });
   } catch {
     // Non-critical — palette simply won't show availability badges.
@@ -175,7 +175,7 @@ async function loadInventoryAvailability() {
 function availabilityFor(type) {
   const def = CATALOG_BY_TYPE[type];
   if (!def || def.planningTool || !inventoryStatus.loaded) return null;
-  return { offered: !!inventoryStatus.byType[type] };
+  return inventoryStatus.byType[type] || { offered: false, itemTypeId: null };
 }
 
 // ---------- State ----------
@@ -658,6 +658,53 @@ async function copyInventoryList() {
     toast('Item list copied — paste it into a message to us to request a quote.', 'ok');
   } catch {
     toast('Could not copy automatically. Please select and copy the summary bar manually.', 'error');
+  }
+}
+
+function orderLayoutItems() {
+  if (isReadOnly) { toast('Read-only layouts cannot be ordered from this view.', 'error'); return; }
+  if (!inventoryStatus.loaded) { toast('Still checking which items are rentable. Please try again in a moment.', ''); return; }
+
+  const counts = {};
+  state.items.forEach((item) => { counts[item.type] = (counts[item.type] || 0) + 1; });
+  const items = [];
+  const planningOnly = [];
+  Object.entries(counts).forEach(([type, quantity]) => {
+    const def = CATALOG_BY_TYPE[type];
+    const avail = availabilityFor(type);
+    if (!def || def.planningTool) return;
+    if (avail?.offered && avail.itemTypeId) {
+      items.push({ item_type_id: Number(avail.itemTypeId), quantity });
+    } else {
+      planningOnly.push(`${quantity} × ${def.label}`);
+    }
+  });
+
+  if (!items.length) {
+    toast('There are no rentable items in this layout yet. Planning-only items cannot be ordered.', '');
+    return;
+  }
+  const planningNote = planningOnly.length
+    ? `\n\nPlanning-only items will not be added because they are not currently available:\n${planningOnly.join('\n')}`
+    : '';
+  const itemSummary = items.map((line) => {
+    const type = Object.keys(counts).find((key) => {
+      const avail = availabilityFor(key);
+      return avail?.itemTypeId && Number(avail.itemTypeId) === line.item_type_id;
+    });
+    return `${line.quantity} × ${CATALOG_BY_TYPE[type]?.label || 'rental item'}`;
+  }).join('\n');
+  if (!confirm(`Add these rentable items to your order?\n\n${itemSummary}${planningNote}`)) return;
+
+  try {
+    localStorage.setItem('ld_order_draft_v1', JSON.stringify({
+      name: state.name || 'Event layout',
+      items,
+      planningOnly,
+    }));
+    window.location.href = '/?layout-order=1';
+  } catch {
+    toast('Could not prepare the order. Please use the List button to request a quote.', 'error');
   }
 }
 
@@ -1724,6 +1771,7 @@ function wireEvents() {
   document.getElementById('ld-measure').addEventListener('click', toggleMeasureMode);
   document.getElementById('ld-export-png').addEventListener('click', exportPNG);
   document.getElementById('ld-copy-list').addEventListener('click', copyInventoryList);
+  document.getElementById('ld-order-layout').addEventListener('click', orderLayoutItems);
 
   document.getElementById('ld-btn-history').addEventListener('click', openHistoryModal);
   document.getElementById('ld-history-close').addEventListener('click', () => closeModal('ld-history-modal'));

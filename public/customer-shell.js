@@ -79,6 +79,8 @@ window.syncAccountNavLabel = function syncAccountNavLabel() {
       const el = document.getElementById(id);
       if (el) el.classList.toggle('hidden', !isCustomer);
     });
+  const layoutBtn = document.getElementById('nav-layout');
+  if (layoutBtn) layoutBtn.classList.remove('hidden');
 
   // Guest mode: no one is signed in at all (not even to another portal) —
   // show a bare landing page (marketing + login), no sidebar, no admin-
@@ -114,7 +116,7 @@ setInterval(refreshNotifBadge, 60000);
 
 // ---------- Topbar title sync for the views app.js already renders ----------
 
-['nav-browse', 'nav-book', 'nav-mybookings'].forEach((id) => {
+['nav-browse', 'nav-book', 'nav-mybookings', 'nav-layout'].forEach((id) => {
   const btn = document.getElementById(id);
   btn.addEventListener('click', () => { pageTitleEl.textContent = btn.dataset.title || btn.textContent.trim(); });
 });

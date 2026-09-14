@@ -33,7 +33,16 @@ const state = {
   dashboardTab: 'overview', // which sub-tab of the customer Account Dashboard is open
   savedDrafts: [],
   rebookDraft: null,
+  layoutOrderDraft: null,
 };
+
+const layoutOrderParam = new URLSearchParams(window.location.search).get('layout-order');
+if (layoutOrderParam === '1') {
+  try {
+    const rawLayoutOrder = localStorage.getItem('ld_order_draft_v1');
+    state.layoutOrderDraft = rawLayoutOrder ? JSON.parse(rawLayoutOrder) : null;
+  } catch { state.layoutOrderDraft = null; }
+}
 
 function authHeaders() {
   return state.accessToken ? { Authorization: `Bearer ${state.accessToken}` } : {};
@@ -1245,6 +1254,18 @@ async function renderBook() {
     updateCartNote();
   }
   renderKioskGrid();
+
+  if (state.layoutOrderDraft?.items?.length) {
+    fillLinesWith(state.layoutOrderDraft.items);
+    const layoutName = state.layoutOrderDraft.name || 'your layout';
+    const planningCount = state.layoutOrderDraft.planningOnly?.length || 0;
+    const note = planningCount
+      ? ` ${planningCount} planning-only item${planningCount === 1 ? '' : 's'} were left out because they are not currently rentable.`
+      : '';
+    cartNote.textContent = `Items from ${layoutName} are ready in your order.${note}`;
+    state.layoutOrderDraft = null;
+    localStorage.removeItem('ld_order_draft_v1');
+  }
 
   function getCartItems() {
     if (!kioskGrid) return [];
@@ -3090,7 +3111,7 @@ if (state.user && state.user.role !== 'customer') {
 } else {
   if (state.accessToken) connectSocket();
   renderVerifyEmailBanner();
-  renderView('browse');
+  renderView(layoutOrderParam === '1' ? 'book' : 'browse');
 
   // state.user is a snapshot taken at login time and cached in
   // localStorage — it never updates on its own. That made the "verify
