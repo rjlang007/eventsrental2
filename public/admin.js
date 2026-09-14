@@ -807,7 +807,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     const mapEl = document.getElementById('delivery-safety-map');
     if (mapEl) {
       window.bookingSafetyMapInstance = L.map(mapEl).setView([Number(b.delivery_lat), Number(b.delivery_lng)], 16);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(window.bookingSafetyMapInstance);
+      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri' }).addTo(window.bookingSafetyMapInstance);
       L.marker([Number(b.delivery_lat), Number(b.delivery_lng)]).addTo(window.bookingSafetyMapInstance).bindPopup('Customer delivery location').openPopup();
       if (businessSettings.business_lat != null && businessSettings.business_lng != null) {
         const shopPoint = [Number(businessSettings.business_lat), Number(businessSettings.business_lng)];
@@ -3250,8 +3250,8 @@ function drawRouteMap(depot, orderedStops, driverLabel) {
 
   const center = depot ? [depot.lat, depot.lng] : [6.1164, 125.1716]; // fallback: General Santos area
   routeMapInstance = L.map(mapEl).setView(center, depot ? 12 : 10);
-  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles &copy; Esri',
   }).addTo(routeMapInstance);
 
   const bounds = [];

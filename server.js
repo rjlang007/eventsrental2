@@ -52,7 +52,7 @@ const httpServer = http.createServer(app);
 // helmet()'s default CSP only allows same-origin (script-src 'self' etc.),
 // which is fine everywhere except the Delivery Staff "Map" tab: Leaflet
 // itself is self-hosted (public/vendor/leaflet — no external <script>),
-// but map tile *images* have to come from OpenStreetMap's tile servers —
+// but map tile images have to come from a public tile service -
 // there's no free way to self-host global map imagery. Everything else
 // stays on helmet's strict defaults; this only widens img-src.
 app.use(
@@ -60,7 +60,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        'img-src': ["'self'", 'data:', 'https://*.tile.openstreetmap.org'],
+        'img-src': ["'self'", 'data:', 'https://server.arcgisonline.com'],
       },
     },
   })
