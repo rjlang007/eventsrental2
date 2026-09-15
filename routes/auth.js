@@ -23,6 +23,11 @@ const crypto = require('crypto');
 const { hasValidSignature } = require('../utils/fileValidation');
 const { verifyCaptcha, captchaConfigured } = require('../utils/captcha');
 
+function getAppUrl(req) {
+  const configuredUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).trim().replace(/\/$/, '');
+  return /^https?:\/\//i.test(configuredUrl) ? configuredUrl : `https://${configuredUrl}`;
+}
+
 // ---------- Profile picture uploads ----------
 // Same pattern as routes/inventory.js item photos and routes/settings.js
 // package photos: stored under public/uploads/, served statically, no
@@ -66,7 +71,7 @@ async function sendVerificationEmail(req, userId, email) {
       'INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
       [userId, tokenHash, expiresAt]
     );
-    const appUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+    const appUrl = getAppUrl(req);
     const verifyLink = `${appUrl}/verify-email?token=${token}`;
     await sendEmail(
       email,
@@ -715,7 +720,7 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
         [user.id, tokenHash, expiresAt]
       );
 
-      const appUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
+      const appUrl = getAppUrl(req);
       const resetLink = `${appUrl}/reset-password?token=${token}`;
 
       const mailResult = await sendEmail(
