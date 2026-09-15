@@ -42,6 +42,8 @@ Email is sent through SMTP. For Gmail:
   ```
 
 Do not use the normal Gmail account password, and never commit `.env`. If Google Workspace does not show App passwords, the administrator must allow them or you must use another transactional SMTP provider.
+
+For Railway deployments where Gmail SMTP times out, use Resend instead. Create an API key at `https://resend.com/api-keys`, verify your sending domain, then set `RESEND_API_KEY` and `RESEND_FROM` in Railway. Resend sends over HTTPS, so it does not depend on Railway's SMTP network access. The API path takes priority over SMTP when `RESEND_API_KEY` is set.
 4. Bootstrap your own admin account (the `/auth/users` endpoint needs an existing admin token, so the very first admin has to be created a different way):
    ```bash
    npm run bootstrap-admin

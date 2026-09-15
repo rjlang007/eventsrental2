@@ -56,6 +56,15 @@ function getMailTransporter() {
 // user's password-reset attempt to reveal a misconfigured/expired
 // mailbox. Never throws — a bad SMTP config should stop email, not the app.
 async function verifySmtpConfig() {
+  if (process.env.RESEND_API_KEY) {
+    if (!process.env.RESEND_FROM && !process.env.SMTP_FROM) {
+      const message = 'missing RESEND_FROM or SMTP_FROM';
+      console.error(`[email] Resend configuration is incomplete: ${message}.`);
+      return { configured: true, ok: false, error: message };
+    }
+    console.log('[email] Resend API configured — mail sending is enabled.');
+    return { configured: true, ok: true };
+  }
   if (!process.env.SMTP_HOST) {
     console.warn(
       '\n[email] SMTP_HOST is not set — verification emails, password ' +
@@ -108,6 +117,37 @@ async function sendEmail(to, subject, text, html) {
     logMailAttempt(`SKIPPED (no email on file) subject="${subject}"`);
     return { skipped: 'no email on file' };
   }
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const response = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM || process.env.SMTP_FROM,
+          to: [to],
+          subject,
+          text,
+          ...(html ? { html } : {}),
+        }),
+      });
+      if (!response.ok) {
+        const detail = await response.text();
+        throw new Error(`Resend returned ${response.status}: ${detail}`);
+      }
+      const result = await response.json();
+      logMailAttempt(`SENT via=resend to=${to} subject="${subject}" messageId=${result.id || 'unknown'}`);
+      console.log(`[notify:email sent via Resend] to=${to} subject="${subject}"`);
+      return { sent: true, messageId: result.id };
+    } catch (err) {
+      console.error('[notify:email failed via Resend]', err.message);
+      logMailAttempt(`FAILED via=resend to=${to} subject="${subject}" error="${err.message}"`);
+      return { error: err.message };
+    }
+  }
+
   const transporter = getMailTransporter();
   if (!transporter) {
     console.log(`[notify:email skipped - SMTP not configured] to=${to} subject="${subject}"`);
