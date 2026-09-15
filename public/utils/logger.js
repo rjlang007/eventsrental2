@@ -1,6 +1,6 @@
 // Directory: utils/logger.js
 //
-// Lightweight structured logger - no new dependency required. Replaces
+// Lightweight structured logger — no new dependency required. Replaces
 // scattered console.error() calls with consistent, timestamped, greppable
 // log lines, and writes errors to a rotating daily file so failures are
 // traceable after the fact (not just lost in a terminal that's since closed).
@@ -33,7 +33,7 @@ function write(level, message, meta = {}) {
   // Still print to console for local dev visibility.
   (level === 'error' ? console.error : console.log)(line);
 
-  // Persist errors and warnings to disk - info-level stays console-only
+  // Persist errors and warnings to disk — info-level stays console-only
   // to avoid bloating log files with routine traffic.
   if (level === 'error' || level === 'warn') {
     fs.appendFile(currentLogFile(), line + '\n', (err) => {

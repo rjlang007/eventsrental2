@@ -1,6 +1,6 @@
 // Auto-logout after a period of inactivity.
 //
-// This is separate from (and on top of) the token expiry in utils/auth.js -
+// This is separate from (and on top of) the token expiry in utils/auth.js —
 // a 15-minute access token that silently refreshes itself on every API call,
 // and a 30-day refresh token. Neither of those cares whether a person is
 // actually *at* the device: someone who logs into the admin panel on a
@@ -9,7 +9,7 @@
 // This file watches for real user activity (mouse, keyboard, touch, scroll)
 // and forces a logout once none has happened for `timeoutMs`.
 //
-// Shared across all 4 portals (admin.js, owner.js, delivery.js, app.js) -
+// Shared across all 4 portals (admin.js, owner.js, delivery.js, app.js) —
 // each portal keeps its own separate localStorage-based session (see the
 // admin_/owner_/delivery_/plain accessToken keys in those files), so this
 // helper doesn't know or care which portal it's running in. Each portal
@@ -24,9 +24,9 @@ function startIdleLogout({
   timeoutMs = 30 * 60 * 1000,   // how long with no activity before logging out
   warnBeforeMs = 60 * 1000,     // show a warning this long before the cutoff (0 to disable)
   checkIntervalMs = 15 * 1000,  // how often to check elapsed idle time
-  isActive,                     // () => boolean - is there a session worth timing out?
-  onWarn,                       // () => void - called once, warnBeforeMs before logout
-  onTimeout,                    // () => void - called once idle time is exceeded
+  isActive,                     // () => boolean — is there a session worth timing out?
+  onWarn,                       // () => void — called once, warnBeforeMs before logout
+  onTimeout,                    // () => void — called once idle time is exceeded
 }) {
   let lastActivityAt = Date.now();
   let warned = false;
@@ -36,7 +36,7 @@ function startIdleLogout({
     warned = false;
   }
 
-  // passive: true - these fire on essentially every mouse move / scroll
+  // passive: true — these fire on essentially every mouse move / scroll
   // tick, so they must never block the browser's own handling of the event.
   ['mousemove', 'mousedown', 'keydown', 'touchstart', 'wheel', 'scroll'].forEach((evt) => {
     window.addEventListener(evt, recordActivity, { passive: true });

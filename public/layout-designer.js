@@ -1,13 +1,13 @@
 // ============================================================
-// Event Layout Designer - a self-service 2D floor-plan tool so any
+// Event Layout Designer — a self-service 2D floor-plan tool so any
 // customer can sketch their own setup (tables, chairs, tents, stage,
-// etc.) to scale, the way they'd sketch it on paper - just draggable.
+// etc.) to scale, the way they'd sketch it on paper — just draggable.
 //
 // Standalone page (not part of the app.js SPA) so it can own a full-bleed
 // canvas layout. Shares the same localStorage session keys as app.js /
 // index.html (accessToken/refreshToken/user, no prefix) so a signed-in
 // customer arriving from the dashboard is already "logged in" here too.
-// Works fully without an account (local-only autosave) - an account is
+// Works fully without an account (local-only autosave) — an account is
 // only needed to save a layout to the cloud / attach it to a booking.
 // ============================================================
 
@@ -108,7 +108,7 @@ const CHAIR_W = 1.5, CHAIR_H = 1.5, CHAIR_GAP = 0.15;
 // honest about what we can actually deliver vs. what's here purely to
 // help you sketch the space. `overlay: true` marks items that are meant
 // to sit "over" everything else (a tent roof) rather than compete for
-// the same floor space - see isOverlayType()/renders below.
+// the same floor space — see isOverlayType()/renders below.
 const CATALOG = [
   { type: 'table_4ft', cat: 'Tables', label: '4ft Table', icon: '▭', w: 4, h: 2.5, isTable: true, matchNames: ['4ft table', '4 ft table'] },
   { type: 'table_6ft', cat: 'Tables', label: '6ft Table', icon: '▭', w: 6, h: 2.5, isTable: true, matchNames: ['6ft table', '6 ft table'] },
@@ -141,13 +141,13 @@ function isOverlayType(type) { return !!CATALOG_BY_TYPE[type]?.overlay; }
 function defaultColorFor(type) { return DEFAULT_COLORS[type] || '#B9C4B0'; }
 
 // ---------- Live rental-fleet availability ----------
-// The palette shouldn't just show every shape we can draw - it should be
+// The palette shouldn't just show every shape we can draw — it should be
 // honest about which of those shapes are things this business actually
 // has in stock to rent out right now (tables/chairs from item_types) vs.
 // symbols that only exist to help plan the space (round tables, tents,
 // stage, dance floor, etc. aren't tracked as rentable inventory in this
 // system yet). We check the public, unauthenticated catalog endpoint so
-// this works for guests too, and fail silently if it's unreachable -
+// this works for guests too, and fail silently if it's unreachable —
 // worst case the palette just doesn't show badges yet.
 const inventoryStatus = { loaded: false, byType: {} };
 
@@ -164,7 +164,7 @@ async function loadInventoryAvailability() {
       inventoryStatus.byType[def.type] = { offered: !!hit, itemTypeId: hit?.id || null };
     });
   } catch {
-    // Non-critical - palette simply won't show availability badges.
+    // Non-critical — palette simply won't show availability badges.
   } finally {
     inventoryStatus.loaded = true;
   }
@@ -188,7 +188,7 @@ const state = {
   bookingId: null,
   items: [],
   selectedId: null,
-  selectedIds: new Set(), // multi-select group (selectedId is the "primary" - drives the props panel - and is always a member of this set when non-empty)
+  selectedIds: new Set(), // multi-select group (selectedId is the "primary" — drives the props panel — and is always a member of this set when non-empty)
   zoom: 1,
   showGrid: true,
   snap: true,
@@ -198,7 +198,7 @@ const state = {
 };
 
 // Delivery/setup crew can open a customer's saved layout (via the job
-// detail screen) purely to see what to build on-site - they never get
+// detail screen) purely to see what to build on-site — they never get
 // edit rights server-side (see routes/layouts.js), and the UI mirrors
 // that: dragging, the palette, and Save/New are all switched off so
 // nobody on-site can accidentally change what the customer planned.
@@ -206,7 +206,7 @@ const isReadOnly = session.user?.role === 'delivery_staff';
 
 // ---------- Quick-start templates ----------
 // One-tap starting points so a first-time customer isn't staring at a
-// blank grid - pick one, then drag/resize/add to make it theirs. Seat
+// blank grid — pick one, then drag/resize/add to make it theirs. Seat
 // counts are left at each table's own default (syncTable fills them in).
 const TEMPLATES = [
   {
@@ -283,7 +283,7 @@ function applyTemplate(tpl) {
   pushHistory();
   render();
   fitToScreen();
-  toast(`Loaded "${tpl.label}" - drag anything to fit your actual space.`, 'ok');
+  toast(`Loaded "${tpl.label}" — drag anything to fit your actual space.`, 'ok');
 }
 
 let history = [];
@@ -429,7 +429,7 @@ function addItemFromCatalog(type) {
   if (def.isTable) {
     item.seats = seatCapacity(item).defaultSeats;
   }
-  // Overlay items (tent roofs) go behind whatever's already on the canvas -
+  // Overlay items (tent roofs) go behind whatever's already on the canvas —
   // and, being translucent (see .type-tent_10/.type-tent_20 in the CSS),
   // whatever gets placed on top of them afterwards stays clearly visible.
   if (def.overlay) state.items.unshift(item); else state.items.push(item);
@@ -460,7 +460,7 @@ function duplicateItem(id, batch = false) {
 function deleteItem(id, batch = false) {
   const item = state.items.find((i) => i.id === id);
   if (!item) return;
-  if (item.locked) { if (!batch) toast('That item is locked - unlock it first to delete it.', 'error'); return; }
+  if (item.locked) { if (!batch) toast('That item is locked — unlock it first to delete it.', 'error'); return; }
   if (isTableType(item.type)) {
     // Remove this table and every chair still auto-linked to it.
     state.items = state.items.filter((i) => i.id !== id && !(i.parentTableId === id && !i.customPos));
@@ -643,9 +643,9 @@ function buildInventoryText() {
     const avail = availabilityFor(type);
     if (avail && !avail.offered) planning.push(line); else rentable.push(line);
   });
-  const lines = [`${state.name || 'Untitled layout'} - ${state.venue.w} × ${state.venue.h} ft venue`];
+  const lines = [`${state.name || 'Untitled layout'} — ${state.venue.w} × ${state.venue.h} ft venue`];
   if (rentable.length) { lines.push('', 'Items to rent:'); rentable.forEach((l) => lines.push(`- ${l}`)); }
-  if (planning.length) { lines.push('', 'For space planning only - please confirm availability:'); planning.forEach((l) => lines.push(`- ${l}`)); }
+  if (planning.length) { lines.push('', 'For space planning only — please confirm availability:'); planning.forEach((l) => lines.push(`- ${l}`)); }
   if (!rentable.length && !planning.length) lines.push('', '(No items placed yet.)');
   return lines.join('\n');
 }
@@ -655,7 +655,7 @@ async function copyInventoryList() {
   try {
     if (!navigator.clipboard) throw new Error('no clipboard API');
     await navigator.clipboard.writeText(text);
-    toast('Item list copied - paste it into a message to us to request a quote.', 'ok');
+    toast('Item list copied — paste it into a message to us to request a quote.', 'ok');
   } catch {
     toast('Could not copy automatically. Please select and copy the summary bar manually.', 'error');
   }
@@ -764,7 +764,7 @@ function toggleLockSelected() {
   if (item.locked) { state.selectedIds = new Set([item.id]); } // locking a group selection doesn't make sense; fall back to just this item
   pushHistory();
   render();
-  toast(item.locked ? 'Item locked - it won\'t move until you unlock it.' : 'Item unlocked.', 'ok');
+  toast(item.locked ? 'Item locked — it won\'t move until you unlock it.' : 'Item unlocked.', 'ok');
 }
 function bringToFront(id) {
   const idx = state.items.findIndex((i) => i.id === id);
@@ -812,7 +812,7 @@ function renderPropsPanel() {
   if (availHint) {
     if (avail && !avail.offered) {
       availHint.hidden = false;
-      availHint.textContent = '📝 Planning symbol - not yet part of our rentable inventory. Great for sketching the space; check with us if you\'d like us to source it for your event.';
+      availHint.textContent = '📝 Planning symbol — not yet part of our rentable inventory. Great for sketching the space; check with us if you\'d like us to source it for your event.';
     } else {
       availHint.hidden = true;
     }
@@ -848,7 +848,7 @@ function renderPropsPanel() {
     document.getElementById('ld-seats-count').textContent = item.seats;
     const cap = seatCapacity(item);
     document.getElementById('ld-seats-hint').textContent =
-      `Comes with ${cap.defaultSeats} by default - add up to ${cap.maxSeats} if you'd like more, or drag any chair off to place it freely.`;
+      `Comes with ${cap.defaultSeats} by default — add up to ${cap.maxSeats} if you'd like more, or drag any chair off to place it freely.`;
   }
 
   const swatches = document.getElementById('ld-swatches');
@@ -867,7 +867,7 @@ function renderPropsPanel() {
 }
 
 // ---------- Marquee (drag-a-box) multi-select ----------
-// Click-and-drag on empty canvas to select everything inside the box -
+// Click-and-drag on empty canvas to select everything inside the box —
 // the fast way to grab "all these tables" before a group move/delete,
 // without shift-clicking each one individually.
 let marquee = null;
@@ -921,8 +921,8 @@ function clampToVenue(item) {
 }
 
 // ---------- Geometry: overlap & out-of-bounds checks (soft warnings) ----------
-// These never block a customer from placing things however they like - real
-// events are messy and "close together" is often intentional - they just
+// These never block a customer from placing things however they like — real
+// events are messy and "close together" is often intentional — they just
 // flag it visually so a mistake (two tables stacked on top of each other,
 // or a tent hanging off the edge of the actual yard) is easy to spot.
 function getItemCorners(item) {
@@ -957,7 +957,7 @@ function itemsOverlap(a, b) {
   return satOverlap(getItemCorners(shrink(a)), getItemCorners(shrink(b)));
 }
 function isRelatedPair(a, b) {
-  // A table and its own auto-placed chairs are supposed to touch - don't flag them.
+  // A table and its own auto-placed chairs are supposed to touch — don't flag them.
   return a.id === b.parentTableId || b.id === a.parentTableId;
 }
 function computeOverlapIds() {
@@ -1006,7 +1006,7 @@ function onItemPointerDown(e, item) {
   const el = itemEls[item.id];
   el?.setPointerCapture?.(e.pointerId);
   // Every item that will actually move this drag (the group, minus any
-  // locked members) gets .dragging so its position transition is suspended -
+  // locked members) gets .dragging so its position transition is suspended —
   // otherwise only the finger-held item would track the pointer crisply
   // while the rest of the group lagged behind on an eased transition.
   drag.group.forEach((g) => itemEls[g.id]?.classList.add('dragging'));
@@ -1074,13 +1074,13 @@ function onItemPointerMove(e) {
   if (!drag.moved) return;
 
   // Snap the primary dragged item, then apply that exact same effective
-  // offset to the rest of the group - keeps everyone's relative spacing
+  // offset to the rest of the group — keeps everyone's relative spacing
   // intact instead of each item snapping to its own nearest half-foot.
   let x = drag.startX + dxPx / drag.ppf;
   let y = drag.startY + dyPx / drag.ppf;
   if (state.snap) { x = Math.round(x * 2) / 2; y = Math.round(y * 2) / 2; }
 
-  // Alignment guides only make sense when dragging a single item - a group
+  // Alignment guides only make sense when dragging a single item — a group
   // drag preserves relative spacing instead (see effDx/effDy below).
   if (drag.group.length === 1) {
     const { bestX, bestY } = findAlignmentSnap(item, x, y);
@@ -1124,7 +1124,7 @@ function onItemPointerUp() {
   const wasDrag = drag?.moved;
   const id = drag?.id;
   const wasBlocked = drag?.blocked;
-  // Clean up .dragging from every element it was applied to - the group
+  // Clean up .dragging from every element it was applied to — the group
   // members plus any auto-chairs that rode along with a moving table.
   if (drag) {
     drag.group.forEach((g) => {
@@ -1188,7 +1188,7 @@ function onRotatePointerUp() {
 
 // ---------- Measure tool ----------
 // A quick way to check a walkway width or the gap between two setups without
-// leaving the tool - click two points and read the distance in feet.
+// leaving the tool — click two points and read the distance in feet.
 function toggleMeasureMode() {
   state.measureMode = !state.measureMode;
   state.measurePoints = [];
@@ -1403,7 +1403,7 @@ const scheduleLocalSave = debounce(() => {
       layoutId: state.layoutId, name: state.name, venue: state.venue,
       bookingId: state.bookingId, items: state.items,
     }));
-  } catch { /* storage full/unavailable - local autosave is best-effort */ }
+  } catch { /* storage full/unavailable — local autosave is best-effort */ }
 }, 500);
 
 function loadLocalDraft() {
@@ -1421,7 +1421,7 @@ function updateSaveState(text) {
 // Undo/redo only lives as long as the tab does. This keeps up to 5 timestamped
 // checkpoints of the layout in this browser, so a customer who closes the tab,
 // comes back tomorrow, and doesn't like where they left things can still get
-// back an earlier version - without needing an account or a server change.
+// back an earlier version — without needing an account or a server change.
 const VERSIONS_KEY = 'ld_versions_v1';
 const MAX_VERSIONS = 5;
 const CHECKPOINT_INTERVAL_MS = 90 * 1000;
@@ -1459,7 +1459,7 @@ function openHistoryModal() {
   const list = document.getElementById('ld-history-list');
   const versions = loadVersions();
   if (!versions.length) {
-    list.innerHTML = '<p class="ld-layouts-empty">No earlier versions saved yet on this device - they\'ll appear here as you keep editing.</p>';
+    list.innerHTML = '<p class="ld-layouts-empty">No earlier versions saved yet on this device — they\'ll appear here as you keep editing.</p>';
     return;
   }
   list.innerHTML = '';
@@ -1549,7 +1549,7 @@ async function openMyLayouts() {
   try {
     const layouts = await api('/layouts');
     if (!layouts.length) {
-      list.innerHTML = '<p class="ld-layouts-empty">No saved layouts yet - design one and hit Save.</p>';
+      list.innerHTML = '<p class="ld-layouts-empty">No saved layouts yet — design one and hit Save.</p>';
       return;
     }
     list.innerHTML = '';
@@ -1609,11 +1609,11 @@ async function loadBookingsDropdown() {
     bookings.forEach((b) => {
       const opt = document.createElement('option');
       opt.value = b.id;
-      opt.textContent = `${b.event_date} - ${b.status}`;
+      opt.textContent = `${b.event_date} — ${b.status}`;
       select.appendChild(opt);
     });
     if (state.bookingId) select.value = state.bookingId;
-  } catch { /* non-critical - dropdown just stays with the default option */ }
+  } catch { /* non-critical — dropdown just stays with the default option */ }
 }
 
 // ---------- Modals ----------
@@ -1627,13 +1627,13 @@ function renderPalette() {
 
   // Only show the "what's actually rentable" legend once we've heard back
   // from the server and there's at least one planning-only symbol to
-  // explain - no point showing it before we know, or if everything in
+  // explain — no point showing it before we know, or if everything in
   // the catalog happens to be real stock.
   const anyPlanningOnly = CATALOG.some((d) => availabilityFor(d.type)?.offered === false);
   if (anyPlanningOnly) {
     const legend = document.createElement('p');
     legend.className = 'ld-palette-legend';
-    legend.innerHTML = 'Items marked <span class="ld-palette-badge ld-palette-badge-planning">Planning only</span> aren\'t part of our rentable fleet yet. Use them to sketch the space - just check with us before assuming we can supply them.';
+    legend.innerHTML = 'Items marked <span class="ld-palette-badge ld-palette-badge-planning">Planning only</span> aren\'t part of our rentable fleet yet. Use them to sketch the space — just check with us before assuming we can supply them.';
     scroll.appendChild(legend);
   }
 
@@ -1666,7 +1666,7 @@ function renderPalette() {
       const dims = def.round ? `⌀ ${def.w} ft` : `${def.w} × ${def.h} ft`;
       const avail = availabilityFor(def.type);
       const badge = avail && !avail.offered
-        ? '<span class="ld-palette-badge ld-palette-badge-planning" title="Space-planning symbol - not yet part of our rentable inventory. Ask us if you need this for your event.">Planning only</span>'
+        ? '<span class="ld-palette-badge ld-palette-badge-planning" title="Space-planning symbol — not yet part of our rentable inventory. Ask us if you need this for your event.">Planning only</span>'
         : '';
       btn.innerHTML = `<span class="ld-palette-icon">${def.icon}</span><span><span>${def.label}${badge}</span><span class="ld-palette-dims">${dims}</span></span>`;
       btn.addEventListener('click', () => {
@@ -1849,7 +1849,7 @@ function applyReadOnlyMode() {
   document.getElementById('ld').classList.add('ld-readonly');
   const banner = document.createElement('div');
   banner.className = 'ld-readonly-banner';
-  banner.textContent = '👁 Viewing the customer\'s floor plan - read-only. Use it as a reference for setup on-site.';
+  banner.textContent = '👁 Viewing the customer\'s floor plan — read-only. Use it as a reference for setup on-site.';
   document.getElementById('ld').prepend(banner);
 
   document.getElementById('ld-palette').hidden = true;

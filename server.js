@@ -52,7 +52,7 @@ const httpServer = http.createServer(app);
 // helmet()'s default CSP only allows same-origin (script-src 'self' etc.),
 // which is fine everywhere except the Delivery Staff "Map" tab: Leaflet
 // itself is self-hosted (public/vendor/leaflet — no external <script>),
-// but map tile images have to come from a public tile service -
+// but map tile *images* have to come from OpenStreetMap's tile servers —
 // there's no free way to self-host global map imagery. Everything else
 // stays on helmet's strict defaults; this only widens img-src.
 app.use(
@@ -60,7 +60,7 @@ app.use(
     contentSecurityPolicy: {
       directives: {
         ...helmet.contentSecurityPolicy.getDefaultDirectives(),
-        'img-src': ["'self'", 'data:', 'https://server.arcgisonline.com'],
+        'img-src': ["'self'", 'data:', 'https://*.tile.openstreetmap.org'],
       },
     },
   })
@@ -96,22 +96,24 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-// Public static assets are not API traffic and should not consume the API
-// request budget while a browser loads the app shell.
-app.use(express.static(path.join(__dirname, 'public')));
-
 // Section 6 hardening pass: a global ceiling on top of the login-specific
 // limiter already in routes/auth.js, so no single client can hammer any
-// JSON endpoint (booking creation, file uploads, etc.) into the ground.
+// endpoint (booking creation, file uploads, etc.) into the ground.
 app.use(
   rateLimit({
     windowMs: 15 * 60 * 1000,
     max: 300, // generous for a small operator system; tighten once real traffic patterns are known
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: 'Too many requests - please slow down and try again shortly.' },
+    message: { error: 'Too many requests — please slow down and try again shortly.' },
   })
 );
+
+// Public landing page + customer-facing static assets (Section H).
+// NOTE: uploads/ (payment proofs, condition photos) is intentionally NOT
+// served here — it's outside the public web root per Section 6, and only
+// reachable through the authenticated GET /payments/file/:ref route.
+app.use(express.static(path.join(__dirname, 'public')));
 
 // Checks the actual DB connection, not just that the Node process is
 // alive — a "server up but DB down" state is the one that matters most

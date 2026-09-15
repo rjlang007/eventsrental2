@@ -4,13 +4,13 @@
 //
 // Pulled out of routes/bookings.js so the transition rules are unit-testable
 // in isolation, without spinning up Express or Postgres. This is the one
-// rulebook both the route handler and the test suite read from - if the
+// rulebook both the route handler and the test suite read from — if the
 // rules ever change, they change in exactly one place.
 //
 // ALLOWED_FROM[target] = the set of statuses a booking is allowed to move
 // FROM in order to reach `target`. A booking that was never approved
 // (status = 'inquiry' or 'pending_review') can never reach 'completed'
-// directly - it has to pass through 'confirmed' and 'ongoing' first. This
+// directly — it has to pass through 'confirmed' and 'ongoing' first. This
 // is what stops a booking from firing the earnings split twice or being
 // marked complete without ever being approved.
 const ALLOWED_FROM = Object.freeze({
@@ -22,13 +22,13 @@ const ALLOWED_FROM = Object.freeze({
 const VALID_TARGET_STATUSES = Object.freeze(Object.keys(ALLOWED_FROM));
 
 // A booking's payment_status may only become 'paid' once an admin has
-// confirmed it - never while it's still 'inquiry' or 'pending_review'
+// confirmed it — never while it's still 'inquiry' or 'pending_review'
 // (customer requesting/awaiting review) and never once it's been
 // 'rejected'/'cancelled'. 'confirmed' and everything downstream of it in
 // the happy path (ongoing, completed) are eligible. This is read by both
 // routes/payments.js (POST /proof) and routes/bookings.js (PATCH
 // /:id/payment) so the rule can't drift between the two enforcement
-// points - see db/migrations for the matching DB-level CHECK constraint.
+// points — see db/migrations for the matching DB-level CHECK constraint.
 const PAYMENT_ELIGIBLE_STATUSES = Object.freeze(['confirmed', 'ongoing', 'completed']);
 
 /**

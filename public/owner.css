@@ -1,8 +1,8 @@
 /* ============================================================
-   Owner (Mother/Wife) Portal - visual identity
+   Owner (Mother/Wife) Portal — visual identity
    A personal passbook: soft blush paper, a stitched "cover" accent on
    the login card, a plum accent instead of the Admin Console's brand
-   orange, and a simple rounded serif hand - this is meant to feel like
+   orange, and a simple rounded serif hand — this is meant to feel like
    flipping open your own little earnings book, not an operations desk.
    ============================================================ */
 
@@ -61,12 +61,12 @@ a { color: var(--brand-dark); }
 
 /* ---------- Shell layout ---------- */
 
-.shell { display: flex; min-height: 100vh; min-height: 100dvh; }
+.shell { display: flex; min-height: 100vh; }
 
 .sidebar {
   width: 220px; flex-shrink: 0; background: linear-gradient(180deg, var(--brand-dark) 0%, #57233a 100%); color: #f3dfe6;
   display: flex; flex-direction: column; padding: 20px 14px;
-  position: sticky; top: 0; height: 100vh; height: 100dvh;
+  position: sticky; top: 0; height: 100vh;
 }
 .brand { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 16px; color: #fff; padding: 4px 10px 18px; line-height: 1.25; border-bottom: 1px solid rgba(255,255,255,0.15); margin-bottom: 14px; }
 .brand span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: #e2b9c9; margin-top: 4px; }
@@ -82,12 +82,11 @@ a { color: var(--brand-dark); }
 .sidebar-foot button:hover { border-color: #fff; color: #fff; }
 
 .main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
-.main > * { min-width: 0; }
 .topbar { display: flex; align-items: center; gap: 12px; justify-content: flex-start; padding: 16px 28px; border-bottom: 1px solid var(--line); background: var(--panel); box-shadow: 0 2px 8px rgba(58, 37, 48, 0.05); position: sticky; top: 0; z-index: 5; }
 .topbar h1 { font-size: 20px; margin: 0; }
 .topbar .sub { font-size: 12.5px; color: var(--muted); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
 .menu-toggle { display: none; background: none; border: 1px solid var(--line-strong); border-radius: 8px; width: 40px; height: 40px; font-size: 18px; cursor: pointer; color: var(--ink); flex-shrink: 0; }
-.content { padding: clamp(16px, 3vw, 28px) clamp(12px, 4vw, 32px) 72px; max-width: 980px; width: 100%; margin: 0 auto; }
+.content { padding: 24px 28px 60px; max-width: 980px; width: 100%; margin: 0 auto; }
 
 /* ---------- Table overflow (mobile-safe) ---------- */
 .table-scroll { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -2px; }
@@ -113,7 +112,7 @@ a { color: var(--brand-dark); }
 .stat-card .value.good { color: var(--good); }
 .stat-card .value.pending { color: var(--pending); }
 
-/* A single "passbook line" - the stitched-notebook row used for a
+/* A single "passbook line" — the stitched-notebook row used for a
    transaction entry, echoing a real bankbook's ruled line. */
 .passbook-line { display: flex; justify-content: space-between; align-items: center; padding: 11px 2px; border-bottom: 1px dashed var(--line-strong); gap: 12px; }
 .passbook-line:last-child { border-bottom: none; }
@@ -210,14 +209,14 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .login-links.centered { text-align: center; }
 
 /* ============================================================
-   Responsive - mobile / tablet
+   Responsive — mobile / tablet
    ============================================================ */
 
 @media (max-width: 900px) {
   .menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
 
   .sidebar {
-    position: fixed; left: 0; top: 0; height: 100vh; height: 100dvh; width: 250px; max-width: 86vw;
+    position: fixed; left: 0; top: 0; height: 100vh; width: 250px; max-width: 82vw;
     z-index: 40; transform: translateX(-100%); transition: transform 0.22s ease;
     box-shadow: 8px 0 30px rgba(0,0,0,0.25);
   }
@@ -237,13 +236,6 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
   .toast-stack { left: 12px; right: 12px; bottom: 12px; align-items: stretch; }
   .toast { max-width: none; }
-  .passbook-line, .action-row { min-width: 0; }
-  .passbook-line > *, .kv .v, table.data td { min-width: 0; overflow-wrap: anywhere; }
-}
-
-@media (min-width: 901px) and (max-width: 1100px) {
-  .sidebar { width: 210px; }
-  .content { padding-left: 22px; padding-right: 22px; }
 }
 
 @media (max-width: 640px) {
@@ -254,13 +246,9 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .kv { grid-template-columns: 110px 1fr; }
   .tabs { gap: 2px; }
   .tab { padding: 8px 10px; font-size: 13px; }
-  .panel { padding: 16px 14px; }
-  .topbar h1 { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .passbook-line { align-items: flex-start; flex-wrap: wrap; }
-  .passbook-line .pl-figure { margin-left: auto; }
 }
 
-/* Very small phones - same tightening pass as the admin console, kept
+/* Very small phones — same tightening pass as the admin console, kept
    consistent since owner and admin share the same underlying layout. */
 @media (max-width: 380px) {
   .topbar h1 { font-size: 17px; }
@@ -277,12 +265,4 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .passbook-line .pl-figure { font-size: 13.5px; }
   button.btn { font-size: 12.5px; padding: 8px 12px; }
   .login-card { padding: 24px 20px; }
-}
-
-@media (max-width: 640px) {
-  .topbar { min-height: 58px; padding: 10px 12px; }
-  .content { padding: 12px 12px calc(64px + env(safe-area-inset-bottom)); max-width: none; }
-  .panel { border-radius: 8px; padding: 14px; margin-bottom: 12px; }
-  .stat-row { gap: 10px; }
-  .stat-card { border-radius: 8px; }
 }

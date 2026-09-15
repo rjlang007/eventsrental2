@@ -1,6 +1,6 @@
 // Reset-password page: reads the single-use token from the URL query
 // string (?token=...), lets the person set a new password, and posts it
-// to POST /auth/reset-password. No auth headers here - this page is
+// to POST /auth/reset-password. No auth headers here — this page is
 // deliberately reachable while logged out (that's the whole point of a
 // password reset link).
 

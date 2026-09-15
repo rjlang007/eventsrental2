@@ -19,7 +19,7 @@ async function verifyPassword(plain, hash) {
 }
 
 function signAccessToken(user) {
-  // Keep the payload minimal - role + linked ids are what RBAC checks need.
+  // Keep the payload minimal — role + linked ids are what RBAC checks need.
   return jwt.sign(
     {
       sub: user.id,
@@ -70,7 +70,7 @@ const EMAIL_VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 function generateEmailVerificationToken() {
   const token = crypto.randomBytes(32).toString('hex');
-  const tokenHash = hashResetToken(token); // same hash fn, just reused - no need for a second implementation
+  const tokenHash = hashResetToken(token); // same hash fn, just reused — no need for a second implementation
   const expiresAt = new Date(Date.now() + EMAIL_VERIFICATION_TOKEN_TTL_MS);
   return { token, tokenHash, expiresAt };
 }

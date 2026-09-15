@@ -1,5 +1,5 @@
 // Section 4: "Delivery zone/fee calculator based on mapped address."
-// Uses OpenStreetMap's Nominatim (nominatim.openstreetmap.org) - free,
+// Uses OpenStreetMap's Nominatim (nominatim.openstreetmap.org) — free,
 // no API key required, subject to their usage policy (max ~1 req/sec,
 // requires a descriptive User-Agent). Fine for a small operator's booking
 // volume; swap for a paid geocoder (Google/Mapbox) if volume grows and you
@@ -8,7 +8,7 @@
 // NOTE: this file could not be live-tested in the build sandbox (outbound
 // network is allowlisted to package registries only), so the request/response
 // handling below follows Nominatim's documented API contract but hasn't been
-// exercised against the live service - verify it once deployed with real
+// exercised against the live service — verify it once deployed with real
 // network access before relying on it for pricing.
 
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
@@ -29,7 +29,7 @@ async function geocodeAddress(address) {
   return { latitude: Number(results[0].lat), longitude: Number(results[0].lon), display_name: results[0].display_name };
 }
 
-// Haversine formula - great-circle distance between two lat/lng points, in km.
+// Haversine formula — great-circle distance between two lat/lng points, in km.
 function haversineDistanceKm(lat1, lon1, lat2, lon2) {
   const R = 6371; // Earth's radius in km
   const toRad = (deg) => (deg * Math.PI) / 180;
