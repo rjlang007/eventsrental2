@@ -96,24 +96,24 @@ if (process.env.NODE_ENV === 'production') {
   });
 }
 
-// Section 6 hardening pass: a global ceiling on top of the login-specific
-// limiter already in routes/auth.js, so no single client can hammer any
-// endpoint (booking creation, file uploads, etc.) into the ground.
-app.use(
-  rateLimit({
-    windowMs: 15 * 60 * 1000,
-    max: 300, // generous for a small operator system; tighten once real traffic patterns are known
-    standardHeaders: true,
-    legacyHeaders: false,
-    message: { error: 'Too many requests — please slow down and try again shortly.' },
-  })
-);
-
 // Public landing page + customer-facing static assets (Section H).
 // NOTE: uploads/ (payment proofs, condition photos) is intentionally NOT
 // served here — it's outside the public web root per Section 6, and only
 // reachable through the authenticated GET /payments/file/:ref route.
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Section 6 hardening pass: apply the global API ceiling after static files
+// are served, so CSS/JS/images do not consume a customer's request budget.
+// Sensitive and high-cost routes also have their own tighter limiters.
+app.use(
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    max: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { error: 'Too many requests — please slow down and try again shortly.' },
+  })
+);
 
 // Checks the actual DB connection, not just that the Node process is
 // alive — a "server up but DB down" state is the one that matters most
