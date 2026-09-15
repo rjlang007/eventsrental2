@@ -697,7 +697,13 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
   try {
     const normalizedEmail = email.trim().toLowerCase();
     const { rows } = await pool.query(
-      'SELECT id, email FROM users WHERE LOWER(email) = $1 AND deleted_at IS NULL',
+      `SELECT u.id, u.email
+       FROM users u
+       LEFT JOIN customers c ON c.id = u.linked_customer_id
+       WHERE u.deleted_at IS NULL
+         AND (LOWER(u.email) = $1 OR LOWER(c.email) = $1)
+       ORDER BY CASE WHEN LOWER(u.email) = $1 THEN 0 ELSE 1 END
+       LIMIT 1`,
       [normalizedEmail]
     );
     const user = rows[0];
@@ -712,12 +718,15 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
       const appUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).replace(/\/$/, '');
       const resetLink = `${appUrl}/reset-password?token=${token}`;
 
-      await sendEmail(
+      const mailResult = await sendEmail(
         user.email,
         'Reset your password — Backyard Event Rentals',
         `We received a request to reset your password. This link expires in 30 minutes and can only be used once:\n\n${resetLink}\n\nIf you didn't request this, you can safely ignore this email.`,
         `<p>We received a request to reset your password.</p><p><a href="${resetLink}">Reset your password</a></p><p>This link expires in 30 minutes and can only be used once. If you didn't request this, you can safely ignore this email.</p>`
       );
+      if (!mailResult.sent) {
+        console.error('[forgot-password] reset email was not sent:', mailResult);
+      }
     }
 
     res.json(genericMessage);
