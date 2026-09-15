@@ -95,7 +95,7 @@ body { margin: 0; }
   letter-spacing: 0.14em; text-transform: uppercase; color: #a9c9b6; margin-top: 4px;
 }
 
-.c-side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.c-side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; min-height: 0; }
 .c-group-label {
   font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em;
   text-transform: uppercase; color: #7fa38d; margin: 16px 10px 6px;

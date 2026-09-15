@@ -2938,9 +2938,18 @@ const chatWidget = document.getElementById('chat-widget');
 const chatMessages = document.getElementById('chat-messages');
 const chatForm = document.getElementById('chat-form');
 const chatInput = document.getElementById('chat-input');
+const callAdminToggle = document.getElementById('call-admin-toggle');
 const phoneChoiceBackdrop = document.getElementById('phone-choice-backdrop');
 const phoneChoiceCall = document.getElementById('phone-choice-call');
 const phoneChoiceText = document.getElementById('phone-choice-text');
+
+function showAdminPhoneToggle() {
+  callAdminToggle?.classList.remove('hidden');
+}
+
+function hideAdminPhoneToggle() {
+  callAdminToggle?.classList.add('hidden');
+}
 
 function closePhoneChoice() {
   phoneChoiceBackdrop?.classList.add('hidden');
@@ -2969,6 +2978,7 @@ function openAssistedOrderChat() {
     document.getElementById('nav-account')?.click();
     return;
   }
+  showAdminPhoneToggle();
   if (chatWidget.classList.contains('hidden')) chatToggle.click();
   if (!chatInput.value.trim()) {
     chatInput.value = 'Hi admin, I need help placing my order.';
@@ -2978,6 +2988,11 @@ function openAssistedOrderChat() {
 
 chatToggle.addEventListener('click', async () => {
   chatWidget.classList.toggle('hidden');
+  if (!chatWidget.classList.contains('hidden')) {
+    showAdminPhoneToggle();
+  } else {
+    hideAdminPhoneToggle();
+  }
   const customerId = getCustomerId();
   if (!chatWidget.classList.contains('hidden') && customerId) {
     const msgs = await api(`/chat/${customerId}`);

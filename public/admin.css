@@ -84,6 +84,7 @@ a { color: var(--brand-dark); }
   position: sticky;
   top: 0;
   height: 100vh;
+  height: 100dvh; /* avoids clipping behind the browser's address/toolbar chrome on mobile */
 }
 
 .brand {
@@ -98,7 +99,7 @@ a { color: var(--brand-dark); }
 }
 .brand span { display: block; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; color: #b3a58a; margin-top: 4px; }
 
-.side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; }
+.side-nav { display: flex; flex-direction: column; gap: 2px; flex: 1; overflow-y: auto; min-height: 0; }
 .side-nav .group-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: #7d735f; margin: 14px 10px 6px; }
 
 .side-link {

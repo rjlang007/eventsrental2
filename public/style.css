@@ -722,6 +722,7 @@ input[type="radio"], input[type="checkbox"] {
   font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px;
   box-shadow: var(--shadow-lift); z-index: 30; text-decoration: none;
 }
+.call-admin-toggle.hidden { display: none; }
 .call-admin-toggle:hover { background: var(--green-wash); }
 .admin-call-link { color: inherit; font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
 .admin-contact-prompt { margin-top: 14px; font-weight: 600; }
