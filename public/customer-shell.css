@@ -37,34 +37,6 @@ body { margin: 0; }
 .guest-header .nav-btn:hover { background: rgba(255,255,255,0.22); }
 .cshell:not(.guest-mode) .guest-header { display: none !important; }
 
-.verify-email-banner {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 10px 20px;
-  background: #fffbeb;
-  border-bottom: 1px solid #fde68a;
-  color: #92400e;
-  font-size: 13.5px;
-}
-.verify-email-banner.hidden { display: none !important; }
-.verify-email-banner button {
-  background: #92400e;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 6px 12px;
-  font-size: 12.5px;
-  font-weight: 600;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.verify-email-banner button:hover { background: #7a350b; }
-.verify-email-banner button:disabled { opacity: 0.6; cursor: not-allowed; }
-
-
 /* ---------- Sidebar ---------- */
 
 .c-sidebar {

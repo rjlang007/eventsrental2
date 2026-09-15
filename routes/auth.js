@@ -8,13 +8,12 @@ const {
   generateRefreshToken,
   generatePasswordResetToken,
   hashResetToken,
-  generateEmailVerificationToken,
   signTwoFactorChallenge,
   verifyTwoFactorChallenge,
 } = require('../utils/auth');
 const { generateSecret, verifyCode, otpauthUri } = require('../utils/totp');
 const { requireAuth, requireRole } = require('../middleware/auth');
-const { passwordResetLimiter, emailVerificationLimiter } = require('../middleware/rateLimit');
+const { passwordResetLimiter } = require('../middleware/rateLimit');
 const { sendEmail } = require('../services/notify');
 const multer = require('multer');
 const path = require('path');
@@ -59,30 +58,6 @@ const profilePictureUpload = multer({
     cb(null, true);
   },
 });
-
-// Shared by /auth/register and /auth/resend-verification — mints a token,
-// stores its hash, and emails the confirmation link. Never throws: a
-// verification email failing to send shouldn't break registration (the
-// account still works; see the "not a login gate" note in the migration).
-async function sendVerificationEmail(req, userId, email) {
-  try {
-    const { token, tokenHash, expiresAt } = generateEmailVerificationToken();
-    await pool.query(
-      'INSERT INTO email_verification_tokens (user_id, token_hash, expires_at) VALUES ($1, $2, $3)',
-      [userId, tokenHash, expiresAt]
-    );
-    const appUrl = getAppUrl(req);
-    const verifyLink = `${appUrl}/verify-email?token=${token}`;
-    await sendEmail(
-      email,
-      'Confirm your email — Backyard Event Rentals',
-      `Welcome! Please confirm your email address by opening this link (valid for 24 hours):\n\n${verifyLink}\n\nIf you didn't create this account, you can ignore this email.`,
-      `<p>Welcome! Please confirm your email address:</p><p><a href="${verifyLink}">Confirm my email</a></p><p>This link is valid for 24 hours. If you didn't create this account, you can ignore this email.</p>`
-    );
-  } catch (err) {
-    console.error('Could not send verification email:', err);
-  }
-}
 
 const failedAttempts = new Map();
 const MAX_ATTEMPTS = 5;
@@ -610,11 +585,6 @@ router.post('/register', async (req, res) => {
 
     await client.query('COMMIT');
 
-    // Fire-and-forget: don't make the customer wait on email delivery to
-    // get their "account created" response, and don't let a mail failure
-    // turn a successful registration into an error.
-    sendVerificationEmail(req, userResult.rows[0].id, normalizedEmail);
-
     res.status(201).json(userResult.rows[0]);
   } catch (err) {
     await client.query('ROLLBACK');
@@ -625,66 +595,6 @@ router.post('/register', async (req, res) => {
     res.status(500).json({ error: 'Registration failed' });
   } finally {
     client.release();
-  }
-});
-
-// POST /auth/verify-email — public. Body: { token }.
-// Consumes a single-use token minted by sendVerificationEmail() (called
-// from /register and /resend-verification). Marks the account verified —
-// this does NOT log the user in or affect their existing session, it just
-// flips users.email_verified_at.
-router.post('/verify-email', async (req, res) => {
-  const { token } = req.body;
-  if (!token) return res.status(400).json({ error: 'token is required' });
-
-  try {
-    const tokenHash = hashResetToken(token); // same hash fn as password reset, see utils/auth.js
-    const { rows } = await pool.query(
-      `SELECT evt.*, u.deleted_at AS user_deleted_at FROM email_verification_tokens evt
-       JOIN users u ON u.id = evt.user_id
-       WHERE evt.token_hash = $1`,
-      [tokenHash]
-    );
-    const record = rows[0];
-
-    if (!record || record.used_at || new Date(record.expires_at) < new Date() || record.user_deleted_at) {
-      return res.status(400).json({ error: 'This verification link is invalid or has expired. Please request a new one.' });
-    }
-
-    await pool.query('UPDATE users SET email_verified_at = now() WHERE id = $1', [record.user_id]);
-    await pool.query('UPDATE email_verification_tokens SET used_at = now() WHERE id = $1', [record.id]);
-
-    res.json({ success: true });
-  } catch (err) {
-    console.error('VERIFY EMAIL ERROR:', err);
-    res.status(500).json({ error: 'Email verification failed' });
-  }
-});
-
-// POST /auth/resend-verification — public. Body: { email }.
-// Same "always return a generic message" shape as /forgot-password, so
-// this can't be used to check which emails have accounts. Only actually
-// sends if a matching, enabled, not-yet-verified customer account exists.
-router.post('/resend-verification', emailVerificationLimiter, async (req, res) => {
-  const { email } = req.body;
-  const genericMessage = { message: 'If that account needs verification, a new confirmation link has been sent.' };
-  if (!email) return res.status(400).json({ error: 'email is required' });
-
-  try {
-    const normalizedEmail = email.trim().toLowerCase();
-    const { rows } = await pool.query(
-      `SELECT id, email FROM users
-       WHERE LOWER(email) = $1 AND deleted_at IS NULL AND email_verified_at IS NULL`,
-      [normalizedEmail]
-    );
-    const user = rows[0];
-    if (user) {
-      await sendVerificationEmail(req, user.id, user.email);
-    }
-    res.json(genericMessage);
-  } catch (err) {
-    console.error('RESEND VERIFICATION ERROR:', err);
-    res.json(genericMessage);
   }
 });
 

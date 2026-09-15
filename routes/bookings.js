@@ -520,23 +520,6 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
     return res.status(400).json({ error: 'You must accept the Terms & Conditions to submit a booking.' });
   }
 
-  // Require a verified email before a customer can actually submit a
-  // booking (registration itself is NOT gated — see
-  // db/migrations/017_email_verification.sql). This is the point contact
-  // info actually matters (booking confirmations, delivery coordination),
-  // and it's a much less disruptive place to enforce it than blocking
-  // login/browsing right after signup. Admin-created bookings skip this,
-  // same as the T&Cs check above.
-  if (req.user.role === 'customer') {
-    const { rows: verifyRows } = await pool.query('SELECT email_verified_at FROM users WHERE id = $1', [req.user.sub]);
-    if (!verifyRows[0]?.email_verified_at) {
-      return res.status(403).json({
-        error: 'Please verify your email before submitting a booking. Check your inbox for the confirmation link, or request a new one.',
-        code: 'EMAIL_NOT_VERIFIED',
-      });
-    }
-  }
-
   // Blackout dates (Section: business-wide closures, migration 028) — a
   // business-wide "we're closed" window, separate from per-item stock
   // availability checked below. Customers can never self-book into an

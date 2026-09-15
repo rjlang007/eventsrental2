@@ -245,7 +245,6 @@ function setSession({ accessToken, refreshToken, user }) {
   localStorage.setItem('user', JSON.stringify(user));
   connectSocket();
   syncAccountNavLabel();
-  renderVerifyEmailBanner();
 }
 
 // If the customer came from "Log in to save" inside the Layout Designer
@@ -275,41 +274,6 @@ function clearSession() {
   localStorage.removeItem('refreshToken');
   localStorage.removeItem('user');
   syncAccountNavLabel();
-  renderVerifyEmailBanner();
-}
-
-// Shows a small, non-blocking reminder banner for a logged-in customer
-// whose email isn't verified yet — visible on every screen (browsing,
-// booking, dashboard) since booking submission is what actually requires
-// it (see routes/bookings.js), not login. Hidden entirely for guests,
-// verified customers, and non-customer roles.
-function renderVerifyEmailBanner() {
-  const banner = document.getElementById('verify-email-banner');
-  if (!banner) return;
-  const needsVerification = state.user && state.user.role === 'customer' && !state.user.email_verified;
-  if (!needsVerification) {
-    banner.classList.add('hidden');
-    banner.innerHTML = '';
-    return;
-  }
-  banner.classList.remove('hidden');
-  banner.innerHTML = `
-    <span>Please verify your email (${escapeHtml(state.user.email)}) — you'll need to before you can submit a booking.</span>
-    <button type="button" id="resend-verify-btn">Resend email</button>
-  `;
-  document.getElementById('resend-verify-btn').addEventListener('click', async (e) => {
-    const btn = e.currentTarget;
-    btn.disabled = true;
-    const idleLabel = btn.textContent;
-    btn.textContent = 'Sending…';
-    try {
-      await api('/auth/resend-verification', { method: 'POST', body: { email: state.user.email } });
-      btn.textContent = 'Sent! Check your inbox';
-    } catch (err) {
-      btn.textContent = idleLabel;
-      btn.disabled = false;
-    }
-  });
 }
 
 // Keeps the "Account"/"Dashboard" nav label in sync with who's signed in —
@@ -3016,15 +2980,6 @@ function displayNameFor(user) {
   return user.username || user.name || user.email;
 }
 
-// Small inline "Verified" badge for a customer whose email is confirmed —
-// shown next to their name wherever it appears (nav, dashboard header,
-// profile settings) so verification status is visible at a glance instead
-// of only surfacing as a warning banner when it's NOT verified.
-function verifiedBadge(user) {
-  if (!user || user.role !== 'customer' || !user.email_verified) return '';
-  return '<span class="verified-badge" title="Email verified">✓ Verified</span>';
-}
-
 // Non-blocking toast notification — replaces the old alert()-based feedback
 // across the customer site so a validation error or confirmation doesn't
 // stop everything with a modal dialog the person has to dismiss to
@@ -3094,18 +3049,7 @@ if (state.user && state.user.role !== 'customer') {
   redirectToRolePortal({ accessToken: state.accessToken, refreshToken: state.refreshToken, user: state.user });
 } else {
   if (state.accessToken) connectSocket();
-  renderVerifyEmailBanner();
   renderView(layoutOrderParam === '1' ? 'book' : 'browse');
-
-  // state.user is a snapshot taken at login time and cached in
-  // localStorage — it never updates on its own. That made the "verify
-  // your email" banner stick around forever, even right after clicking
-  // the confirmation link, because the link opens in a separate tab and
-  // has no way to touch this tab's in-memory state. Re-syncing against
-  // GET /auth/me here (and again below, on tab refocus) picks up flags
-  // like email_verified as soon as they actually change server-side.
-  refreshCurrentUser();
-  window.addEventListener('focus', refreshCurrentUser);
 }
 
 // ---------- Auto-logout after inactivity ----------
@@ -3127,17 +3071,3 @@ startIdleLogout({
   onWarn: () => toast("You'll be logged out in a minute due to inactivity — tap anywhere to stay signed in.", ''),
   onTimeout: logoutDueToInactivity,
 });
-
-async function refreshCurrentUser() {
-  if (!state.accessToken || !state.user || state.user.role !== 'customer') return;
-  try {
-    const fresh = await api('/auth/me');
-    state.user = fresh;
-    localStorage.setItem('user', JSON.stringify(fresh));
-    renderVerifyEmailBanner();
-  } catch (err) {
-    // Non-fatal — banner just keeps showing whatever it last knew. A 401
-    // here is already handled inside api() (session gets cleared).
-    console.warn('Could not refresh current user:', err.message);
-  }
-}

@@ -159,7 +159,6 @@ app.get('/staff-login', (req, res) => res.sendFile(path.join(__dirname, 'public'
 // password reset link) and outside the /auth JSON API router since it
 // serves an HTML page, not JSON.
 app.get('/reset-password', (req, res) => res.sendFile(path.join(__dirname, 'public', 'reset-password.html')));
-app.get('/verify-email', (req, res) => res.sendFile(path.join(__dirname, 'public', 'verify-email.html')));
 app.use('/auth', authRoutes);
 app.use('/owners', ownerRoutes);
 app.use('/inventory', inventoryRoutes);
