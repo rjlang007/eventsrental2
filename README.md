@@ -19,6 +19,29 @@ Full build per `MASTER-PROMPT-rental-system.md`, covering all 5 phases from Sect
   npm run db:setup      # runs schema, seed, and all numbered migrations
    npm run dev            # API + WebSocket + landing page on http://localhost:3000
    ```
+
+### Enable email (password resets, verification, receipts, and reminders)
+
+Email is sent through SMTP. For Gmail:
+
+1. Sign in to the sending account and enable 2-Step Verification.
+2. Open `https://myaccount.google.com/apppasswords`, create an app password, and copy the generated 16-character value.
+3. Put the app password in `.env` as `SMTP_PASS` (remove any spaces), and use the same account for `SMTP_USER` and `SMTP_FROM`:
+  ```dotenv
+  SMTP_HOST=smtp.gmail.com
+  SMTP_PORT=587
+  SMTP_SECURE=false
+  SMTP_USER=your-sending-account@gmail.com
+  SMTP_PASS=your-16-character-app-password
+  SMTP_FROM=your-sending-account@gmail.com
+  ```
+4. Restart the server. It must print `[email] SMTP connection OK` during startup.
+5. Send a real test message before testing a reset link:
+  ```bash
+  npm run email:test -- your-receiving-address@example.com
+  ```
+
+Do not use the normal Gmail account password, and never commit `.env`. If Google Workspace does not show App passwords, the administrator must allow them or you must use another transactional SMTP provider.
 4. Bootstrap your own admin account (the `/auth/users` endpoint needs an existing admin token, so the very first admin has to be created a different way):
    ```bash
    npm run bootstrap-admin

@@ -11,6 +11,7 @@
     "db:migrate": "node scripts/run-migrations.js",
     "db:verify": "node scripts/verify-migrations.js",
     "bootstrap-admin": "node scripts/bootstrap-admin.js",
+    "email:test": "node scripts/test-email.js",
     "test": "jest",
     "test:watch": "jest --watch"
   },

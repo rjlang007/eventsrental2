@@ -66,6 +66,15 @@ async function verifySmtpConfig() {
     );
     return { configured: false };
   }
+  const missing = ['SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'].filter((key) => !process.env[key]);
+  if (missing.length) {
+    const message = `missing ${missing.join(', ')}`;
+    console.error(
+      `\n[email] SMTP configuration is incomplete: ${message}.\n` +
+      '[email] Password resets, verification emails, receipts, and reminders will not be sent until these values are set in .env.\n'
+    );
+    return { configured: true, ok: false, error: message };
+  }
   const transporter = getMailTransporter();
   try {
     await transporter.verify();
