@@ -11,7 +11,7 @@ const { sendEmail, verifySmtpConfig } = require('../services/notify');
 (async () => {
   const status = await verifySmtpConfig();
   if (!status.ok) {
-    console.error(`Email test stopped: ${status.error || 'SMTP is not configured.'}`);
+    console.error(`Email test stopped: ${status.error || 'No email provider is configured.'}`);
     process.exit(1);
   }
 

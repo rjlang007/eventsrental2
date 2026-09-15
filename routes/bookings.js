@@ -1091,7 +1091,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
 
     // Notify the customer's account — in-app (live) plus email/SMS if on file.
     const { rows: userRows } = await client.query(
-      `SELECT u.id, c.email, c.contact_number
+      `SELECT u.id, COALESCE(c.email, u.email) AS email, c.contact_number
        FROM users u JOIN customers c ON c.id = u.linked_customer_id
        WHERE u.linked_customer_id = $1`,
       [booking.customer_id]
@@ -1205,7 +1205,7 @@ router.patch('/:id/reject', requireAuth, requireRole('admin'), async (req, res) 
     // warmer copy (see public/app.js) rather than pushed verbatim through
     // an SMS/email channel we don't control the presentation of.
     const { rows: userRows } = await client.query(
-      `SELECT u.id, c.email, c.contact_number
+      `SELECT u.id, COALESCE(c.email, u.email) AS email, c.contact_number
        FROM users u JOIN customers c ON c.id = u.linked_customer_id
        WHERE u.linked_customer_id = $1`,
       [booking.customer_id]

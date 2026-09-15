@@ -55,6 +55,22 @@ function getMailTransporter() {
 // This runs a loud, one-time check at boot instead of waiting for a real
 // user's password-reset attempt to reveal a misconfigured/expired
 // mailbox. Never throws — a bad SMTP config should stop email, not the app.
+// Shared low-level SMTP check used both as the standalone SMTP verification
+// (when Resend isn't configured) and as a secondary check of the fallback
+// path (when Resend is configured). Never throws.
+async function checkSmtp() {
+  if (!process.env.SMTP_HOST) return { ok: false, error: 'SMTP_HOST not set' };
+  const missing = ['SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'].filter((key) => !process.env[key]);
+  if (missing.length) return { ok: false, error: `missing ${missing.join(', ')}` };
+  const transporter = getMailTransporter();
+  try {
+    await transporter.verify();
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, error: err.message };
+  }
+}
+
 async function verifySmtpConfig() {
   if (process.env.RESEND_API_KEY) {
     if (!process.env.RESEND_FROM && !process.env.SMTP_FROM) {
@@ -63,6 +79,21 @@ async function verifySmtpConfig() {
       return { configured: true, ok: false, error: message };
     }
     console.log('[email] Resend API configured — mail sending is enabled.');
+    // Resend rejects sends from an unverified domain (a common state
+    // mid-onboarding) with a 4xx error at send time, not at startup, so a
+    // key + from-address being "present" here doesn't guarantee delivery
+    // actually works yet. sendEmail() now falls back to SMTP automatically
+    // if Resend fails, so surface whether that safety net is in place too.
+    if (process.env.SMTP_HOST) {
+      const smtpCheck = await checkSmtp();
+      if (smtpCheck.ok) {
+        console.log('[email] SMTP fallback also verified OK — emails will still go out via SMTP if Resend rejects a send (e.g. unverified sending domain).');
+      } else {
+        console.warn(`[email] Note: SMTP fallback is NOT working (${smtpCheck.error}). If Resend rejects sends (e.g. your sending domain isn't verified yet in the Resend dashboard), emails will fail with no fallback.`);
+      }
+    } else {
+      console.warn('[email] Note: no SMTP_HOST configured as a fallback. If Resend rejects sends (e.g. your sending domain isn\'t verified yet in the Resend dashboard), emails will have nowhere to fall back to.');
+    }
     return { configured: true, ok: true };
   }
   if (!process.env.SMTP_HOST) {
@@ -75,30 +106,26 @@ async function verifySmtpConfig() {
     );
     return { configured: false };
   }
-  const missing = ['SMTP_USER', 'SMTP_PASS', 'SMTP_FROM'].filter((key) => !process.env[key]);
-  if (missing.length) {
-    const message = `missing ${missing.join(', ')}`;
-    console.error(
-      `\n[email] SMTP configuration is incomplete: ${message}.\n` +
-      '[email] Password resets, verification emails, receipts, and reminders will not be sent until these values are set in .env.\n'
-    );
-    return { configured: true, ok: false, error: message };
+  const smtpCheck = await checkSmtp();
+  if (!smtpCheck.ok) {
+    if (smtpCheck.error.startsWith('missing ')) {
+      console.error(
+        `\n[email] SMTP configuration is incomplete: ${smtpCheck.error}.\n` +
+        '[email] Password resets, verification emails, receipts, and reminders will not be sent until these values are set in .env.\n'
+      );
+    } else {
+      console.error(
+        `\n[email] SMTP_HOST is set (${process.env.SMTP_HOST}) but the connection/login check FAILED: ${smtpCheck.error}\n` +
+        '[email] Emails will keep failing until this is fixed. Common causes: ' +
+        'wrong SMTP_PORT/SMTP_SECURE pairing (465 needs secure=true, 587/25 need ' +
+        'secure=false), an expired app password, or the mailbox provider blocking ' +
+        'this server\'s IP.\n'
+      );
+    }
+    return { configured: true, ok: false, error: smtpCheck.error };
   }
-  const transporter = getMailTransporter();
-  try {
-    await transporter.verify();
-    console.log(`[email] SMTP connection OK (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587}) — mail sending is enabled.`);
-    return { configured: true, ok: true };
-  } catch (err) {
-    console.error(
-      `\n[email] SMTP_HOST is set (${process.env.SMTP_HOST}) but the connection/login check FAILED: ${err.message}\n` +
-      '[email] Emails will keep failing until this is fixed. Common causes: ' +
-      'wrong SMTP_PORT/SMTP_SECURE pairing (465 needs secure=true, 587/25 need ' +
-      'secure=false), an expired app password, or the mailbox provider blocking ' +
-      'this server\'s IP.\n'
-    );
-    return { configured: true, ok: false, error: err.message };
-  }
+  console.log(`[email] SMTP connection OK (${process.env.SMTP_HOST}:${process.env.SMTP_PORT || 587}) — mail sending is enabled.`);
+  return { configured: true, ok: true };
 }
 
 const fs = require('fs');
@@ -142,12 +169,25 @@ async function sendEmail(to, subject, text, html) {
       console.log(`[notify:email sent via Resend] to=${to} subject="${subject}"`);
       return { sent: true, messageId: result.id };
     } catch (err) {
-      console.error('[notify:email failed via Resend]', err.message);
+      // Resend failing (e.g. an unverified sending domain during onboarding,
+      // an expired/placeholder API key, or a "from" address Resend won't
+      // accept) used to mean the email was dropped entirely, even though a
+      // perfectly good SMTP fallback was sitting right there in the same
+      // .env. Now we fall through to SMTP instead of giving up, and only
+      // return the Resend error if SMTP isn't configured either or also
+      // fails.
+      console.error('[notify:email failed via Resend, falling back to SMTP if configured]', err.message);
       logMailAttempt(`FAILED via=resend to=${to} subject="${subject}" error="${err.message}"`);
-      return { error: err.message };
+      const fallback = await sendViaSmtp(to, subject, text, html);
+      if (fallback.sent) return fallback;
+      return { error: err.message, smtpFallbackError: fallback.error || fallback.skipped };
     }
   }
 
+  return sendViaSmtp(to, subject, text, html);
+}
+
+async function sendViaSmtp(to, subject, text, html) {
   const transporter = getMailTransporter();
   if (!transporter) {
     console.log(`[notify:email skipped - SMTP not configured] to=${to} subject="${subject}"`);

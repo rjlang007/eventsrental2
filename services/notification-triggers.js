@@ -15,8 +15,9 @@ const { sendEmail, sendSms } = require('../services/notify'); // <- adjust if yo
 
 async function getBookingWithCustomer(bookingId) {
   const { rows } = await pool.query(
-    `SELECT b.*, c.name AS customer_name, c.email AS customer_email, c.contact_number AS customer_phone
+    `SELECT b.*, c.name AS customer_name, COALESCE(c.email, u.email) AS customer_email, c.contact_number AS customer_phone
      FROM bookings b JOIN customers c ON c.id = b.customer_id
+     LEFT JOIN users u ON u.linked_customer_id = c.id AND u.deleted_at IS NULL
      WHERE b.id = $1`,
     [bookingId]
   );

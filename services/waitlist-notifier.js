@@ -18,7 +18,7 @@ const { notifyCustomer } = require('./notify');
 
 async function runWaitlistSweep(io) {
   const { rows: pending } = await pool.query(
-    `SELECT w.*, it.name AS item_type_name, u.id AS user_id, c.email, c.contact_number
+    `SELECT w.*, it.name AS item_type_name, u.id AS user_id, COALESCE(c.email, u.email) AS email, c.contact_number
      FROM waitlist_entries w
      JOIN item_types it ON it.id = w.item_type_id
      JOIN customers c ON c.id = w.customer_id

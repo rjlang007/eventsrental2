@@ -8,7 +8,7 @@ const { notifyCustomer } = require('./notify');
 
 async function customerContactFor(bookingId) {
   const { rows } = await pool.query(
-    `SELECT u.id AS user_id, c.email, c.contact_number, b.event_date, b.id AS booking_id
+    `SELECT u.id AS user_id, COALESCE(c.email, u.email) AS email, c.contact_number, b.event_date, b.id AS booking_id
      FROM bookings b
      JOIN customers c ON c.id = b.customer_id
      LEFT JOIN users u ON u.linked_customer_id = c.id
