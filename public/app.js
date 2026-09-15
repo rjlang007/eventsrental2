@@ -2198,7 +2198,6 @@ function renderAccountForm() {
         <input type="password" id="login-password" autocomplete="current-password" />
         <button type="button" class="password-toggle-btn" data-target="login-password" aria-label="Show password">&#128065;</button>
       </div>
-      <div class="login-links"><a id="show-forgot">Forgot password?</a></div>
       <button class="primary" id="login-btn">Log in</button>
       <div class="form-error hidden" id="login-error"></div>
     </div>
@@ -2221,14 +2220,6 @@ function renderAccountForm() {
       <div class="form-success hidden" id="register-success"></div>
     </div>
 
-    <div id="forgot-panel" class="auth-panel">
-      <h3>Reset your password</h3>
-      <p class="muted-note">Enter your account email and we'll send you a link to reset your password.</p>
-      <label>Email</label><input type="email" id="forgot-email" autocomplete="username" />
-      <button class="primary" id="forgot-btn">Send reset link</button>
-      <div class="form-error hidden" id="forgot-error"></div>
-      <div class="form-success hidden" id="forgot-success"></div>
-      <div class="login-links centered"><a id="back-to-login">Back to login</a></div>
     </div>`;
   app.appendChild(wrapper);
 
@@ -2311,7 +2302,6 @@ function renderAccountForm() {
   const authTabs = document.getElementById('auth-tabs');
   const loginPanel = document.getElementById('login-panel');
   const registerPanel = document.getElementById('register-panel');
-  const forgotPanel = document.getElementById('forgot-panel');
 
   function showTab(which) {
     const showingLogin = which === 'login';
@@ -2319,7 +2309,6 @@ function renderAccountForm() {
     tabRegister.classList.toggle('active', !showingLogin);
     loginPanel.classList.toggle('active', showingLogin);
     registerPanel.classList.toggle('active', !showingLogin);
-    forgotPanel.classList.remove('active');
     authTabs.classList.remove('hidden');
     // Restart the fade-in animation on whichever panel just became visible.
     const shown = showingLogin ? loginPanel : registerPanel;
@@ -2329,16 +2318,6 @@ function renderAccountForm() {
   }
   tabLogin.addEventListener('click', () => showTab('login'));
   tabRegister.addEventListener('click', () => showTab('register'));
-
-  document.getElementById('show-forgot').addEventListener('click', () => {
-    authTabs.classList.add('hidden');
-    loginPanel.classList.remove('active');
-    registerPanel.classList.remove('active');
-    forgotPanel.classList.add('active');
-    document.getElementById('forgot-error').classList.add('hidden');
-    document.getElementById('forgot-success').classList.add('hidden');
-  });
-  document.getElementById('back-to-login').addEventListener('click', () => showTab('login'));
 
   wireSubmit(document.getElementById('login-btn'), document.getElementById('login-error'), 'Logging in…', async () => {
     const data = await api('/auth/login', {
@@ -2402,16 +2381,6 @@ function renderAccountForm() {
     }
   });
 
-  wireSubmit(document.getElementById('forgot-btn'), document.getElementById('forgot-error'), 'Sending…', async () => {
-    const data = await api('/auth/forgot-password', {
-      method: 'POST',
-      body: { email: document.getElementById('forgot-email').value },
-    });
-    const successEl = document.getElementById('forgot-success');
-    successEl.textContent = data.message;
-    successEl.classList.remove('hidden');
-    document.getElementById('forgot-btn').classList.add('hidden');
-  });
 }
 
 // ---------- Customer Account Dashboard ----------

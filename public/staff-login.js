@@ -67,38 +67,6 @@ document.querySelectorAll('.password-toggle-btn').forEach((btn) => {
   });
 });
 
-// ---------- Forgot password ----------
-const loginForm = document.getElementById('login-form');
-const forgotForm = document.getElementById('forgot-form');
-const forgotError = document.getElementById('forgot-error');
-const forgotSuccess = document.getElementById('forgot-success');
-
-document.getElementById('show-forgot').addEventListener('click', () => {
-  loginForm.classList.add('hidden');
-  forgotForm.classList.remove('hidden');
-  forgotError.textContent = '';
-  forgotSuccess.classList.add('hidden');
-});
-document.getElementById('show-login').addEventListener('click', () => {
-  forgotForm.classList.add('hidden');
-  loginForm.classList.remove('hidden');
-});
-
-forgotForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = document.getElementById('forgot-email').value;
-  forgotError.textContent = '';
-  forgotSuccess.classList.add('hidden');
-  try {
-    const data = await api('/auth/forgot-password', { method: 'POST', body: { email } });
-    forgotSuccess.textContent = data.message;
-    forgotSuccess.classList.remove('hidden');
-    forgotForm.querySelector('button[type="submit"]').disabled = true;
-  } catch (err) {
-    forgotError.textContent = err.message;
-  }
-});
-
 // ---------- Init ----------
 // If this browser already has a valid Owner or Delivery session, skip the
 // form entirely and go straight to the right dashboard.

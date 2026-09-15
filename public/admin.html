@@ -21,22 +21,8 @@
         <input type="password" id="login-password" autocomplete="current-password" required />
         <button type="button" class="password-toggle-btn" data-target="login-password" aria-label="Show password">&#128065;</button>
       </div>
-      <div class="login-links"><a id="show-forgot">Forgot password?</a></div>
       <button type="submit" class="btn primary" style="width:100%; margin-top:16px;">Log in</button>
       <div class="login-error" id="login-error"></div>
-    </form>
-
-    <!-- "Forgot password" panel, swapped in over the login form. Always
-         shows a generic success message regardless of whether the email
-         matched an account (see POST /auth/forgot-password). -->
-    <form id="forgot-form" class="hidden">
-      <p class="login-subtext">Enter your Admin account email and we'll send a link to reset your password.</p>
-      <label>Email</label>
-      <input type="email" id="forgot-email" autocomplete="username" required />
-      <button type="submit" class="btn primary" style="width:100%; margin-top:16px;">Send reset link</button>
-      <div class="login-error" id="forgot-error"></div>
-      <div class="login-success hidden" id="forgot-success"></div>
-      <div class="login-links centered"><a id="show-login">Back to login</a></div>
     </form>
 
     <form id="two-factor-form" class="hidden">

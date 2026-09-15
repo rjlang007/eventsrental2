@@ -3848,7 +3848,6 @@ document.getElementById('login-form').addEventListener('submit', async (e) => {
     if (data.requiresTwoFactor) {
       twoFactorChallengeToken = data.challengeToken;
       document.getElementById('login-form').classList.add('hidden');
-      document.getElementById('forgot-form').classList.add('hidden');
       document.getElementById('two-factor-form').classList.remove('hidden');
       document.getElementById('two-factor-code').focus();
       return;
@@ -3897,38 +3896,6 @@ document.querySelectorAll('.password-toggle-btn').forEach((btn) => {
     btn.innerHTML = nowShowing ? '&#128584;' : '&#128065;';
     btn.setAttribute('aria-label', nowShowing ? 'Hide password' : 'Show password');
   });
-});
-
-// ---------- Forgot password ----------
-const adminLoginForm = document.getElementById('login-form');
-const adminForgotForm = document.getElementById('forgot-form');
-const adminForgotError = document.getElementById('forgot-error');
-const adminForgotSuccess = document.getElementById('forgot-success');
-
-document.getElementById('show-forgot').addEventListener('click', () => {
-  adminLoginForm.classList.add('hidden');
-  adminForgotForm.classList.remove('hidden');
-  adminForgotError.textContent = '';
-  adminForgotSuccess.classList.add('hidden');
-});
-document.getElementById('show-login').addEventListener('click', () => {
-  adminForgotForm.classList.add('hidden');
-  adminLoginForm.classList.remove('hidden');
-});
-
-adminForgotForm.addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const email = document.getElementById('forgot-email').value;
-  adminForgotError.textContent = '';
-  adminForgotSuccess.classList.add('hidden');
-  try {
-    const data = await api('/auth/forgot-password', { method: 'POST', body: { email } });
-    adminForgotSuccess.textContent = data.message;
-    adminForgotSuccess.classList.remove('hidden');
-    adminForgotForm.querySelector('button[type="submit"]').disabled = true;
-  } catch (err) {
-    adminForgotError.textContent = err.message;
-  }
 });
 
 guardedClick('logout-btn', async () => {
