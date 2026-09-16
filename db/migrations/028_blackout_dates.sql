@@ -1,6 +1,6 @@
 -- Migration: blackout dates (maintenance/holidays/owner unavailability)
 --
--- Adds blackout_dates — admin-defined date ranges during which NO new
+-- Adds blackout_dates - admin-defined date ranges during which NO new
 -- booking may be placed, independent of item-level stock availability
 -- (check_item_availability()/services/availability.js still governs
 -- whether specific ITEMS are free on a given date; this is a business-wide
@@ -9,11 +9,11 @@
 --
 -- Modeled closely on seasonal_pricing_rules (same admin-editable date-range
 -- + is_active pattern) so the admin UI and validation logic could reuse
--- that CRUD shape almost exactly — see routes/settings.js.
+-- that CRUD shape almost exactly - see routes/settings.js.
 --
 -- Enforcement: a customer-submitted booking (POST /bookings) whose
 -- event_date falls inside an ACTIVE blackout range is rejected with 409
--- before any availability/stock checks run — see services/pricing.js
+-- before any availability/stock checks run - see services/pricing.js
 -- getBlackoutConflict() and routes/bookings.js. Admin-created bookings
 -- (booking on a customer's behalf) are allowed to override a blackout
 -- date, same as they already bypass the T&Cs-acceptance and

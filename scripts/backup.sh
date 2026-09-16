@@ -17,7 +17,7 @@ if [ -z "${DATABASE_URL:-}" ] && [ -f "$(dirname "$0")/../.env" ]; then
 fi
 
 if [ -z "${DATABASE_URL:-}" ]; then
-  echo "DATABASE_URL is not set — aborting backup." >&2
+  echo "DATABASE_URL is not set - aborting backup." >&2
   exit 1
 fi
 

@@ -1,4 +1,4 @@
--- One-time data update (not a schema migration — nothing here changes any
+-- One-time data update (not a schema migration - nothing here changes any
 -- table structure, so it isn't numbered alongside db/migrations/*.sql).
 -- Run this once against your EXISTING local database, which already has
 -- Randall/Mother/Wife seeded at a 33/33/34 placeholder split.
@@ -13,7 +13,7 @@
 --      = true, so he still collects the management fee on top of this).
 --   2. Adds Therese as a new active owner at 20.18%, if she isn't already
 --      in the table (safe to re-run).
---   3. Deactivates the placeholder "Mother" and "Wife" owners — kept as
+--   3. Deactivates the placeholder "Mother" and "Wife" owners - kept as
 --      rows (not deleted) rather than removed outright, in case any
 --      inventory_batches/earnings rows already reference them; inactive
 --      owners are automatically excluded from every future booking's
@@ -23,7 +23,7 @@
 -- From now on, adding another investor is just:
 --   POST /owners  { name, investment_percent, contact_info }
 -- (or admin Settings > Earnings tab > "Add a new owner / investor")
--- and rebalancing everyone's % back to 100 — no code change needed, and
+-- and rebalancing everyone's % back to 100 - no code change needed, and
 -- the earnings split for every booking completed from that point on
 -- picks it up automatically (see services/earnings.js, which reads
 -- owners.investment_percent live at the moment each booking completes).
@@ -39,6 +39,6 @@ WHERE NOT EXISTS (SELECT 1 FROM owners WHERE name = 'Therese');
 
 UPDATE owners SET is_active = false WHERE name IN ('Mother', 'Wife');
 
--- Sanity check — should print exactly 100.00 for active owners' total.
+-- Sanity check - should print exactly 100.00 for active owners' total.
 SELECT SUM(investment_percent) AS active_investment_percent_total
 FROM owners WHERE is_active = true;

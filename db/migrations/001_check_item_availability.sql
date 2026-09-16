@@ -27,7 +27,7 @@ BEGIN
 
     -- Total physical stock still fit to rent (damaged/retired units are
     -- permanently out of the pool regardless of dates; maintenance is not
-    -- excluded here on the assumption it's a temporary/current-only state —
+    -- excluded here on the assumption it's a temporary/current-only state -
     -- adjust if you want maintenance units excluded from future dates too).
     SELECT COUNT(*) INTO total_usable
     FROM inventory_units iu

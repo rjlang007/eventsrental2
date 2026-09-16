@@ -1,12 +1,12 @@
 -- Migration 018: Customer-settable username / display name.
 --
 -- Adds customers.username: an optional, self-chosen display name shown
--- alongside (never instead of) the account's email — e.g. "Signed in as
+-- alongside (never instead of) the account's email - e.g. "Signed in as
 -- Randall (rj81james@gmail.com)" instead of just the raw email address.
 --
 -- Distinct from customers.name (their real/legal name given at signup,
 -- used on booking documents/receipts): username is purely cosmetic, for
--- how they're addressed in the UI, and can be blank — the frontend falls
+-- how they're addressed in the UI, and can be blank - the frontend falls
 -- back to `name`, then to the email, if no username is set.
 --
 -- Unique (case-insensitive) so two customers can't pick the same handle;

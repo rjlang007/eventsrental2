@@ -1,9 +1,9 @@
 /* ============================================================
-   Admin Console — visual identity
+   Admin Console - visual identity
    A working ledger for a small family rental operation: paper-toned
    panels, a kraft-tag accent system borrowed from the physical unit
    tags (CHAIR-3-0001 etc.) already stapled to every item, and a
-   monospace hand for anything that's a code, id, or money figure —
+   monospace hand for anything that's a code, id, or money figure -
    the stuff you'd actually write on a tag or a receipt stub.
    ============================================================ */
 
@@ -178,7 +178,7 @@ a { color: var(--brand-dark); }
 
 /* Chat inbox: fixed-width thread list + flexible message pane. This used
    to be set with an inline style (grid-template-columns: 280px 1fr),
-   which — being inline — always beat the .grid-2 media query above and
+   which - being inline - always beat the .grid-2 media query above and
    never collapsed to one column, squeezing the whole message pane
    (including the reply box) into an unusable ~60px sliver on phones. */
 .chat-layout { grid-template-columns: 280px 1fr; }
@@ -324,7 +324,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .action-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
 
-/* Weather advisory (new feature) — booking drawer */
+/* Weather advisory (new feature) - booking drawer */
 .weather-card { font-size: 13px; background: var(--paper-alt, #f4efe4); border: 1px solid var(--line, #d8cfba); border-radius: 8px; padding: 8px 10px; }
 .weather-flag { margin-top: 4px; }
 .weather-flag-notice { color: #9a6a1e; }
@@ -342,7 +342,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .empty { color: var(--muted); font-size: 13.5px; padding: 20px 4px; text-align: center; }
 .muted { color: var(--muted); font-size: 13px; }
 
-/* Verified-email badge for customer accounts — see routes/customers.js
+/* Verified-email badge for customer accounts - see routes/customers.js
    (email_verified, LEFT JOINed from users.email_verified_at) and
    viewCustomers()/openCustomerDrawer() below. */
 .verified-badge {
@@ -402,7 +402,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 .terms-check input { width: auto; }
 
 /* ============================================================
-   Responsive — mobile / tablet (phones are most customers' and
+   Responsive - mobile / tablet (phones are most customers' and
    most staff's primary device here, so this isn't an afterthought:
    sidebar becomes a slide-in drawer behind a hamburger button,
    tables scroll horizontally instead of squashing, tap targets
@@ -446,7 +446,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 @media (max-width: 640px) {
   /* iOS Safari zooms the page in if a focused input's font-size is under
-     16px — keep every field at 16px on small screens even though the
+     16px - keep every field at 16px on small screens even though the
      desktop design intentionally runs smaller. */
   input, select, textarea { font-size: 16px; }
 
@@ -463,7 +463,7 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
   .tab { padding: 8px 10px; font-size: 13px; }
 }
 
-/* Very small phones (iPhone SE, older/entry Android — ~320-380px wide):
+/* Very small phones (iPhone SE, older/entry Android - ~320-380px wide):
    the 640px tier above still leaves headings, stat figures and the
    ledger-style key/value rows a little tight, so trim them further
    rather than let text crowd the edges or wrap awkwardly. */

@@ -1,8 +1,8 @@
 -- Migration 016: business registration / tax fields on business_settings.
 --
 -- These are purely informational fields an admin fills in once they've
--- registered with DTI/BIR. Nothing in the app *requires* them to be set —
--- the business can keep operating with them blank — but once
+-- registered with DTI/BIR. Nothing in the app *requires* them to be set -
+-- the business can keep operating with them blank - but once
 -- receipts_are_bir_registered is true, services/receipt.js switches the
 -- printed document from "Provisional Receipt" to "Official Receipt" and
 -- prints the TIN / ATP details on it. Until then, the document is

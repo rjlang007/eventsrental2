@@ -1,9 +1,9 @@
-// Section J — real-time layer. Rooms:
-//   admin_room       — admin dashboard: new bookings, chat, job status changes
-//   calendar:<date>  — anyone viewing that date's availability
-//   chat:<customerId> — that customer's chat thread (admin + the customer)
-//   staff:<staffId>  — a delivery staff member's own job feed
-//   user:<userId>    — personal notifications
+// Section J - real-time layer. Rooms:
+//   admin_room       - admin dashboard: new bookings, chat, job status changes
+//   calendar:<date>  - anyone viewing that date's availability
+//   chat:<customerId> - that customer's chat thread (admin + the customer)
+//   staff:<staffId>  - a delivery staff member's own job feed
+//   user:<userId>    - personal notifications
 //
 // Socket.IO automatically falls back to polling and reconnects when the
 // WebSocket connection drops.

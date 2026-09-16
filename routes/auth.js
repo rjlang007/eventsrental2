@@ -33,7 +33,7 @@ function getAppUrl(req) {
 // package photos: stored under public/uploads/, served statically, no
 // signed-in requirement to *view* one (avatars need to render for anyone
 // looking at a chat thread), but uploading/replacing your own requires auth
-// (see POST /me/profile-picture below — a user can only ever set their own).
+// (see POST /me/profile-picture below - a user can only ever set their own).
 const PROFILE_PICTURE_DIR = path.join(__dirname, '..', 'public', 'uploads', 'profile-pictures');
 if (!fs.existsSync(PROFILE_PICTURE_DIR)) fs.mkdirSync(PROFILE_PICTURE_DIR, { recursive: true });
 
@@ -89,7 +89,7 @@ function clearFailures(email) {
 // Looks up the display info (real name + optional self-chosen username,
 // see db/migrations/018_customer_username.sql) for a customer account, so
 // /auth/login and /auth/me can hand the frontend something friendlier to
-// show than the raw email — without the frontend needing a second request.
+// show than the raw email - without the frontend needing a second request.
 // Returns null for non-customer accounts (owner/admin/delivery_staff have
 // no customers row to look up).
 async function getCustomerDisplayInfo(linkedCustomerId) {
@@ -176,7 +176,7 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// POST /auth/login/2fa — completes an admin login after password verification.
+// POST /auth/login/2fa - completes an admin login after password verification.
 router.post('/login/2fa', async (req, res) => {
   const { challengeToken, code } = req.body || {};
   if (!challengeToken || !code) return res.status(400).json({ error: 'challengeToken and code are required' });
@@ -226,12 +226,12 @@ router.post('/2fa/disable', requireAuth, requireRole('admin'), async (req, res) 
   res.json({ enabled: false });
 });
 
-// GET /auth/me — returns the current user's fresh state from the DB, in
+// GET /auth/me - returns the current user's fresh state from the DB, in
 // the same shape as /auth/login's `user` object. The frontend caches that
 // object in localStorage at login time and never had a way to refresh it,
 // so flags like email_verified went stale the moment they changed on the
 // server (e.g. right after clicking the email confirmation link in a
-// different tab) — this lets the client re-sync without forcing a re-login.
+// different tab) - this lets the client re-sync without forcing a re-login.
 router.get('/me', requireAuth, async (req, res) => {
   try {
     const { rows } = await pool.query(
@@ -262,9 +262,9 @@ router.get('/me', requireAuth, async (req, res) => {
   }
 });
 
-// POST /auth/me/profile-picture — any signed-in role (admin, owner,
+// POST /auth/me/profile-picture - any signed-in role (admin, owner,
 // delivery_staff, customer) uploads/replaces their OWN avatar. Deliberately
-// not scoped by :id or requireRole — every account type gets exactly one
+// not scoped by :id or requireRole - every account type gets exactly one
 // picture, tied to req.user.sub (never a body/param value), so there's no
 // way to set someone else's.
 router.post('/me/profile-picture', requireAuth, profilePictureUpload.single('image'), async (req, res) => {
@@ -284,7 +284,7 @@ router.post('/me/profile-picture', requireAuth, profilePictureUpload.single('ima
   res.json({ profile_picture_url: rows[0].profile_picture_url });
 });
 
-// DELETE /auth/me/profile-picture — remove your own avatar (falls back to
+// DELETE /auth/me/profile-picture - remove your own avatar (falls back to
 // the default placeholder everywhere it's shown).
 router.delete('/me/profile-picture', requireAuth, async (req, res) => {
   const { rows } = await pool.query(
@@ -295,7 +295,7 @@ router.delete('/me/profile-picture', requireAuth, async (req, res) => {
   res.status(204).send();
 });
 
-// POST /auth/refresh — exchange a valid refresh token for a new access token
+// POST /auth/refresh - exchange a valid refresh token for a new access token
 router.post('/refresh', async (req, res) => {
   const { refreshToken } = req.body || {};
   if (typeof refreshToken !== 'string' || !refreshToken.trim()) return res.status(400).json({ error: 'refreshToken is required' });
@@ -312,7 +312,7 @@ router.post('/refresh', async (req, res) => {
     }
 
     // Account disabled since this refresh token was issued (admin toggled
-    // it off under Accounts) — revoke the session outright instead of
+    // it off under Accounts) - revoke the session outright instead of
     // quietly minting a fresh access token for a disabled login.
     if (session.deleted_at) {
       await pool.query('DELETE FROM sessions WHERE token = $1', [refreshToken]);
@@ -327,7 +327,7 @@ router.post('/refresh', async (req, res) => {
   }
 });
 
-// POST /auth/logout — invalidate the refresh token (session)
+// POST /auth/logout - invalidate the refresh token (session)
 router.post('/logout', async (req, res) => {
   const { refreshToken } = req.body || {};
   if (typeof refreshToken !== 'string' || !refreshToken.trim()) return res.status(400).json({ error: 'refreshToken is required' });
@@ -341,7 +341,7 @@ router.post('/logout', async (req, res) => {
   }
 });
 
-// POST /auth/users — admin-only account creation for all 4 role types.
+// POST /auth/users - admin-only account creation for all 4 role types.
 router.post('/users', requireAuth, requireRole('admin'), async (req, res) => {
   const { role, email, password, linked_owner_id, linked_staff_id, linked_customer_id } = req.body;
 
@@ -385,10 +385,10 @@ router.post('/users', requireAuth, requireRole('admin'), async (req, res) => {
   }
 });
 
-// GET /auth/users — admin only. Lists every login account across all 4
+// GET /auth/users - admin only. Lists every login account across all 4
 // roles (admin, owner, delivery_staff, customer) with a display name pulled
 // from whichever profile table it's linked to, and whether it's currently
-// enabled (deleted_at IS NULL) — the single list the Accounts screen needs
+// enabled (deleted_at IS NULL) - the single list the Accounts screen needs
 // to let admin enable/disable anyone.
 router.get('/users', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query(`
@@ -405,8 +405,8 @@ router.get('/users', requireAuth, requireRole('admin'), async (req, res) => {
   res.json(rows.map((r) => ({ ...r, is_active: r.deleted_at === null })));
 });
 
-// PATCH /auth/users/:id/status — admin only. Enables/disables a login
-// account (any of the 4 roles) without deleting it — reuses the existing
+// PATCH /auth/users/:id/status - admin only. Enables/disables a login
+// account (any of the 4 roles) without deleting it - reuses the existing
 // users.deleted_at soft-delete column that /auth/login already checks
 // (WHERE deleted_at IS NULL), so disabling here takes effect on their very
 // next login attempt. Also immediately revokes any refresh token they're
@@ -445,7 +445,7 @@ router.patch('/users/:id/status', requireAuth, requireRole('admin'), async (req,
   res.json({ ...rows[0], is_active: rows[0].deleted_at === null });
 });
 
-// DELETE /auth/users/:id — admin only. Permanently removes an account's
+// DELETE /auth/users/:id - admin only. Permanently removes an account's
 // ability to log in (distinct from PATCH .../status, which is a reversible
 // disable). Unlike the customer-facing DELETE /customers/:id, this never
 // hard-deletes the row: audit_log, sessions, notifications, damage_reports,
@@ -456,7 +456,7 @@ router.patch('/users/:id/status', requireAuth, requireRole('admin'), async (req,
 // the one consistent with this codebase's "soft-deletes preferred over hard
 // deletes so history/audit isn't lost" rule (see the note in customers.js).
 // It also frees up the email address (renamed so it can be reused for a
-// new account) and revokes any active session, same as a disable — the
+// new account) and revokes any active session, same as a disable - the
 // difference is this is presented as final in the UI, with no "re-enable"
 // path offered afterward.
 router.delete('/users/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -507,8 +507,8 @@ router.delete('/users/:id', requireAuth, requireRole('admin'), async (req, res) 
   res.json({ deleted: true, id: rows[0].id });
 });
 
-// POST /auth/register — public self-registration, customers only.
-// GET /auth/config — public. Lets the frontend know whether to render the
+// POST /auth/register - public self-registration, customers only.
+// GET /auth/config - public. Lets the frontend know whether to render the
 // hCaptcha widget on the register form without hardcoding the site key
 // (not secret, but keeping it server-driven means it can be added/removed
 // via .env alone, no frontend deploy needed).
@@ -530,7 +530,7 @@ router.post('/register', async (req, res) => {
   // Fake/bot signups are the root of fake bookings: each account gets its
   // own booking-creation allowance (see middleware/rateLimit.js), so
   // scripted account creation via disposable emails is the cheapest way
-  // to get around that limiter entirely. See .env for setup — this fails
+  // to get around that limiter entirely. See .env for setup - this fails
   // open (with one console warning) until HCAPTCHA_SECRET is configured,
   // rather than locking out registration on a fresh install.
   if (captchaConfigured()) {
@@ -540,7 +540,7 @@ router.post('/register', async (req, res) => {
     }
   } else if (!warnedCaptchaNotConfigured) {
     warnedCaptchaNotConfigured = true;
-    console.warn('[captcha] HCAPTCHA_SECRET is not set — registration is unprotected against scripted sign-ups. See .env.');
+    console.warn('[captcha] HCAPTCHA_SECRET is not set - registration is unprotected against scripted sign-ups. See .env.');
   }
 
   const normalizedEmail = email.trim().toLowerCase();
@@ -552,7 +552,7 @@ router.post('/register', async (req, res) => {
     // Tie new signups back to any customer already flagged risky by
     // reusing the same contact number. A blocked/watched customer can
     // otherwise sidestep that flag entirely just by registering a second
-    // account under a new email address — the phone number is the one
+    // account under a new email address - the phone number is the one
     // piece of contact info that doesn't change as easily. This only sets
     // 'watch' (never auto-'blocked') so a false-positive shared/reissued
     // number doesn't lock someone out; an admin still makes the actual
@@ -606,9 +606,9 @@ router.post('/register', async (req, res) => {
   }
 });
 
-// POST /auth/forgot-password — public, any role. Body: { email }.
+// POST /auth/forgot-password - public, any role. Body: { email }.
 // Always responds with the same generic message whether or not the email
-// exists/is active — otherwise this endpoint becomes a way to fish for
+// exists/is active - otherwise this endpoint becomes a way to fish for
 // which emails have accounts. Real work (token + email) only happens if a
 // matching, enabled account is found.
 router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
@@ -643,7 +643,7 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
 
       const mailResult = await sendEmail(
         user.email,
-        'Reset your password — Backyard Event Rentals',
+        'Reset your password - Backyard Event Rentals',
         `We received a request to reset your password. This link expires in 30 minutes and can only be used once:\n\n${resetLink}\n\nIf you didn't request this, you can safely ignore this email.`,
         `<p>We received a request to reset your password.</p><p><a href="${resetLink}">Reset your password</a></p><p>This link expires in 30 minutes and can only be used once. If you didn't request this, you can safely ignore this email.</p>`
       );
@@ -655,13 +655,13 @@ router.post('/forgot-password', passwordResetLimiter, async (req, res) => {
     res.json(genericMessage);
   } catch (err) {
     console.error('FORGOT PASSWORD ERROR:', err);
-    // Still return the generic message — don't let a server error leak
+    // Still return the generic message - don't let a server error leak
     // whether the email exists either.
     res.json(genericMessage);
   }
 });
 
-// POST /auth/reset-password — public. Body: { token, newPassword }.
+// POST /auth/reset-password - public. Body: { token, newPassword }.
 // Consumes a single-use token minted by /auth/forgot-password.
 router.post('/reset-password', async (req, res) => {
   const { token, newPassword } = req.body;
@@ -690,7 +690,7 @@ router.post('/reset-password', async (req, res) => {
     await pool.query('UPDATE users SET password_hash = $1 WHERE id = $2', [password_hash, record.user_id]);
     await pool.query('UPDATE password_reset_tokens SET used_at = now() WHERE id = $1', [record.id]);
 
-    // Force a fresh login everywhere — a password reset (often after a
+    // Force a fresh login everywhere - a password reset (often after a
     // suspected compromise or a lost device) should kill any session that
     // was already open, same as the existing PATCH /auth/password does.
     await pool.query('DELETE FROM sessions WHERE user_id = $1', [record.user_id]);

@@ -2,19 +2,19 @@
 -- not just a ratio calculator.
 --
 -- Adds ONE new optional column:
---   space_sqm_per_unit — how much floor space one unit of this item type
+--   space_sqm_per_unit - how much floor space one unit of this item type
 --   needs when set up (table + chairs + walking room around it, a tent's
---   footprint, etc). Optional/nullable — leave it blank for item types
+--   footprint, etc). Optional/nullable - leave it blank for item types
 --   where floor space isn't the limiting factor (linens, centerpieces,
 --   speakers...). When set, it powers two new things computed in
 --   services/capacity.js (no new tables needed for this part):
---     1. "80 guests needs about 62 sqm of setup space" — forward, from
+--     1. "80 guests needs about 62 sqm of setup space" - forward, from
 --        guest count to space required.
---     2. "This 100 sqm venue can comfortably fit about 130 guests" —
+--     2. "This 100 sqm venue can comfortably fit about 130 guests" -
 --        reverse, from available venue space to a guest ceiling.
 --
--- The other half of "complete data" — "how many guests can we ACTUALLY
--- serve right now given what's in stock" — needs no new column at all.
+-- The other half of "complete data" - "how many guests can we ACTUALLY
+-- serve right now given what's in stock" - needs no new column at all.
 -- It's computed live in services/capacity.js from inventory_units.status
 -- and (when a date is given) the existing check_item_availability()
 -- function from migration 001, so a rule's suggested quantity is always

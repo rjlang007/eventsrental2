@@ -1,17 +1,17 @@
 -- Migration: post-booking change requests, review moderation, and damage
 -- charge waivers.
 --
--- Context: three admin-facing gaps closed together —
---   1. damage_reports.waived — admin can log a damage report/charge but
+-- Context: three admin-facing gaps closed together -
+--   1. damage_reports.waived - admin can log a damage report/charge but
 --      waive it as a goodwill gesture. The description/amount stays on
 --      record for history; `waived` (+ who/when) just marks it uncollected.
---   2. reviews.is_published / admin_response — lets admin unpublish a
+--   2. reviews.is_published / admin_response - lets admin unpublish a
 --      review from the public landing-page feed (GET /loyalty/reviews)
 --      without deleting it, and optionally post a public reply.
---   3. change_requests — a new queue for customers asking to modify an
+--   3. change_requests - a new queue for customers asking to modify an
 --      already-submitted booking (move date, add/remove items, change
 --      address, etc.). Deliberately free-text: admin reviews the request
---      and manually applies whatever's agreed, same as before — this just
+--      and manually applies whatever's agreed, same as before - this just
 --      gives it a queue, a status, and a record instead of living only in
 --      chat/SMS.
 --

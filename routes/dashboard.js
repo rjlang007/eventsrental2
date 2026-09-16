@@ -14,7 +14,7 @@ const { getAdminDashboard, getOwnerDashboard, getStaffDashboard } = require('../
 router.param('ownerId', numericParamGuard('ownerId'));
 router.param('staffId', numericParamGuard('staffId'));
 
-// GET /dashboard/admin — today's bookings, pending approvals, revenue
+// GET /dashboard/admin - today's bookings, pending approvals, revenue
 // snapshot, low-stock alerts, etc. in one call instead of many.
 router.get('/dashboard/admin', requireAuth, requireRole('admin'), async (req, res) => {
   try {
@@ -25,7 +25,7 @@ router.get('/dashboard/admin', requireAuth, requireRole('admin'), async (req, re
   }
 });
 
-// GET /dashboard/owner/:ownerId — owner sees only their own earnings data,
+// GET /dashboard/owner/:ownerId - owner sees only their own earnings data,
 // admin can view any owner's.
 router.get('/dashboard/owner/:ownerId', requireAuth, requireSelfOrAdmin('ownerId'), async (req, res) => {
   try {
@@ -36,7 +36,7 @@ router.get('/dashboard/owner/:ownerId', requireAuth, requireSelfOrAdmin('ownerId
   }
 });
 
-// GET /dashboard/staff/:staffId — staff sees only their own jobs/payouts,
+// GET /dashboard/staff/:staffId - staff sees only their own jobs/payouts,
 // admin can view any staff member's.
 router.get('/dashboard/staff/:staffId', requireAuth, requireSelfOrAdmin('staffId'), async (req, res) => {
   try {

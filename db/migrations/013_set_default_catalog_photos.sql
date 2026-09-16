@@ -5,7 +5,7 @@
 -- Run this once against your database:
 --   psql "$DATABASE_URL" -f db/migrations/013_set_default_catalog_photos.sql
 --
--- Safe to re-run any time — it only touches rows matching these names, and
+-- Safe to re-run any time - it only touches rows matching these names, and
 -- you can always overwrite a photo later from Admin Console → Inventory →
 -- Item Types → Upload photo, no SQL needed after this first time.
 

@@ -1,5 +1,5 @@
 // Example routes for the quotation engine. Merge into your real routes
-// (likely alongside bookings.js) — kept standalone here so nothing of
+// (likely alongside bookings.js) - kept standalone here so nothing of
 // yours gets overwritten.
 
 const express = require('express');
@@ -9,7 +9,7 @@ const { calculateQuotation } = require('../services/quotation');
 const { renderReceiptHtml } = require('../services/receipt');
 
 // POST /quotation/preview
-// Public — no auth required. Powers the live "running total" on the
+// Public - no auth required. Powers the live "running total" on the
 // customer's booking form as they pick items/quantities/dates.
 // Body: { items: [{item_type_id, quantity, days_rented}], addons: [...],
 //         fulfillment_method, delivery_zone_id, delivery_km, voucher_code, customer_id }
@@ -27,7 +27,7 @@ router.post('/quotation/preview', async (req, res) => {
 });
 
 // POST /quotation/official
-// Admin/owner only — generates the same breakdown but is the version that
+// Admin/owner only - generates the same breakdown but is the version that
 // gets attached to a booking as its official quotation (e.g. saved as a
 // PDF, emailed, or shown as the receipt once payment is confirmed).
 // Same body shape as /preview, plus optional booking_id to link it.

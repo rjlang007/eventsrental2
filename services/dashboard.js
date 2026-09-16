@@ -1,9 +1,9 @@
-// Dashboard data aggregation — one query set per role, each scoped to what
+// Dashboard data aggregation - one query set per role, each scoped to what
 // that role actually needs to act on today. Pure read queries; no writes.
 
 const pool = require('../db/pool');
 
-const LOW_STOCK_THRESHOLD = 5; // usable units remaining before flagging — tune as needed
+const LOW_STOCK_THRESHOLD = 5; // usable units remaining before flagging - tune as needed
 
 /**
  * Admin dashboard: today's deliveries, pending approvals, low stock,
@@ -67,7 +67,7 @@ async function getAdminDashboard() {
 
 /**
  * Owner dashboard: their own inventory utilization and earnings summary.
- * Scoped by owner_id — never shows other owners' data.
+ * Scoped by owner_id - never shows other owners' data.
  */
 async function getOwnerDashboard(ownerId) {
   const [inventory, earnings] = await Promise.all([

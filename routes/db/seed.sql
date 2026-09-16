@@ -1,7 +1,7 @@
 -- ============================================================
 -- Starting seed data.
 -- EVERY number below is a placeholder default, not a locked-in value.
--- Every one of them is editable at any time through the existing API —
+-- Every one of them is editable at any time through the existing API -
 -- change it whenever you like, no code changes needed:
 --   owners.investment_percent     -> PATCH /owners/:id
 --   business_settings.management_fee_percent -> PATCH /settings/business
@@ -12,7 +12,7 @@
 
 -- *** ACTION NEEDED BEFORE YOU GO LIVE ***
 -- investment_percent below is seeded as an EQUAL 3-way split (33/33/34)
--- purely as a placeholder — it is almost certainly not what each of you
+-- purely as a placeholder - it is almost certainly not what each of you
 -- actually invested. Replace these with each owner's real share of total
 -- capital invested (their total ÷ everyone's combined total × 100) via
 -- PATCH /owners/:id before accepting real bookings, since this % drives
@@ -20,11 +20,11 @@
 -- WHERE NOT EXISTS guards below make this file safe to re-run: none of
 -- these tables have a UNIQUE constraint on name, so without the guard a
 -- second run would silently insert duplicate rows (not an error you'd
--- notice — just doubled owners/item types/etc.). If you've already edited
+-- notice - just doubled owners/item types/etc.). If you've already edited
 -- these rows via the admin UI, re-running is still a no-op since the
 -- match is on name, not exact values.
 -- *** UPDATE (this session) ***
--- The 33/33/34 placeholder below has been superseded — real investment %s
+-- The 33/33/34 placeholder below has been superseded - real investment %s
 -- are now set for the two actual owners (Randall and Therese), computed
 -- from actual capital invested: Randall ₱17,400 + Therese ₱4,400 = ₱21,800
 -- total; each owner's % = their capital ÷ ₱21,800 × 100.
@@ -33,13 +33,13 @@
 -- These two numbers sum to exactly 100.00%, so no further rebalancing is
 -- needed right now. If a new investor comes in, add them via POST /owners
 -- (or the admin Settings > Earnings tab) with their own investment_percent,
--- and rebalance everyone's % back to a 100% total — the admin UI already
+-- and rebalance everyone's % back to a 100% total - the admin UI already
 -- warns you if active owners' %s don't sum to 100.
 --
 -- NOTE: this seed file only affects a FRESH database (fields are only
 -- inserted WHERE NOT EXISTS by name). Since Randall/Mother/Wife rows
 -- already exist in the already-running local database, this file alone
--- will not fix that DB — see db/set-real-owners.sql for a one-time script
+-- will not fix that DB - see db/set-real-owners.sql for a one-time script
 -- that updates the existing rows.
 INSERT INTO owners (name, investment_percent, contact_info, runs_business)
 SELECT * FROM (VALUES
@@ -51,21 +51,21 @@ SELECT * FROM (VALUES
 WHERE NOT EXISTS (SELECT 1 FROM owners WHERE owners.name = v.name);
 
 -- ============================================================
--- Item types — your actual current stock.
+-- Item types - your actual current stock.
 -- unit_cost is left NULL where the original purchase price isn't known yet;
 -- fill it in via PATCH /inventory/item-types/:id (useful for replacement-
 -- cost figures in damage reports, not for the earnings split).
 -- ============================================================
 INSERT INTO item_types (name, base_rental_rate, unit_cost)
 SELECT * FROM (VALUES
-    ('6ft Table (Lifetime foldable)', 225, NULL::numeric),  -- placeholder rate — adjust to your market
-    ('4ft Table (Lifetime foldable)', 165, NULL::numeric),  -- placeholder rate — adjust to your market
-    ('Monoblock Chair', 12, NULL::numeric)                  -- placeholder rate — adjust to your market
+    ('6ft Table (Lifetime foldable)', 225, NULL::numeric),  -- placeholder rate - adjust to your market
+    ('4ft Table (Lifetime foldable)', 165, NULL::numeric),  -- placeholder rate - adjust to your market
+    ('Monoblock Chair', 12, NULL::numeric)                  -- placeholder rate - adjust to your market
 ) AS v(name, base_rental_rate, unit_cost)
 WHERE NOT EXISTS (SELECT 1 FROM item_types WHERE item_types.name = v.name);
 
 -- Your current physical stock, as one batch per item type. owner_id is
--- record-keeping only ("who personally paid for this batch") — it does NOT
+-- record-keeping only ("who personally paid for this batch") - it does NOT
 -- drive the earnings split anymore (see services/earnings.js). Point each
 -- owner_id at whoever actually bought that stock, or leave as Randall's if
 -- unsure and correct later.
@@ -94,8 +94,8 @@ JOIN LATERAL generate_series(1, b.quantity) AS gs(n) ON true
 WHERE NOT EXISTS (SELECT 1 FROM inventory_units);
 
 -- ============================================================
--- Table linens / wedding add-ons — layered onto a table booking, priced per
--- piece per rental. Placeholder rates — adjust via POST/PATCH /settings/addons.
+-- Table linens / wedding add-ons - layered onto a table booking, priced per
+-- piece per rental. Placeholder rates - adjust via POST/PATCH /settings/addons.
 -- ============================================================
 INSERT INTO addons (name, rate, owner_id)
 SELECT v.name, v.rate, o.id
@@ -108,12 +108,12 @@ JOIN owners o ON o.name = 'Randall'
 WHERE NOT EXISTS (SELECT 1 FROM addons WHERE addons.name = v.name);
 
 -- ============================================================
--- Delivery zones — Poblacion, Polomolok, South Cotabato pricing.
+-- Delivery zones - Poblacion, Polomolok, South Cotabato pricing.
 -- Flat fee per tier (per_km_rate = 0), based on distance from your base:
 --   0 - 2.8km  (covers Brgy. Poblacion & Brgy. Cannery)         -> ₱50
 --   2.8 - 3.5km (outside Brgy. Poblacion & Brgy. Cannery)        -> ₱70
 --   3.5 - 5km                                                    -> ₱100
--- Beyond 5km there is intentionally no zone — GET /settings/delivery-fee
+-- Beyond 5km there is intentionally no zone - GET /settings/delivery-fee
 -- and /settings/delivery-quote will correctly report "outside all
 -- configured delivery zones" past 5km. Pickup remains free at any distance
 -- (fulfillment_method = 'pickup' skips delivery_fee entirely).

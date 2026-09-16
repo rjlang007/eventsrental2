@@ -6,7 +6,7 @@ const express = require('express');
 // async route handler is forwarded to the error-handling middleware below
 // instead of becoming an unhandled promise rejection. Without this, ANY
 // route that throws (a bad query, a missing column, a null-pointer bug)
-// takes down the ENTIRE server process for EVERY user — not just returns
+// takes down the ENTIRE server process for EVERY user - not just returns
 // a 500 to the one request that hit the bug. Must be required after
 // 'express' and before any router files below are required, since it
 // works by monkey-patching express.Router.prototype.
@@ -34,7 +34,7 @@ const damageRoutes = require('./routes/damage');
 const changeRequestRoutes = require('./routes/change-requests');
 const reportRoutes = require('./routes/reports');
 const auditRoutes = require('./routes/audit');
-// Previously shipped as unmounted *.example.js files — never actually
+// Previously shipped as unmounted *.example.js files - never actually
 // wired into the app, so /quotation, /dashboard, and /availability had
 // no live endpoints despite being documented in the README. Fixed here.
 const quotationRoutes = require('./routes/quotation');
@@ -54,8 +54,8 @@ const httpServer = http.createServer(app);
 
 // helmet()'s default CSP only allows same-origin (script-src 'self' etc.),
 // which is fine everywhere except the Delivery Staff "Map" tab: Leaflet
-// itself is self-hosted (public/vendor/leaflet — no external <script>),
-// but map tile *images* have to come from OpenStreetMap's tile servers —
+// itself is self-hosted (public/vendor/leaflet - no external <script>),
+// but map tile *images* have to come from OpenStreetMap's tile servers -
 // there's no free way to self-host global map imagery. Everything else
 // stays on helmet's strict defaults; this only widens img-src.
 app.use(
@@ -70,7 +70,7 @@ app.use(
 );
 // Section 6 hardening: CORS_ORIGIN in .env restricts which origins may call
 // this API cross-origin. Leave unset in local dev (defaults to allow-all,
-// since the risk is low with bearer-token auth — no cookies to steal via
+// since the risk is low with bearer-token auth - no cookies to steal via
 // CSRF), but set it to your real customer-facing domain(s) once deployed,
 // comma-separated if there's more than one (e.g. main site + admin subdomain).
 const corsOrigin = getCorsOriginConfig();
@@ -81,7 +81,7 @@ app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 
 // System-wide audit log: every API request, success or failure, logged
-// automatically — placed after body parsing (needs req.body/query ready)
+// automatically - placed after body parsing (needs req.body/query ready)
 // and before routes are mounted so req.user (set later by requireAuth on
 // protected routes) is captured by the time the response finishes.
 app.use(auditMiddleware(pool));
@@ -99,7 +99,7 @@ if (process.env.NODE_ENV === 'production') {
 
 // Public landing page + customer-facing static assets (Section H).
 // NOTE: uploads/ (payment proofs, condition photos) is intentionally NOT
-// served here — it's outside the public web root per Section 6, and only
+// served here - it's outside the public web root per Section 6, and only
 // reachable through the authenticated GET /payments/file/:ref route.
 app.use(express.static(path.join(__dirname, 'public')));
 
@@ -112,12 +112,12 @@ app.use(
     max: 300,
     standardHeaders: true,
     legacyHeaders: false,
-    message: { error: 'Too many requests — please slow down and try again shortly.' },
+    message: { error: 'Too many requests - please slow down and try again shortly.' },
   })
 );
 
 // Checks the actual DB connection, not just that the Node process is
-// alive — a "server up but DB down" state is the one that matters most
+// alive - a "server up but DB down" state is the one that matters most
 // to catch quickly with uptime monitoring (UptimeRobot, a cron ping, etc.).
 app.get('/health', async (req, res) => {
   try {
@@ -139,7 +139,7 @@ app.get('/favicon.ico', (req, res) => {
 app.get('/admin', (req, res) => res.sendFile(path.join(__dirname, 'public', 'admin.html')));
 
 // Friendly aliases for the Owner (Mother/Wife) and Delivery Staff portals.
-// Not aliased to /owners or /staff — those path prefixes are already the
+// Not aliased to /owners or /staff - those path prefixes are already the
 // JSON API routers below, and a bare GET there would hit an API endpoint
 // instead of serving the page.
 app.get('/owner', (req, res) => res.sendFile(path.join(__dirname, 'public', 'owner.html')));
@@ -154,7 +154,7 @@ app.get('/layout-designer', (req, res) => res.sendFile(path.join(__dirname, 'pub
 // (/) and Admin (/admin) keep their own separate login screens.
 app.get('/staff-login', (req, res) => res.sendFile(path.join(__dirname, 'public', 'staff-login.html')));
 
-// "Forgot password" landing page — the link emailed by POST
+// "Forgot password" landing page - the link emailed by POST
 // /auth/forgot-password points here with ?token=..., for any of the 4
 // roles. Deliberately public/unauthenticated (that's the whole point of a
 // password reset link) and outside the /auth JSON API router since it
@@ -217,14 +217,14 @@ const PORT = process.env.PORT || 3000;
 httpServer.listen(PORT, () => console.log(`Rental system API + WebSocket listening on port ${PORT}`));
 
 // Last-resort safety net for errors that happen OUTSIDE a request (e.g. a
-// scheduler tick, a fire-and-forget promise with no .catch()) — these
+// scheduler tick, a fire-and-forget promise with no .catch()) - these
 // aren't caught by express-async-errors above, since there's no request/
 // response to forward them through. Logging and staying up beats a silent
 // crash that takes bookings offline until someone notices and restarts
 // npm start by hand.
 process.on('unhandledRejection', (reason) => {
-  console.error('[unhandled rejection — server stayed up]', reason);
+  console.error('[unhandled rejection - server stayed up]', reason);
 });
 process.on('uncaughtException', (err) => {
-  console.error('[uncaught exception — server stayed up]', err);
+  console.error('[uncaught exception - server stayed up]', err);
 });

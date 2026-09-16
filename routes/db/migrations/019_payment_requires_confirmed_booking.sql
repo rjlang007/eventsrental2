@@ -6,7 +6,7 @@
 -- It can never be 'paid' while still 'inquiry' or 'pending_review' (awaiting
 -- admin action), nor once 'rejected'/'cancelled'.
 --
--- This is a backstop, not the primary defense — the primary defense is the
+-- This is a backstop, not the primary defense - the primary defense is the
 -- application-level checks in routes/payments.js (POST /proof) and
 -- routes/bookings.js (PATCH /:id/payment), both of which read
 -- PAYMENT_ELIGIBLE_STATUSES from utils/bookingStatus.js. This constraint
@@ -15,7 +15,7 @@
 --
 -- Uses NOT VALID + a separate VALIDATE step so applying this to a
 -- database that may already contain legacy 'paid' bookings created under
--- the old (pre-hardening) flow doesn't fail outright — it starts
+-- the old (pre-hardening) flow doesn't fail outright - it starts
 -- enforcing on all new writes immediately, and existing rows can be
 -- reviewed/fixed before the VALIDATE step is run.
 

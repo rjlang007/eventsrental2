@@ -3,22 +3,22 @@
 --
 -- Adds:
 --   1. 'needs_cleaning' as a valid inventory_units.status value (enforced
---      in code, not a DB constraint — see routes/inventory.js) — a unit
+--      in code, not a DB constraint - see routes/inventory.js) - a unit
 --      returned dirty but not damaged no longer has to be force-fit into
 --      'maintenance' or 'damaged'.
---   2. unit_status_history — an audit trail of every status change per
+--   2. unit_status_history - an audit trail of every status change per
 --      physical unit (who changed it, when, old → new, optional notes).
 --      audit_log already records a generic entry per change; this table
 --      is unit-specific so the admin UI can show "this chair's full
 --      history" without filtering audit_log by target_id/table.
---   3. guest_count_rules — "for every event with N guests, suggest
---      ratio_per_guest × N units of this item type" — powers the
+--   3. guest_count_rules - "for every event with N guests, suggest
+--      ratio_per_guest × N units of this item type" - powers the
 --      guest-count → package suggester on the customer booking form.
---   4. packages / package_items — named preset bundles (e.g. "Standard
+--   4. packages / package_items - named preset bundles (e.g. "Standard
 --      50-pax Package") an admin defines once; the customer booking form
 --      can apply one to auto-fill the itemized cart with its item types
 --      and quantities. NOTE: this is a convenience shortcut for filling
---      out the cart, not a separate pricing/discount engine — the actual
+--      out the cart, not a separate pricing/discount engine - the actual
 --      booking total still runs through the existing itemized rate
 --      calculation in routes/bookings.js, so package_price below is a
 --      reference/marketing price only. If you want a package to be

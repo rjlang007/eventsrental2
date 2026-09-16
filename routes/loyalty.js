@@ -6,17 +6,17 @@ const { generateVoucherCode } = require('../services/loyalty');
 const { broadcast } = require('../services/notify');
 // middleware/rateLimit.js's own header comment names review submission as
 // one of the two actions bookingCreationLimiter is meant to guard (fake
-// reviews, same as fake bookings) — it just was never actually applied here.
+// reviews, same as fake bookings) - it just was never actually applied here.
 const { bookingCreationLimiter } = require('../middleware/rateLimit');
 
-// Only :customerId is numeric here — :code (voucher redemption) is a
+// Only :customerId is numeric here - :code (voucher redemption) is a
 // legitimate alphanumeric string and must NOT be guarded as an integer.
 router.param('customerId', numericParamGuard('Customer id'));
 router.param('reviewId', numericParamGuard('Review id'));
 
 // ---------- Vouchers ----------
 
-// GET /loyalty/vouchers/:customerId — own vouchers, or admin
+// GET /loyalty/vouchers/:customerId - own vouchers, or admin
 router.get('/vouchers/:customerId', requireAuth, requireSelfOrAdmin('customerId'), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT * FROM vouchers WHERE customer_id = $1 ORDER BY expires_at DESC`,
@@ -25,7 +25,7 @@ router.get('/vouchers/:customerId', requireAuth, requireSelfOrAdmin('customerId'
   res.json(rows);
 });
 
-// POST /loyalty/vouchers/:code/redeem — mark a voucher used (called by admin at booking time)
+// POST /loyalty/vouchers/:code/redeem - mark a voucher used (called by admin at booking time)
 router.patch('/vouchers/:code/redeem', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query(
     `UPDATE vouchers SET is_used = TRUE
@@ -38,7 +38,7 @@ router.patch('/vouchers/:code/redeem', requireAuth, requireRole('admin'), async 
 
 // ---------- Referrals ----------
 
-// POST /loyalty/referrals — record a referral; issues a reward voucher to the referrer
+// POST /loyalty/referrals - record a referral; issues a reward voucher to the referrer
 router.post('/referrals', requireAuth, requireRole('admin', 'customer'), async (req, res) => {
   const { referrer_customer_id, referred_customer_id } = req.body;
   if (!referrer_customer_id || !referred_customer_id) {
@@ -79,7 +79,7 @@ router.post('/referrals', requireAuth, requireRole('admin', 'customer'), async (
 
 // ---------- Reviews ----------
 
-// POST /loyalty/reviews — customer reviews a completed booking
+// POST /loyalty/reviews - customer reviews a completed booking
 router.post('/reviews', bookingCreationLimiter, requireAuth, requireRole('customer'), async (req, res) => {
   const { booking_id, rating, comment } = req.body;
   if (!booking_id || !rating) return res.status(400).json({ error: 'booking_id and rating are required' });
@@ -103,7 +103,7 @@ router.post('/reviews', bookingCreationLimiter, requireAuth, requireRole('custom
   res.status(201).json(rows[0]);
 });
 
-// GET /loyalty/reviews — public, for the landing page. Only ever shows
+// GET /loyalty/reviews - public, for the landing page. Only ever shows
 // reviews admin hasn't unpublished (see PATCH /reviews/:reviewId below).
 router.get('/reviews', async (req, res) => {
   const { rows } = await pool.query(
@@ -115,7 +115,7 @@ router.get('/reviews', async (req, res) => {
   res.json(rows);
 });
 
-// GET /loyalty/reviews/admin — admin moderation queue: every review,
+// GET /loyalty/reviews/admin - admin moderation queue: every review,
 // published or not, with the booking/customer context attached.
 router.get('/reviews/admin', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
   const { rows } = await pool.query(
@@ -128,7 +128,7 @@ router.get('/reviews/admin', requireAuth, requireRole('admin', 'owner'), async (
   res.json(rows);
 });
 
-// PATCH /loyalty/reviews/:reviewId — admin moderates: publish/unpublish
+// PATCH /loyalty/reviews/:reviewId - admin moderates: publish/unpublish
 // and/or post a public reply.
 router.patch('/reviews/:reviewId', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
   const { is_published, admin_response } = req.body;

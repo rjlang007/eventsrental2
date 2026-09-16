@@ -1,6 +1,6 @@
 // Example route showing how to wire the availability service into your
 // existing Express app. Rename/merge this into your real routes/bookings.js
-// — this file is intentionally standalone so it doesn't overwrite anything
+// - this file is intentionally standalone so it doesn't overwrite anything
 // of yours.
 
 const express = require('express');
@@ -54,7 +54,7 @@ router.get('/availability/:itemTypeId/next', async (req, res) => {
       return res.json({
         item_type_id: itemTypeId,
         requested_quantity: requestedQuantity,
-        message: `Only ${result.totalUsable} units of this item exist — this quantity is never available at once.`,
+        message: `Only ${result.totalUsable} units of this item exist - this quantity is never available at once.`,
         available_now: false,
         available_at: null,
         total_usable: result.totalUsable,
@@ -63,7 +63,7 @@ router.get('/availability/:itemTypeId/next', async (req, res) => {
 
     const message = result.availableNow
       ? `${requestedQuantity} available now.`
-      : `Fully booked until ${result.availableAt.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })} — allowing time for pickup and cleaning.`;
+      : `Fully booked until ${result.availableAt.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })} - allowing time for pickup and cleaning.`;
 
     res.json({
       item_type_id: itemTypeId,

@@ -1,16 +1,16 @@
--- One-time cleanup (not a schema migration — nothing here changes table
+-- One-time cleanup (not a schema migration - nothing here changes table
 -- structure). Removes the leftover test/placeholder owner rows ('Mother',
 -- 'Wife', 'You') that existed from earlier seeding/testing, now that
 -- Randall and Therese are the real owners with real investment %s set.
 --
 -- Left untouched: Randall, Therese, and "Business" (id 4, 0% investment,
--- runs_business = false) — that one wasn't part of the removal request.
+-- runs_business = false) - that one wasn't part of the removal request.
 -- Since it's at 0% it doesn't affect the split either way; say the word
 -- if you want that one gone too and I'll give you a follow-up script.
 --
 -- Wrapped in a transaction: if 'Mother', 'Wife', or 'You' turn out to be
 -- referenced by real data elsewhere (an inventory_batches, earnings, or
--- addons row recorded against their owner_id — unlikely for test rows,
+-- addons row recorded against their owner_id - unlikely for test rows,
 -- but the DB enforces it either way), the whole thing rolls back with a
 -- clear foreign-key error instead of partially deleting. If that happens,
 -- deactivate them instead (PATCH /owners/:id/status { is_active: false })
@@ -31,7 +31,7 @@ DELETE FROM owners WHERE name IN ('Mother', 'Wife', 'You');
 
 COMMIT;
 
--- Sanity check — should show only the owners you actually want left,
+-- Sanity check - should show only the owners you actually want left,
 -- and the total below should read exactly 100.00.
 SELECT id, name, investment_percent, is_active, runs_business FROM owners ORDER BY id;
 SELECT SUM(investment_percent) AS active_investment_percent_total FROM owners WHERE is_active = true;

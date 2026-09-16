@@ -13,16 +13,16 @@
 
 const rateLimit = require('express-rate-limit');
 
-// General public API limiter — generous, just stops obvious abuse/scraping.
+// General public API limiter - generous, just stops obvious abuse/scraping.
 const publicApiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutes
   max: 100,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { error: 'Too many requests — please slow down and try again shortly.' },
+  message: { error: 'Too many requests - please slow down and try again shortly.' },
 });
 
-// Tighter limiter specifically for booking creation and review submission —
+// Tighter limiter specifically for booking creation and review submission -
 // these are the two actions that can actually cost you money or reputation
 // if spammed (fake bookings tying up inventory, fake reviews).
 const bookingCreationLimiter = rateLimit({
@@ -33,7 +33,7 @@ const bookingCreationLimiter = rateLimit({
   message: { error: 'Too many booking attempts from this connection. Please try again later or contact us directly.' },
 });
 
-// "Forgot password" request limiter — this endpoint sends an email/SMS per
+// "Forgot password" request limiter - this endpoint sends an email/SMS per
 // call and (deliberately) always returns 200 regardless of whether the
 // email exists, so the usual failed-login lockout in routes/auth.js can't
 // catch abuse here. Keyed on IP; generous enough for a real user who
@@ -60,11 +60,11 @@ const emailVerificationLimiter = rateLimit({
 
 // bookingCreationLimiter above is keyed by IP (express-rate-limit's
 // default), which is trivial to sidestep by switching networks/mobile
-// data or using a proxy — the account itself pays no price for that. This
+// data or using a proxy - the account itself pays no price for that. This
 // is keyed on the authenticated customer/admin id instead, so it must run
 // AFTER requireAuth in the route chain (req.user needs to already be set).
 // Same 10/hour ceiling, but it now travels with the account, not the
-// connection — the two limiters are complementary, not a replacement for
+// connection - the two limiters are complementary, not a replacement for
 // one another.
 const bookingCreationLimiterPerCustomer = rateLimit({
   windowMs: 60 * 60 * 1000,

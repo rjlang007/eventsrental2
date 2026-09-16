@@ -34,7 +34,7 @@ router.patch('/delivery-zones/:id', requireAuth, requireRole('admin'), async (re
   res.json(rows[0]);
 });
 
-// GET /settings/delivery-fee?distance_km=8 — Algorithm 5B: base_fee + (distance_km * per_km_rate)
+// GET /settings/delivery-fee?distance_km=8 - Algorithm 5B: base_fee + (distance_km * per_km_rate)
 router.get('/delivery-fee', async (req, res) => {
   const distanceKm = Number(req.query.distance_km);
   if (isNaN(distanceKm)) return res.status(400).json({ error: 'distance_km is required' });
@@ -50,11 +50,11 @@ router.get('/delivery-fee', async (req, res) => {
   res.json({ zone: zone.zone_name, distance_km: distanceKm, delivery_fee: Math.round(fee) });
 });
 
-// GET /settings/delivery-quote?address=... — Section 4's "delivery zone/fee
+// GET /settings/delivery-quote?address=... - Section 4's "delivery zone/fee
 // calculator based on mapped address." Geocodes the address, computes
 // straight-line distance from your business origin (BUSINESS_LAT/LNG in
 // .env), then reuses the same zone/fee logic as /settings/delivery-fee.
-// Straight-line distance is an approximation of actual driving distance —
+// Straight-line distance is an approximation of actual driving distance -
 // fine for zone-tier pricing, not for anything requiring turn-by-turn routing.
 router.get('/delivery-quote', async (req, res) => {
   const { address } = req.query;
@@ -63,7 +63,7 @@ router.get('/delivery-quote', async (req, res) => {
   const originLat = Number(process.env.BUSINESS_LAT);
   const originLng = Number(process.env.BUSINESS_LNG);
   if (isNaN(originLat) || isNaN(originLng)) {
-    return res.status(500).json({ error: 'BUSINESS_LAT/BUSINESS_LNG are not configured in .env — set your shop/warehouse coordinates first.' });
+    return res.status(500).json({ error: 'BUSINESS_LAT/BUSINESS_LNG are not configured in .env - set your shop/warehouse coordinates first.' });
   }
 
   try {
@@ -95,7 +95,7 @@ router.get('/delivery-quote', async (req, res) => {
     });
   } catch (err) {
     console.error(err);
-    res.status(502).json({ error: 'Could not geocode that address right now — try again shortly.' });
+    res.status(502).json({ error: 'Could not geocode that address right now - try again shortly.' });
   }
 });
 
@@ -189,7 +189,7 @@ router.patch('/business', requireAuth, requireRole('admin'), async (req, res) =>
   res.json(rows[0]);
 });
 
-// GET /settings/terms — renders the live Section 8 T&Cs text from current
+// GET /settings/terms - renders the live Section 8 T&Cs text from current
 // business_settings + item_types, for display before a booking is submitted.
 // The exact string returned here is what routes/bookings.js snapshots onto
 // the booking when the customer accepts it.
@@ -218,7 +218,7 @@ router.get('/terms', async (req, res) => {
 2.5 ID Collateral
 - Renter agrees to present one valid government-issued ID at the time of delivery/pickup, which will be held physically as collateral for the duration of the rental.
 - The ID will be returned once the rented items are returned and inspected in acceptable condition.
-- No photo or copy of the ID is taken, stored, or uploaded — it is held physically only and returned in person.
+- No photo or copy of the ID is taken, stored, or uploaded - it is held physically only and returned in person.
 
 3. Care & Handling
 - Renter agrees not to write, tape, staple, nail, or drill on any rented item.

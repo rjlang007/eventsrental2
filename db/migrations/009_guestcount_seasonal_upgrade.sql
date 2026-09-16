@@ -2,24 +2,24 @@
 -- pricing surcharges (Phase 3 refinements).
 --
 -- Guest-count suggestion rules gain:
---   1. minimum_quantity — a floor so a suggestion never drops below a
+--   1. minimum_quantity - a floor so a suggestion never drops below a
 --      sensible baseline even for tiny guest counts (e.g. always suggest
 --      at least 1 tent regardless of ratio math).
---   2. buffer_quantity — a flat number of extra units always added on top
+--   2. buffer_quantity - a flat number of extra units always added on top
 --      of the ratio math (e.g. "+2 spare chairs"), for damage/breakage
 --      margin. Applied AFTER the ceil() rounding, so it's always a clean
 --      add-on, not folded into the rounding.
---   3. notes — free-text admin context (e.g. "matches our 8-seat rounds").
+--   3. notes - free-text admin context (e.g. "matches our 8-seat rounds").
 --
 -- Seasonal / peak pricing rules gain:
---   4. surcharge_type — 'percent' (existing behavior, % of item subtotal)
+--   4. surcharge_type - 'percent' (existing behavior, % of item subtotal)
 --      or 'flat' (a fixed peso amount regardless of subtotal size, useful
 --      for e.g. a flat "holiday rush fee").
---   5. surcharge_amount — the flat-peso value, used when surcharge_type =
+--   5. surcharge_amount - the flat-peso value, used when surcharge_type =
 --      'flat'. surcharge_percent is used when surcharge_type = 'percent'.
 --   6. When more than one active rule matches a date, the rule whose
 --      COMPUTED surcharge is largest for that booking's subtotal wins
---      (not just the highest percent) — enforced in code
+--      (not just the highest percent) - enforced in code
 --      (services/pricing.js), since comparing a flat amount against a
 --      percent requires knowing the subtotal first.
 --

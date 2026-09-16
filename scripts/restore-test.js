@@ -8,7 +8,7 @@
 // (-f, no -Fc), so this uses psql to replay it, same as the .sh version.
 //
 // Requires a TEST_DATABASE_URL pointing at a throwaway database, separate
-// from DATABASE_URL — e.g. create one once with:
+// from DATABASE_URL - e.g. create one once with:
 //   psql $env:DATABASE_URL -c "CREATE DATABASE rental_system_test;"
 // then set TEST_DATABASE_URL to that database's connection string.
 //
@@ -48,7 +48,7 @@ async function main() {
     return;
   }
   if (process.env.TEST_DATABASE_URL === process.env.DATABASE_URL) {
-    console.error('TEST_DATABASE_URL is identical to DATABASE_URL — refusing to run (this would restore over production).');
+    console.error('TEST_DATABASE_URL is identical to DATABASE_URL - refusing to run (this would restore over production).');
     process.exitCode = 1;
     return;
   }

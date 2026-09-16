@@ -2,7 +2,7 @@
 --
 -- Adds item_types.image_url so each rentable item (6ft table, 4ft table,
 -- monoblock chair, etc.) can show a real photo in the customer kiosk-style
--- catalog, instead of a generic icon. Nullable — items without a photo
+-- catalog, instead of a generic icon. Nullable - items without a photo
 -- fall back to the existing icon automatically, nothing breaks.
 --
 -- Run this once against your existing database:

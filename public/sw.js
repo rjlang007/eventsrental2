@@ -2,7 +2,7 @@
 //
 // Scope is deliberately narrow and conservative: this app takes real money
 // and real bookings, so correctness beats offline-cleverness. The rule is
-// simple —
+// simple -
 //   - Cache-first for the static app shell (HTML/CSS/JS/icons): makes the
 //     site installable, and reopening it is instant even on a bad signal.
 //   - Network-only, NEVER cached, for every API route and the Socket.IO
@@ -30,8 +30,8 @@ const APP_SHELL = [
   '/offline.html',
 ];
 
-// Any request whose path starts with one of these is live data — a
-// booking, a price, an inventory count, a chat message — and must always
+// Any request whose path starts with one of these is live data - a
+// booking, a price, an inventory count, a chat message - and must always
 // go to the network. This list mirrors the API mount points in server.js
 // exactly; if a new route prefix is added there, add it here too.
 const NEVER_CACHE_PREFIXES = [
@@ -84,7 +84,7 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // don't touch cross-origin requests (e.g. Nominatim, CDN scripts)
 
   if (isNeverCache(url.pathname)) {
-    // Explicitly bypass the cache for anything API/admin/real-time — let it
+    // Explicitly bypass the cache for anything API/admin/real-time - let it
     // hit the network exactly as if no service worker were installed.
     return;
   }

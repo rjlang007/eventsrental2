@@ -1,6 +1,6 @@
 // Shared pricing helpers used by BOTH services/quotation.js (customer
 // preview + admin official quotation) and routes/bookings.js (actual
-// booking creation). Keeping this logic in one place is intentional —
+// booking creation). Keeping this logic in one place is intentional -
 // bookings.js currently runs its own independent subtotal calculation
 // rather than calling calculateQuotation(), so any rule that should affect
 // what a customer is actually charged has to be wired into both call
@@ -15,8 +15,8 @@
 //
 // Rules can be 'percent' (a % of itemSubtotal) or 'flat' (a fixed peso
 // amount). If more than one active rule's date range covers event_date,
-// the rule with the LARGEST computed peso amount for this subtotal wins —
-// not just the highest percent — since a flat P500 fee and a 10% surcharge
+// the rule with the LARGEST computed peso amount for this subtotal wins -
+// not just the highest percent - since a flat P500 fee and a 10% surcharge
 // aren't directly comparable without knowing the subtotal first. Rules are
 // never stacked/summed, which avoids silently double-charging a customer
 // whose event happens to fall inside two overlapping promo/peak windows
@@ -72,11 +72,11 @@ function round2(n) {
 }
 
 // Returns whether a given event_date falls inside an ACTIVE blackout range
-// (see db/migrations/028_blackout_dates.sql) — a business-wide "we're
+// (see db/migrations/028_blackout_dates.sql) - a business-wide "we're
 // closed" window (warehouse move, holiday, fleet maintenance, etc.),
 // separate from per-item stock availability. If more than one active range
 // covers the date, the earliest-starting one is reported (arbitrary but
-// deterministic — only one reason is ever shown to the customer).
+// deterministic - only one reason is ever shown to the customer).
 async function getBlackoutConflict(dbClient, eventDate) {
   if (!eventDate) return { blocked: false, reason: null, id: null, start_date: null, end_date: null };
 

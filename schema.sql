@@ -1,6 +1,6 @@
 -- ============================================================
 -- Table & Chair Rental Business Management System
--- PostgreSQL Schema — from MASTER-PROMPT Section 7
+-- PostgreSQL Schema - from MASTER-PROMPT Section 7
 -- ============================================================
 
 -- People who own inventory and earn from it
@@ -16,7 +16,7 @@ CREATE TABLE owners (
 -- Item types (catalog level)
 -- base_rental_rate is nullable: a newly added item type (e.g. Tent before
 -- its rate is finalized, per Section 10 Open Items) can exist in the catalog
--- before pricing is set, but should be excluded from booking until priced —
+-- before pricing is set, but should be excluded from booking until priced -
 -- enforced in application code (routes/bookings.js), not the schema.
 CREATE TABLE item_types (
     id SERIAL PRIMARY KEY,
@@ -95,7 +95,7 @@ CREATE TABLE bookings (
     proof_of_payment_url TEXT,
     reviewed_by INT REFERENCES owners(id),  -- who approved/rejected
     review_notes TEXT,              -- admin's reason, internal only
-    id_held TEXT,                   -- e.g. 'Driver''s License' — type of ID physically held as collateral, no image stored
+    id_held TEXT,                   -- e.g. 'Driver''s License' - type of ID physically held as collateral, no image stored
     id_held_by INT REFERENCES users(id), -- which staff/admin is holding it
     id_returned BOOLEAN DEFAULT FALSE,   -- true once ID returned to customer after inspection
     subtotal NUMERIC,
@@ -245,7 +245,7 @@ CREATE TABLE referrals (
     created_at TIMESTAMP DEFAULT now()
 );
 
--- Audit log — tracks who changed what, critical once multiple people have access
+-- Audit log - tracks who changed what, critical once multiple people have access
 CREATE TABLE audit_log (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id),
@@ -266,7 +266,7 @@ CREATE TABLE sessions (
 );
 
 -- ============================================================
--- Business settings (Section 8 — T&Cs template numbers, admin-editable
+-- Business settings (Section 8 - T&Cs template numbers, admin-editable
 -- single-row config so deposit %, damage deposit, late/cleaning fees,
 -- and cancellation windows can be finalized without a code change).
 -- ============================================================
@@ -284,7 +284,7 @@ CREATE TABLE business_settings (
 );
 INSERT INTO business_settings (id) VALUES (1);
 
--- Terms & Conditions acceptance (Section 8 — digital e-signature step).
+-- Terms & Conditions acceptance (Section 8 - digital e-signature step).
 -- The exact rendered text is snapshotted onto the booking at acceptance
 -- time, so what the customer agreed to stays provable even if
 -- business_settings numbers change later.
@@ -292,7 +292,7 @@ ALTER TABLE bookings ADD COLUMN terms_accepted_at TIMESTAMP;
 ALTER TABLE bookings ADD COLUMN terms_snapshot TEXT;
 
 -- ============================================================
--- Indexes (Section 6 — Non-Functional Requirements: Performance)
+-- Indexes (Section 6 - Non-Functional Requirements: Performance)
 -- ============================================================
 CREATE INDEX idx_bookings_event_date ON bookings(event_date);
 CREATE INDEX idx_bookings_status ON bookings(status);

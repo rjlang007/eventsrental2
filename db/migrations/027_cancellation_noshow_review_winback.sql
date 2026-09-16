@@ -3,11 +3,11 @@
 -- 1) Cancellation/no-show fees, tied to the EXISTING deposit/refund policy
 --    (business_settings.full_refund_days_before). Today, cancelling inside
 --    that window just silently withholds the refund (payment_status stays
---    'paid', nothing else happens) — there's no configurable rate and no
+--    'paid', nothing else happens) - there's no configurable rate and no
 --    record of what was kept as a fee vs. what's just uncollected revenue.
 --    This adds:
 --      - a configurable percentage for each case (default 100, so existing
---        behavior — the full deposit is forfeited — doesn't change until an
+--        behavior - the full deposit is forfeited - doesn't change until an
 --        admin deliberately turns it down)
 --      - a place to record the computed amount so it shows up on the
 --        booking and in the audit log, not just as an absence of a refund

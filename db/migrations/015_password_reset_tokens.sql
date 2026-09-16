@@ -2,11 +2,11 @@
 --
 -- Context: previously the only way to change a password was the logged-in
 -- PATCH /auth/password (needs the OLD password) or an admin manually
--- issuing a new one via PATCH /auth/users/:id — no path existed for an
+-- issuing a new one via PATCH /auth/users/:id - no path existed for an
 -- Owner/Delivery/Admin account that's actually locked out.
 --
 -- password_reset_tokens holds one row per requested reset. We store a
--- SHA-256 hash of the token (not the raw token) — the raw token only ever
+-- SHA-256 hash of the token (not the raw token) - the raw token only ever
 -- lives in the emailed link, so hashing it here means a DB dump alone
 -- can't be used to reset anyone's password. expires_at gives a short
 -- (30 min, set in application code) window; used_at is set the moment a

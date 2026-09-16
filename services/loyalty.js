@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 
-// Algorithm 5E — runs on booking status -> 'completed'.
+// Algorithm 5E - runs on booking status -> 'completed'.
 // Tier discounts approximate the spec's examples (3rd = 5% off, 5th = free
 // delivery, 10th = VIP). Free delivery is modeled as a 100%-off-delivery flag
 // via discount_percent on a voucher scoped by admin logic when applied; here
@@ -9,7 +9,7 @@ const crypto = require('crypto');
 const REWARD_TIERS = {
   3: { discount_percent: 5, label: '5% off next booking' },
   5: { discount_percent: 100, label: 'Free delivery on next booking' },
-  10: { discount_percent: 15, label: 'VIP — 15% off next booking' },
+  10: { discount_percent: 15, label: 'VIP - 15% off next booking' },
 };
 
 function generateVoucherCode() {

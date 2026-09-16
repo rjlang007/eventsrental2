@@ -2,11 +2,11 @@
 //
 // Server-side verification for hCaptcha, used to gate POST /auth/register
 // (Section: fake-booking hardening). A free hCaptcha account/site is
-// required — see .env's HCAPTCHA_SITE_KEY/HCAPTCHA_SECRET comments.
+// required - see .env's HCAPTCHA_SITE_KEY/HCAPTCHA_SECRET comments.
 //
 // Deliberately fails OPEN when not configured (captchaConfigured() ===
 // false) rather than blocking every signup on a fresh install that hasn't
-// set up hCaptcha yet — routes/auth.js checks captchaConfigured() and logs
+// set up hCaptcha yet - routes/auth.js checks captchaConfigured() and logs
 // a one-time warning instead of hard-requiring a token in that case.
 
 function captchaConfigured() {
@@ -41,7 +41,7 @@ async function verifyCaptcha(token, remoteIp) {
   } catch (err) {
     // Network hiccup talking to hCaptcha shouldn't be indistinguishable
     // from a bad captcha to the person registering, but it also shouldn't
-    // let signups through unchecked — log it clearly and fail closed.
+    // let signups through unchecked - log it clearly and fail closed.
     console.error('[captcha] siteverify request failed:', err.message);
     return { success: false, error: 'Could not verify captcha right now. Please try again.' };
   }

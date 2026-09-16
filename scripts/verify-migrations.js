@@ -49,15 +49,15 @@ const CHECKS = [
       if (rows.length) {
         console.log(`✅ ${check.label}`);
       } else {
-        console.log(`❌ ${check.label} — NOT FOUND`);
+        console.log(`❌ ${check.label} - NOT FOUND`);
         allGood = false;
       }
     } catch (err) {
-      console.log(`❌ ${check.label} — error checking: ${err.message}`);
+      console.log(`❌ ${check.label} - error checking: ${err.message}`);
       allGood = false;
     }
   }
-  console.log(allGood ? '\nAll checks passed.' : '\nSome checks failed — run npm run db:migrate and retry.');
+  console.log(allGood ? '\nAll checks passed.' : '\nSome checks failed - run npm run db:migrate and retry.');
   await pool.end();
   process.exitCode = allGood ? 0 : 1;
 })();

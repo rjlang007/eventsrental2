@@ -1,7 +1,7 @@
 -- Migration: QR tags for count-out (loading the truck) / count-in (return)
 --
 -- inventory_units already has a unique unit_code (e.g. 'CHAIR-0042') from
--- the original schema — this migration doesn't need to add that. What's
+-- the original schema - this migration doesn't need to add that. What's
 -- missing is somewhere to record *which physical units* were scanned out
 -- for a given booking and scanned back in, so a delivery crew can print/
 -- stick a QR label (encoding unit_code) on each chair/table and use a

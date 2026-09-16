@@ -1,5 +1,5 @@
 /* ============================================================
-   Customer App — Dashboard Shell
+   Customer App - Dashboard Shell
    Same structural pattern as the Admin Console (admin.css):
    a fixed sidebar with grouped nav links + a topbar + a content
    pane. Themed in the site's own ivy-green identity (style.css's
@@ -17,7 +17,7 @@ body { margin: 0; }
 .cshell { display: flex; min-height: 100vh; min-height: 100dvh; background: var(--court); }
 
 /* Guest mode (not logged in, no other-portal session either): no sidebar,
-   no admin-style topbar — just the marketing landing page + login, like a
+   no admin-style topbar - just the marketing landing page + login, like a
    normal storefront homepage. Applied/removed by customer-shell.js. */
 .cshell.guest-mode .c-sidebar,
 .cshell.guest-mode .c-sidebar-backdrop,
@@ -162,7 +162,7 @@ body { margin: 0; }
    drawer, which the tab bar's own "More" tab opens. Each tab is just a
    proxy click onto the existing sidebar button, so all of app.js's/
    customer-shell.js's routing, active-state and title-sync logic is
-   reused unchanged — this is a second set of triggers, not a second
+   reused unchanged - this is a second set of triggers, not a second
    source of truth. */
 .c-bottom-nav {
   display: none;
@@ -236,7 +236,7 @@ body { margin: 0; }
   .c-sidebar-foot { padding-bottom: max(12px, env(safe-area-inset-bottom)); }
 }
 
-/* Larger touch targets throughout the shell on touch devices — 44px is
+/* Larger touch targets throughout the shell on touch devices - 44px is
    the platform-recommended minimum tap size (Apple HIG / Material). */
 @media (pointer: coarse) {
   .c-menu-toggle { width: 44px; height: 44px; }

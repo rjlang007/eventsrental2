@@ -9,7 +9,7 @@
 --   - are excluded from live quotes (services/quotation.js)
 -- but stay fully visible to admin (GET /settings/addons/all) so they can be
 -- re-enabled anytime. Past bookings/receipts referencing a since-disabled
--- add-on are unaffected — rate_used is already frozen per-booking.
+-- add-on are unaffected - rate_used is already frozen per-booking.
 --
 -- Run this once against your existing database:
 --   psql $env:DATABASE_URL -f db/migrations/020_addon_active.sql

@@ -1,7 +1,7 @@
 {
   "name": "rental-system",
   "version": "0.2.0",
-  "description": "Table & Chair Rental Business Management System — full build (Phases 1-5)",
+  "description": "Table & Chair Rental Business Management System - full build (Phases 1-5)",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

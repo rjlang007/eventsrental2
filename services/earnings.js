@@ -1,11 +1,11 @@
-// Algorithm 5D v2 (Section 5) — runs when a booking's status transitions to 'completed'.
+// Algorithm 5D v2 (Section 5) - runs when a booking's status transitions to 'completed'.
 //
-// SPLIT MODEL — investment-percentage based, not per-batch/per-owner-stock based:
+// SPLIT MODEL - investment-percentage based, not per-batch/per-owner-stock based:
 //   1. order_gross = the booking's item subtotal (ALL items, regardless of
-//      whose purchase batch fulfilled them — stock ownership no longer
+//      whose purchase batch fulfilled them - stock ownership no longer
 //      determines who gets credited).
 //   2. operational_cost = delivery_fee + labor_fee + any expenses logged
-//      against this booking (fuel, vehicle maintenance, travel/fare, etc. —
+//      against this booking (fuel, vehicle maintenance, travel/fare, etc. -
 //      see routes/settings.js POST /expenses with related_booking_id set).
 //   3. adjusted_gross = order_gross - operational_cost. This is the shared
 //      profit pool for the booking.
@@ -14,21 +14,21 @@
 //      day-to-day operations.
 //   5. distributable_amount = adjusted_gross - management_fee_amount.
 //   6. distributable_amount is split among all ACTIVE owners (including
-//      Randall — see owners.is_active) in proportion to owners.investment_percent
-//      — i.e. by how much capital each person put into the business, not by
+//      Randall - see owners.is_active) in proportion to owners.investment_percent
+//      - i.e. by how much capital each person put into the business, not by
 //      whose item was rented. Randall's net_amount = his management_fee_amount
 //      + his own investment_share_amount. A newly-added owner or one removed
 //      via is_active changes this split starting with the next booking that
-//      completes — nothing needs to be recalculated by hand.
+//      completes - nothing needs to be recalculated by hand.
 //   7. If the booking has a late_fee_amount or cleaning_fee_amount, that
 //      money is Randall's personal income (his own time/cost to handle late
-//      returns and cleaning) and is NOT part of the shared pool — it's
+//      returns and cleaning) and is NOT part of the shared pool - it's
 //      written as a separate 'personal_fee_income' row, credited 100% to
 //      Randall only.
 //
 // Every row's rates (management_fee_percent, investment_percent_used) are
 // frozen at the moment they're written, and every row gets a plain-English
-// `explanation` string — so if the admin changes an owner's investment % or
+// `explanation` string - so if the admin changes an owner's investment % or
 // the management fee % later, every past transaction still reads exactly as
 // it was actually calculated, and only new bookings use the new numbers.
 async function runEarningsSplit(client, bookingId) {
@@ -63,7 +63,7 @@ async function runEarningsSplit(client, bookingId) {
 
   // Operational costs = booking-level delivery/labor fee, PLUS any logged
   // expenses tied to this specific booking (fuel, vehicle maintenance,
-  // travel/fare, etc. via expenses.related_booking_id) — so those costs
+  // travel/fare, etc. via expenses.related_booking_id) - so those costs
   // actually reduce the shared pool instead of silently eating into
   // Randall's own pocket.
   const bookingExpensesResult = await client.query(
@@ -78,7 +78,7 @@ async function runEarningsSplit(client, bookingId) {
   const adjustedGross = round2(orderGross - operationalCost);
 
   // Only owners currently flagged is_active participate in this (and every
-  // future) split — this is what makes the split "responsive" to owners
+  // future) split - this is what makes the split "responsive" to owners
   // being added or removed. Because this query runs fresh every time a
   // booking completes (not once at startup), a co-owner added or
   // deactivated in the admin console takes effect on the very next booking
@@ -90,7 +90,7 @@ async function runEarningsSplit(client, bookingId) {
 
   // Randall = whoever is flagged runs_business. If nobody is flagged
   // (misconfigured / migration not run), skip the management-fee step
-  // rather than guessing who should get it — the investment split still runs.
+  // rather than guessing who should get it - the investment split still runs.
   const primaryOwner = owners.find((o) => o.runs_business === true);
 
   const settingsResult = await client.query(
@@ -110,7 +110,7 @@ async function runEarningsSplit(client, bookingId) {
   // values that don't sum to 100 (e.g. a new owner added but not yet
   // assigned a %). We still split proportionally against whatever the
   // percentages actually sum to, rather than silently losing/inventing
-  // money — but this getting triggered is a sign the admin should fix the
+  // money - but this getting triggered is a sign the admin should fix the
   // owners' investment_percent values.
   const totalInvestmentPercent = owners.reduce(
     (sum, o) => sum + Number(o.investment_percent || 0), 0
@@ -128,7 +128,7 @@ async function runEarningsSplit(client, bookingId) {
     const netAmount = round2(ownerManagementFee + investmentShareAmount);
 
     // Owners with 0% investment and no management-fee role have nothing to
-    // record for this booking — skip writing an empty row for them.
+    // record for this booking - skip writing an empty row for them.
     if (netAmount === 0 && investmentPercentUsed === 0 && !isPrimaryOwner) continue;
 
     let explanation =
@@ -174,7 +174,7 @@ async function runEarningsSplit(client, bookingId) {
     inserted.push(result.rows[0]);
   }
 
-  // Late/cleaning fees are Randall's personal income — never split with
+  // Late/cleaning fees are Randall's personal income - never split with
   // co-owners. Written as a distinct, clearly-labeled row so it's still
   // fully auditable, just outside the shared pool.
   const personalFeeTotal = round2(

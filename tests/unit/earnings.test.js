@@ -17,7 +17,7 @@ const { runEarningsSplit } = require('../../services/earnings');
 // That fixed shape means we can test the real money-math in earnings.js
 // without a live database: the mock below pattern-matches on the SQL text
 // (which is the actual contract earnings.js relies on) and, for the INSERT
-// calls, echoes back a row built from exactly the params earnings.js sent —
+// calls, echoes back a row built from exactly the params earnings.js sent -
 // the same thing a real `RETURNING *` would hand back.
 // ---------------------------------------------------------------------------
 function makeMockClient({ booking, items, addons, owners, managementFeePercent, bookingExpensesTotal = 0 }) {
@@ -98,7 +98,7 @@ function makeMockClient({ booking, items, addons, owners, managementFeePercent, 
 }
 
 // A value that's already been rounded to whole centavos has no more than
-// 2 decimal places of real precision — this catches floating-point noise
+// 2 decimal places of real precision - this catches floating-point noise
 // like 19.200000000000003 slipping into a row that's meant to be handed
 // to an accountant.
 function expectRoundedToCents(value) {
@@ -190,7 +190,7 @@ describe('runEarningsSplit', () => {
     expect(wifeRow.net_amount).toBe(400);
 
     // The management fee plus both investment shares must sum back to the
-    // original adjusted gross — nobody's money should vanish or double up.
+    // original adjusted gross - nobody's money should vanish or double up.
     expect(randallRow.management_fee_amount + randallRow.investment_share_amount + wifeRow.investment_share_amount).toBe(1000);
   });
 
@@ -249,7 +249,7 @@ describe('runEarningsSplit', () => {
   });
 
   test('owners whose investment_percent do not sum to 100 still split proportionally against the actual total', async () => {
-    // Sums to 60, not 100 — e.g. a new owner added but not yet assigned a %.
+    // Sums to 60, not 100 - e.g. a new owner added but not yet assigned a %.
     // The split should still be proportional (2:1) against the actual 60,
     // not silently invent or lose money.
     const client = makeMockClient({
@@ -291,7 +291,7 @@ describe('runEarningsSplit', () => {
     expect(feeRow.net_amount).toBe(150); // 100 + 50
 
     const wifeRow = result.find((r) => r.owner_id === 2 && r.entry_type === 'investment_share');
-    // Wife's investment share is untouched by the late/cleaning fees —
+    // Wife's investment share is untouched by the late/cleaning fees -
     // those never enter the shared pool.
     expect(wifeRow.net_amount).toBe(400); // 50% of (1000 - 200 management fee)
   });
@@ -325,7 +325,7 @@ describe('runEarningsSplit', () => {
   });
 
   test('all monetary fields stay rounded to whole centavos even with inputs prone to floating-point drift', async () => {
-    // 0.1 * 3 in raw JS floating point is 0.30000000000000004 — a classic
+    // 0.1 * 3 in raw JS floating point is 0.30000000000000004 - a classic
     // float-drift trigger. This checks the fields earnings.js explicitly
     // rounds never carry that noise into a row meant for an accountant.
     const client = makeMockClient({

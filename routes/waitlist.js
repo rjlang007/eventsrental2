@@ -1,11 +1,11 @@
-// Waitlist ("notify me if this frees up") — Medium-effort feature #1.
+// Waitlist ("notify me if this frees up") - Medium-effort feature #1.
 //
 // A customer who wants more of an item_type than is currently available for
 // a given event_date can join a waitlist instead of just being turned away
 // at checkout. services/waitlist-notifier.js polls pending entries on a
 // schedule and, the moment enough stock frees up for that item/date,
 // notifies the customer (in-app + email/SMS) and marks the entry
-// 'notified'. Joining does NOT reserve anything — it's just a heads-up
+// 'notified'. Joining does NOT reserve anything - it's just a heads-up
 // list; the customer still has to come back and actually book.
 
 const express = require('express');
@@ -16,7 +16,7 @@ const { getRemainingQuantity } = require('../services/availability');
 
 router.param('id', numericParamGuard('Waitlist entry id'));
 
-// POST /waitlist — customer joins the waitlist for an item/date/quantity.
+// POST /waitlist - customer joins the waitlist for an item/date/quantity.
 router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
   const { item_type_id, event_date, quantity } = req.body;
   const customer_id = req.user.linked_customer_id;
@@ -32,9 +32,9 @@ router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
   const { rows: itemRows } = await pool.query('SELECT id, name FROM item_types WHERE id = $1', [item_type_id]);
   if (!itemRows[0]) return res.status(404).json({ error: 'Item type not found' });
 
-  // Not a hard block — a customer might still want the heads-up even if
+  // Not a hard block - a customer might still want the heads-up even if
   // stock technically covers them right now (e.g. they're not ready to
-  // commit yet) — just a friendly note back on the response.
+  // commit yet) - just a friendly note back on the response.
   const currentlyAvailable = await getRemainingQuantity(item_type_id, event_date, 1);
 
   const { rows } = await pool.query(
@@ -48,12 +48,12 @@ router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
     item_type_name: itemRows[0].name,
     currently_available: currentlyAvailable,
     note: currentlyAvailable >= Number(quantity)
-      ? 'Looks like enough is actually available right now — you can book normally, or stay on the list in case that changes.'
+      ? 'Looks like enough is actually available right now - you can book normally, or stay on the list in case that changes.'
       : undefined,
   });
 });
 
-// GET /waitlist — customers see their own entries; admins see everyone's
+// GET /waitlist - customers see their own entries; admins see everyone's
 // (optionally filtered by ?status=pending|notified|cancelled).
 router.get('/', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
   const { status } = req.query;
@@ -81,7 +81,7 @@ router.get('/', requireAuth, requireRole('customer', 'admin'), async (req, res) 
   res.json(rows);
 });
 
-// DELETE /waitlist/:id — the customer who joined can leave the list;
+// DELETE /waitlist/:id - the customer who joined can leave the list;
 // admin can remove any entry (e.g. cleaning up stale ones).
 router.delete('/:id', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM waitlist_entries WHERE id = $1', [req.params.id]);

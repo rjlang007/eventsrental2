@@ -1,4 +1,4 @@
-/* Event Layout Designer — uses the same design tokens (--green-deep, --ink,
+/* Event Layout Designer - uses the same design tokens (--green-deep, --ink,
    --line, etc.) already declared in :root by style.css, which this page
    also loads, so it stays visually consistent with the rest of the site. */
 
@@ -74,7 +74,7 @@ body { background: var(--court); }
 .ld-palette-icon { font-size: 18px; width: 24px; text-align: center; flex-shrink: 0; }
 .ld-palette-dims { font-size: 11px; color: var(--muted); display: block; }
 
-/* "Planning only" badges + legend — see availabilityFor() in layout-designer.js */
+/* "Planning only" badges + legend - see availabilityFor() in layout-designer.js */
 .ld-palette-legend {
   font-size: 11px; line-height: 1.5; color: var(--muted); background: var(--green-wash);
   border: 1px solid var(--line); border-radius: var(--radius-sm); padding: 8px 10px; margin: 0 0 12px;
@@ -139,7 +139,7 @@ body { background: var(--court); }
 }
 .ld-item.dragging {
   cursor: grabbing; opacity: 0.92; z-index: 50; box-shadow: 0 8px 18px rgba(10,20,14,0.28);
-  transition: box-shadow .15s ease; /* no left/top/transform easing while actively dragging — must track the pointer 1:1 */
+  transition: box-shadow .15s ease; /* no left/top/transform easing while actively dragging - must track the pointer 1:1 */
 }
 .ld-item.selected { outline: 2px solid var(--green-bright); outline-offset: 2px; z-index: 40; box-shadow: 0 3px 10px rgba(10,20,14,0.2); }
 .ld-item.group-selected { outline: 2px dashed var(--green-bright); outline-offset: 2px; z-index: 39; }
@@ -154,7 +154,7 @@ body { background: var(--court); }
 .ld-item.auto-chair { cursor: grab; }
 
 /* Tents are a roof over the setup, not another piece of furniture
-   competing for floor space — keep them see-through by default so
+   competing for floor space - keep them see-through by default so
    whatever's placed underneath (tables, chairs, the dance floor) stays
    readable, and only firm up a bit while actively selected/dragged so
    it's still easy to grab and resize. */
@@ -182,7 +182,7 @@ body { background: var(--court); }
 }
 .ld-item-blocked { animation: ld-shake .32s ease; }
 
-/* Soft warnings — never block placement, just flag it */
+/* Soft warnings - never block placement, just flag it */
 .ld-item.has-overlap { outline: 2px dashed #c44030; outline-offset: 2px; }
 .ld-item.out-of-bounds { outline: 2px dashed #c48a1a; outline-offset: 2px; }
 .ld-item.locked { cursor: not-allowed; }

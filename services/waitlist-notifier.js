@@ -1,14 +1,14 @@
-// Waitlist notifier — the other half of routes/waitlist.js. Stock frees up
+// Waitlist notifier - the other half of routes/waitlist.js. Stock frees up
 // asynchronously (a cancellation, a rejection, a no-show release, a newly
 // added batch) from all kinds of different code paths, so rather than
 // hooking a check into every single one of them, this runs on a schedule
 // (same pattern as services/reminders.js / review-nudges.js) and
 // re-evaluates every still-pending entry directly against
-// check_item_availability() — the exact same function real bookings use,
+// check_item_availability() - the exact same function real bookings use,
 // so "enough is free" here means the customer really could book it.
 //
 // Runs every 15 minutes rather than daily/hourly like the other cron
-// jobs — a freed-up table or chair is time-sensitive; the customer who
+// jobs - a freed-up table or chair is time-sensitive; the customer who
 // notices first gets it, so a long delay defeats the point.
 
 const cron = require('node-cron');
@@ -34,7 +34,7 @@ async function runWaitlistSweep(io) {
       if (remaining < entry.quantity) continue;
 
       const message =
-        `Good news — ${entry.quantity}× ${entry.item_type_name} is now available for ${entry.event_date.toISOString().slice(0, 10)}. ` +
+        `Good news - ${entry.quantity}× ${entry.item_type_name} is now available for ${entry.event_date.toISOString().slice(0, 10)}. ` +
         `Log in and book soon, since it's first-come-first-served.`;
 
       await notifyCustomer(

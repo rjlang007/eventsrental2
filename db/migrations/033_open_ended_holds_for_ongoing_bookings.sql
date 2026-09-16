@@ -2,12 +2,12 @@
 --
 -- Context: check_item_availability() (migration 001) and the mirrored
 -- query in GET /inventory/availability (routes/inventory.js) both decide
--- whether a unit is "committed" purely from date math — does the
+-- whether a unit is "committed" purely from date math - does the
 -- requested date fall inside [event_date, event_date + days_rented - 1]?
 --
 -- That works fine for future/upcoming bookings, but it has a real-world
 -- gap: once a booking's originally-scheduled window ends, the date math
--- stops counting it as committed and the item shows as available again —
+-- stops counting it as committed and the item shows as available again -
 -- even if the admin hasn't actually gotten the tables/chairs back yet and
 -- the booking is still sitting in 'ongoing' status. A late pickup, a
 -- client asking to keep items an extra day, or the admin simply not
@@ -20,7 +20,7 @@
 -- to 'available' (see routes/bookings.js). So the fix here is: as long as
 -- a booking is 'ongoing' (i.e. NOT YET marked 'completed'), it continues
 -- to block every date from today onward, regardless of what its original
--- days_rented window said — not just its originally scheduled dates.
+-- days_rented window said - not just its originally scheduled dates.
 -- The moment an admin marks it 'completed' (materials recalled/collected
 -- back), it drops out of this clause immediately and the stock reappears
 -- as available on the very next availability check.
@@ -44,7 +44,7 @@ BEGIN
 
     -- Total physical stock still fit to rent (damaged/retired units are
     -- permanently out of the pool regardless of dates; maintenance is not
-    -- excluded here on the assumption it's a temporary/current-only state —
+    -- excluded here on the assumption it's a temporary/current-only state -
     -- adjust if you want maintenance units excluded from future dates too).
     SELECT COUNT(*) INTO total_usable
     FROM inventory_units iu
@@ -54,7 +54,7 @@ BEGIN
 
     -- Quantity already committed by overlapping active bookings, OR by any
     -- 'ongoing' booking that hasn't been marked 'completed' (recalled/
-    -- collected) yet — see migration header above for why the latter has
+    -- collected) yet - see migration header above for why the latter has
     -- to be open-ended instead of date-bounded.
     SELECT COALESCE(SUM(bi.quantity), 0) INTO committed
     FROM booking_items bi

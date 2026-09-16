@@ -5,21 +5,21 @@ const { requireAuth, requireRole, requireSelfOrAdmin, numericParamGuard } = requ
 
 router.param('id', numericParamGuard('Owner id'));
 
-// GET /owners — admin only (full list, including inactive so the admin can
+// GET /owners - admin only (full list, including inactive so the admin can
 // still see/reactivate a removed owner); Section L permissions matrix
 router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM owners ORDER BY is_active DESC, id');
   res.json(rows);
 });
 
-// GET /owners/:id — admin, or the owner themself
+// GET /owners/:id - admin, or the owner themself
 router.get('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM owners WHERE id = $1', [req.params.id]);
   if (!rows[0]) return res.status(404).json({ error: 'Owner not found' });
   res.json(rows[0]);
 });
 
-// POST /owners — admin only, e.g. adding a new co-owner
+// POST /owners - admin only, e.g. adding a new co-owner
 router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { name, investment_percent, contact_info, runs_business } = req.body;
   if (!name) return res.status(400).json({ error: 'name is required' });
@@ -41,7 +41,7 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   );
 
   // A brand-new owner starts with whatever investment_percent was given
-  // (0 if omitted) — this immediately changes the shared-pool math for every
+  // (0 if omitted) - this immediately changes the shared-pool math for every
   // OTHER active owner too, since shares are computed against the live sum
   // each time a booking completes (services/earnings.js). Nothing else to
   // wire up: the split is responsive by construction.
@@ -49,10 +49,10 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// PATCH /owners/:id — admin only. Owner accounts (Mother/Wife) are
+// PATCH /owners/:id - admin only. Owner accounts (Mother/Wife) are
 // monitor-only per Section L: they can view their own profile/earnings via
-// the GET routes below, but can't edit anything themselves — including
-// their own contact_info — so every change (including a phone/email
+// the GET routes below, but can't edit anything themselves - including
+// their own contact_info - so every change (including a phone/email
 // update) goes through Randall/admin.
 router.patch('/:id', requireAuth, requireRole('admin'), async (req, res) => {
   const { name, investment_percent, contact_info, runs_business, is_active } = req.body;
@@ -83,13 +83,13 @@ router.patch('/:id', requireAuth, requireRole('admin'), async (req, res) => {
   res.json(rows[0]);
 });
 
-// PATCH /owners/:id/status — admin only. Dedicated enable/disable endpoint
+// PATCH /owners/:id/status - admin only. Dedicated enable/disable endpoint
 // for "removing" a shareholder without deleting their historical record
 // (earnings/inventory-batch/addon rows still reference owners.id, so a hard
 // DELETE would either fail on the foreign key or destroy audit history).
 // Deactivating an owner here means: they stop appearing in future earnings
 // splits (services/earnings.js only queries is_active owners) and stop
-// counting toward the "investment % should sum to 100" check below — but
+// counting toward the "investment % should sum to 100" check below - but
 // every past earnings row they already have stays exactly as it was.
 // Reactivating (is_active: true) brings them back into the next split.
 router.patch('/:id/status', requireAuth, requireRole('admin'), async (req, res) => {
@@ -115,7 +115,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin'), async (req, res) 
 });
 
 // Adds an `investment_percent_total` warning to the response if all ACTIVE
-// owners' investment_percent don't sum to 100 — doesn't block the save (so
+// owners' investment_percent don't sum to 100 - doesn't block the save (so
 // you can update owners one at a time), just flags it so it doesn't
 // silently distort every future booking's earnings split. Inactive
 // (removed) owners are excluded from this check since they no longer
@@ -129,12 +129,12 @@ async function warnIfNotBalanced(res, savedOwner) {
   return total;
 }
 
-// GET /owners/:id/earnings — per-transaction breakdown (Section A, K.4, M "My Earnings")
+// GET /owners/:id/earnings - per-transaction breakdown (Section A, K.4, M "My Earnings")
 // Admin sees any owner's earnings; an Owner account only sees their own.
 router.get('/:id/earnings', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   // entry_type distinguishes "my investment share of a booking's shared
   // profit pool" (investment_share) from "personal late/cleaning fee income
-  // that isn't split with co-owners" (personal_fee_income) — this matters
+  // that isn't split with co-owners" (personal_fee_income) - this matters
   // for DTI/tax transparency: every row must say what it is and how it was
   // calculated (see explanation).
   const { rows } = await pool.query(
@@ -169,7 +169,7 @@ router.get('/:id/earnings', requireAuth, requireSelfOrAdmin('id'), async (req, r
   res.json({ transactions: rows, totals });
 });
 
-// PATCH /owners/earnings/:earningsId/payout — admin marks a specific booking payout as paid
+// PATCH /owners/earnings/:earningsId/payout - admin marks a specific booking payout as paid
 router.patch(
   '/earnings/:earningsId/payout',
   requireAuth,

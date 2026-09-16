@@ -2,7 +2,7 @@
 //
 // Automated PostgreSQL backup via pg_dump, with rotation (keeps the last
 // N backups, deletes older ones automatically so disk doesn't fill up).
-// Requires pg_dump to be on your PATH — you already confirmed this works
+// Requires pg_dump to be on your PATH - you already confirmed this works
 // (psql --version succeeded), so pg_dump should be right next to it.
 //
 // Run manually:

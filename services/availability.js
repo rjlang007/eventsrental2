@@ -7,7 +7,7 @@ const pool = require('../db/pool');
 
 /**
  * Checks remaining stock for a single item_type over a date range.
- * Read-only — safe to call outside a transaction for pre-submit UI checks
+ * Read-only - safe to call outside a transaction for pre-submit UI checks
  * (e.g. "3 left for this date" on the booking form).
  *
  * @param {number} itemTypeId
@@ -111,7 +111,7 @@ async function createBookingWithItems(bookingData, items) {
 
 /**
  * Finds the soonest time a given quantity of an item_type becomes available,
- * accounting for same-day turnover — e.g. "20 chairs rented until 3:00 PM,
+ * accounting for same-day turnover - e.g. "20 chairs rented until 3:00 PM,
  * customer wants 5 at 3:30 PM" should say "available from 4:00 PM" (adding
  * business_settings.turnaround_buffer_minutes for pickup travel + cleaning),
  * not just "unavailable today."
@@ -119,7 +119,7 @@ async function createBookingWithItems(bookingData, items) {
  * This is intentionally separate from check_item_availability() (which stays
  * date-level, used at booking creation) because "next available" needs to
  * simulate stock freeing up over time, which is awkward to express as a
- * single SQL query — done here in JS instead.
+ * single SQL query - done here in JS instead.
  *
  * @param {number} itemTypeId
  * @param {number} requestedQuantity
@@ -159,12 +159,12 @@ async function getNextAvailableTime(itemTypeId, requestedQuantity, requestedStar
   // + buffer if no end_time was set on the booking).
   // 'ongoing' bookings are a special case: they're still physically out
   // and only free up when an admin marks them 'completed' (materials
-  // recalled/collected — see PATCH /bookings/:id/status), which is a
+  // recalled/collected - see PATCH /bookings/:id/status), which is a
   // manual event this function can't predict a timestamp for. Rather than
   // let the date-math below compute a free_at that may already be in the
   // past (falsely implying the stock is free right now when it may still
   // be sitting unreturned at a venue), treat an 'ongoing' commitment's
-  // free_at as 'infinity' — it never "releases" in this simulation until
+  // free_at as 'infinity' - it never "releases" in this simulation until
   // the admin actually completes it and check_item_availability picks
   // that up on the next call.
   const { rows: commitments } = await pool.query(
@@ -197,7 +197,7 @@ async function getNextAvailableTime(itemTypeId, requestedQuantity, requestedStar
   );
 
   // Greedy simulation: start assuming every one of those commitments is
-  // still holding its units at requestedAt (conservative — safe against
+  // still holding its units at requestedAt (conservative - safe against
   // overselling), then release them one at a time in order of free_at,
   // checking after each release whether enough is now free.
   let committed = commitments.reduce((sum, c) => sum + c.quantity, 0);
@@ -210,7 +210,7 @@ async function getNextAvailableTime(itemTypeId, requestedQuantity, requestedStar
     committed -= c.quantity;
     if (totalUsable - committed >= requestedQuantity) {
       // pg represents 'infinity'::timestamp as the JS primitive Infinity,
-      // not a Date — that's an 'ongoing', not-yet-recalled commitment (see
+      // not a Date - that's an 'ongoing', not-yet-recalled commitment (see
       // query above), so there's no knowable free_at yet. Report null
       // rather than an Invalid Date from `new Date(Infinity)`.
       const availableAt = c.free_at === Infinity ? null : new Date(c.free_at);

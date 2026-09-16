@@ -3,7 +3,7 @@
 #
 # Restores the most recent backup into a throwaway database so you can
 # confirm the backup is actually valid, WITHOUT touching production data.
-# Run this periodically (e.g. monthly) — a backup you've never restored
+# Run this periodically (e.g. monthly) - a backup you've never restored
 # is not a verified backup.
 #
 # Usage: ./scripts/restore-test.sh [path_to_backup.sql.gz]

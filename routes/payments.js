@@ -10,14 +10,14 @@ const { PAYMENT_ELIGIBLE_STATUSES } = require('../utils/bookingStatus');
 const { notifyPaymentReceived } = require('../services/notification-triggers');
 const { hasValidSignature } = require('../utils/fileValidation');
 
-// Only :bookingId is numeric — :ref (proof-of-payment file reference) is a
+// Only :bookingId is numeric - :ref (proof-of-payment file reference) is a
 // generated filename token and must NOT be guarded as an integer.
 router.param('bookingId', numericParamGuard('Booking id'));
 
 // Section 6: "File uploads (payment proofs, item-condition photos) validated
 // for type/size, stored outside the public web root, served only to
 // authorized roles." uploads/ is NOT served statically by Express (see
-// server.js) — files only leave the server through the protected GET below.
+// server.js) - files only leave the server through the protected GET below.
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 if (!fs.existsSync(UPLOAD_DIR)) fs.mkdirSync(UPLOAD_DIR, { recursive: true });
 
@@ -44,24 +44,24 @@ const upload = multer({
   },
 });
 
-// POST /payments/proof — customer uploads a payment proof image/PDF for a booking.
+// POST /payments/proof - customer uploads a payment proof image/PDF for a booking.
 // Returns an internal file reference (not a public URL) to store on the booking.
 //
 // Section D: payment is only ever accepted once admin has reviewed and
-// confirmed the booking — never while it's still 'inquiry'/'pending_review'
+// confirmed the booking - never while it's still 'inquiry'/'pending_review'
 // (that's what "reviewed and confirmed" means) and never once it's been
 // 'rejected'/'cancelled'. booking_id is required here specifically so we
 // can look that status up before accepting the file; PAYMENT_ELIGIBLE_STATUSES
 // is the single source of truth for the gate, shared with PATCH
 // /bookings/:id/payment in routes/bookings.js. Also confirms total_due has
 // actually been finalized (set by PATCH /bookings/:id/review's approve
-// step, Phase 4) before accepting a proof — a booking should never be
+// step, Phase 4) before accepting a proof - a booking should never be
 // 'confirmed' without a total to pay against, but this is a defensive,
 // independent check rather than trusting that invariant blindly.
 router.post('/proof', requireAuth, requireRole('customer', 'admin'), upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'file is required' });
 
-  // Clean up the just-uploaded file on any rejection below — multer has
+  // Clean up the just-uploaded file on any rejection below - multer has
   // already written it to disk by this point, and we don't want orphaned
   // uploads piling up in uploads/ for requests we're refusing.
   const cleanupUploadedFile = () => fs.unlink(req.file.path, () => {});
@@ -98,7 +98,7 @@ router.post('/proof', requireAuth, requireRole('customer', 'admin'), upload.sing
   res.status(201).json({ file_ref: req.file.filename });
 });
 
-// DELETE /payments/proof/:ref — removes a proof uploaded during a failed
+// DELETE /payments/proof/:ref - removes a proof uploaded during a failed
 // second-step attach, preventing orphaned files in uploads/.
 router.delete('/proof/:ref', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
   const bookingId = Number(req.body?.booking_id);
@@ -115,7 +115,7 @@ router.delete('/proof/:ref', requireAuth, requireRole('customer', 'admin'), asyn
   res.status(204).end();
 });
 
-// PATCH /payments/:bookingId/verify — admin manually accepts or rejects a
+// PATCH /payments/:bookingId/verify - admin manually accepts or rejects a
 // customer's payment proof. No payment gateway or webhook is involved.
 router.patch('/:bookingId/verify', requireAuth, requireRole('admin'), async (req, res) => {
   const { decision, rejection_note } = req.body || {};
@@ -147,7 +147,7 @@ router.patch('/:bookingId/verify', requireAuth, requireRole('admin'), async (req
   res.json(rows[0]);
 });
 
-// POST /payments/condition-photo — before/after condition photos for damage_reports
+// POST /payments/condition-photo - before/after condition photos for damage_reports
 router.post('/condition-photo', requireAuth, requireRole('admin', 'delivery_staff'), upload.single('file'), async (req, res) => {
   if (!req.file) return res.status(400).json({ error: 'file is required' });
   if (!(await hasValidSignature(req.file.path, req.file.mimetype))) {
@@ -157,7 +157,7 @@ router.post('/condition-photo', requireAuth, requireRole('admin', 'delivery_staf
   res.status(201).json({ file_ref: req.file.filename });
 });
 
-// GET /payments/file/:ref — protected file serving. Only admin, or the
+// GET /payments/file/:ref - protected file serving. Only admin, or the
 // customer who owns the related booking, may fetch a given proof-of-payment.
 router.get('/file/:ref', requireAuth, async (req, res) => {
   const ref = req.params.ref;
@@ -181,7 +181,7 @@ router.get('/file/:ref', requireAuth, async (req, res) => {
   });
 });
 
-// GET /payments/:bookingId/refund — fetch the refund state for a booking.
+// GET /payments/:bookingId/refund - fetch the refund state for a booking.
 router.get('/:bookingId/refund', requireAuth, async (req, res) => {
   const { rows: bookingRows } = await pool.query(
     `SELECT b.id, b.payment_status, b.deposit_paid, b.cancellation_fee_amount, b.customer_id,
@@ -217,7 +217,7 @@ router.get('/:bookingId/refund', requireAuth, async (req, res) => {
   });
 });
 
-// PATCH /payments/:bookingId/refund — admin marks a rejected/cancelled booking's refund status
+// PATCH /payments/:bookingId/refund - admin marks a rejected/cancelled booking's refund status
 router.patch('/:bookingId/refund', requireAuth, requireRole('admin'), async (req, res) => {
   const { status, amount, method, reference_number, notes } = req.body;
   if (!['refund_pending', 'refunded'].includes(status)) {

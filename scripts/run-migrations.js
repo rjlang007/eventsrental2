@@ -4,7 +4,7 @@
 // same pg pool config as the rest of the app (db/pool.js), which already
 // loads DATABASE_URL from .env via dotenv. This exists specifically to avoid
 // psql + shell env-var quoting issues (e.g. PowerShell's $env: syntax vs
-// bash's $VAR, multi-line paste concatenation, etc.) — this script only
+// bash's $VAR, multi-line paste concatenation, etc.) - this script only
 // needs `node`, nothing else.
 //
 // Usage:

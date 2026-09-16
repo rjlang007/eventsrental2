@@ -1,15 +1,15 @@
-// Phase 2, item #6 — "deposit auto-refund trigger", reworked to fit this
+// Phase 2, item #6 - "deposit auto-refund trigger", reworked to fit this
 // business's actual rules: no damage/security deposit is collected (see
 // migration 006's header comment), so there is nothing to refund. What
 // this DOES do: once a booking is marked 'completed', if no damage
 // report gets filed against it within business_settings
 // .damage_report_window_hours (default 48h), automatically stamp
-// damage_window_closed_at on the booking — a clear signal to admin that
+// damage_window_closed_at on the booking - a clear signal to admin that
 // the job is fully settled, instead of that staying an open-ended manual
 // judgment call forever.
 //
 // Runs hourly (not daily, like services/reminders.js) since the
-// configured window can be as short as a few hours — a once-a-day check
+// configured window can be as short as a few hours - a once-a-day check
 // would add up to 24h of pointless latency on top of whatever window the
 // admin actually configured.
 
@@ -27,7 +27,7 @@ async function runDamageWindowAutoClose(io) {
 
   // Candidates: completed, window not already closed, completed_at known
   // (bookings completed before migration 006 have a NULL completed_at
-  // and are intentionally left alone — we can't know when their window
+  // and are intentionally left alone - we can't know when their window
   // should have started), old enough now, and with zero damage reports
   // filed against them.
   const { rows: candidates } = await pool.query(

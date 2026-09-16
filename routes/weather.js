@@ -12,9 +12,9 @@ const router = express.Router();
 const { getEventDayForecast } = require('../services/weather');
 
 // GET /weather/forecast?lat=6.2196&lng=125.0693&date=2026-09-05
-// Public — same trust level as /quotation/preview, it's just informational.
+// Public - same trust level as /quotation/preview, it's just informational.
 // If lat/lng are omitted, falls back to the business's own coordinates
-// (BUSINESS_LAT/BUSINESS_LNG in .env) — useful for a pickup-only booking
+// (BUSINESS_LAT/BUSINESS_LNG in .env) - useful for a pickup-only booking
 // where there's no delivery address to geocode yet.
 router.get('/weather/forecast', async (req, res) => {
   const { date } = req.query;
@@ -33,7 +33,7 @@ router.get('/weather/forecast', async (req, res) => {
     res.json(forecast);
   } catch (err) {
     console.error('Weather forecast failed:', err);
-    // Never break booking flow over a weather-provider hiccup — degrade gracefully.
+    // Never break booking flow over a weather-provider hiccup - degrade gracefully.
     res.status(200).json({ available: false, reason: 'Weather forecast temporarily unavailable.' });
   }
 });

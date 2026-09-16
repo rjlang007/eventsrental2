@@ -1,4 +1,4 @@
-// Notification trigger layer — decides WHEN to notify and WHAT to say,
+// Notification trigger layer - decides WHEN to notify and WHAT to say,
 // delegates the actual sending to your existing services/notify.js.
 //
 // IMPORTANT: I don't have your real notify.js in front of me, so the calls
@@ -6,7 +6,7 @@
 //   sendSms(to, message)              <- confirmed by .env.example's comment
 //   sendEmail(to, subject, body)      <- reasonable guess, NOT confirmed
 // If your actual exports differ (different arg order, object param instead
-// of positional, etc.), adjust the two require'd calls below — the trigger
+// of positional, etc.), adjust the two require'd calls below - the trigger
 // logic (when to fire, what text to send) doesn't need to change either way.
 // Paste your real notify.js and I'll wire this exactly instead of guessing.
 
@@ -36,7 +36,7 @@ async function notifySafely(fn, label) {
 
 /**
  * Call this wherever a booking's status changes (admin approve/reject,
- * status moves to ongoing/completed, etc.) — e.g. in routes/bookings.js
+ * status moves to ongoing/completed, etc.) - e.g. in routes/bookings.js
  * right after the UPDATE bookings SET status = ... succeeds.
  */
 async function notifyBookingStatusChange(bookingId, newStatus) {
@@ -45,29 +45,29 @@ async function notifyBookingStatusChange(bookingId, newStatus) {
 
   const messages = {
     confirmed: {
-      subject: `Booking Confirmed — Ref #${booking.id}`,
+      subject: `Booking Confirmed - Ref #${booking.id}`,
       body: `Hi ${booking.customer_name}, your booking for ${booking.event_date} is confirmed! We'll see you then.`,
     },
     rejected: {
-      subject: `Booking Update — Ref #${booking.id}`,
+      subject: `Booking Update - Ref #${booking.id}`,
       body: `Hi ${booking.customer_name}, unfortunately we're unable to accommodate your booking for ${booking.event_date}. ${booking.review_notes ? `Reason: ${booking.review_notes}` : ''}`,
     },
     ongoing: {
-      subject: `Your Rental Is Underway — Ref #${booking.id}`,
+      subject: `Your Rental Is Underway - Ref #${booking.id}`,
       body: `Hi ${booking.customer_name}, your items are out for your event today. Enjoy!`,
     },
     completed: {
-      subject: `Thanks for Renting With Us — Ref #${booking.id}`,
-      body: `Hi ${booking.customer_name}, thanks for booking with us! We'd love to hear how it went — leave a review anytime.`,
+      subject: `Thanks for Renting With Us - Ref #${booking.id}`,
+      body: `Hi ${booking.customer_name}, thanks for booking with us! We'd love to hear how it went - leave a review anytime.`,
     },
     cancelled: {
-      subject: `Booking Cancelled — Ref #${booking.id}`,
+      subject: `Booking Cancelled - Ref #${booking.id}`,
       body: Number(booking.cancellation_fee_amount || 0) > 0
         ? `Hi ${booking.customer_name}, your booking for ${booking.event_date} has been cancelled. As it fell within our cancellation window, a fee of ₱${booking.cancellation_fee_amount} was kept from your deposit; the remainder (if any) will be handled per our refund policy.`
         : `Hi ${booking.customer_name}, your booking for ${booking.event_date} has been cancelled. Since this was done ahead of our cancellation cutoff, your deposit qualifies for a full refund.`,
     },
     no_show: {
-      subject: `Missed Booking — Ref #${booking.id}`,
+      subject: `Missed Booking - Ref #${booking.id}`,
       body: Number(booking.cancellation_fee_amount || 0) > 0
         ? `Hi ${booking.customer_name}, we marked your booking for ${booking.event_date} as a no-show since we weren't able to complete it as scheduled. A no-show fee of ₱${booking.cancellation_fee_amount} was kept from your deposit. Contact us if you have questions.`
         : `Hi ${booking.customer_name}, we marked your booking for ${booking.event_date} as a no-show since we weren't able to complete it as scheduled. Contact us if you have questions.`,
@@ -96,7 +96,7 @@ async function notifyPaymentReceived(bookingId, amountReceived) {
   const body = `Hi ${booking.customer_name}, we've received your payment of ₱${amountReceived} for booking #${booking.id}. Thank you!`;
 
   if (booking.customer_email) {
-    await notifySafely(() => sendEmail(booking.customer_email, `Payment Received — Ref #${booking.id}`, body), 'email:payment');
+    await notifySafely(() => sendEmail(booking.customer_email, `Payment Received - Ref #${booking.id}`, body), 'email:payment');
   }
   if (booking.customer_phone) {
     await notifySafely(() => sendSms(booking.customer_phone, body), 'sms:payment');
@@ -105,7 +105,7 @@ async function notifyPaymentReceived(bookingId, amountReceived) {
 
 /**
  * Call this when a damage_reports.charge_amount gets set (i.e. an
- * assessment was just completed) — lets the customer know before it
+ * assessment was just completed) - lets the customer know before it
  * surfaces as a surprise on their next invoice.
  */
 async function notifyDamageCharge(bookingId, description, chargeAmount) {
@@ -115,7 +115,7 @@ async function notifyDamageCharge(bookingId, description, chargeAmount) {
   const body = `Hi ${booking.customer_name}, a damage charge of ₱${chargeAmount} was assessed on booking #${booking.id} (${description}). Contact us if you have questions.`;
 
   if (booking.customer_email) {
-    await notifySafely(() => sendEmail(booking.customer_email, `Damage Charge Notice — Ref #${booking.id}`, body), 'email:damage');
+    await notifySafely(() => sendEmail(booking.customer_email, `Damage Charge Notice - Ref #${booking.id}`, body), 'email:damage');
   }
   if (booking.customer_phone) {
     await notifySafely(() => sendSms(booking.customer_phone, body), 'sms:damage');
@@ -123,7 +123,7 @@ async function notifyDamageCharge(bookingId, description, chargeAmount) {
 }
 
 /**
- * Call this when id_returned flips to TRUE — lets the customer know their
+ * Call this when id_returned flips to TRUE - lets the customer know their
  * collateral ID is confirmed returned (useful paper trail for disputes).
  */
 async function notifyIdReturned(bookingId) {
@@ -141,7 +141,7 @@ async function notifyIdReturned(bookingId) {
  * Call this from services/review-nudges.js, one day after a booking
  * completes, if the customer hasn't left a review yet. Separate from the
  * "thanks for renting" message already sent at completion time (see
- * `completed` above) — that one goes out the moment the job wraps, before
+ * `completed` above) - that one goes out the moment the job wraps, before
  * the customer has had a chance to actually use/return everything; this
  * is the deliberate day-later follow-up that's more likely to land while
  * the event is still fresh in their mind.
@@ -150,10 +150,10 @@ async function notifyReviewRequest(bookingId) {
   const booking = await getBookingWithCustomer(bookingId);
   if (!booking) return;
 
-  const body = `Hi ${booking.customer_name}, we hope your event went great! If you have a minute, we'd really appreciate a review of your rental — just log in to your account and leave a rating for booking #${booking.id}.`;
+  const body = `Hi ${booking.customer_name}, we hope your event went great! If you have a minute, we'd really appreciate a review of your rental - just log in to your account and leave a rating for booking #${booking.id}.`;
 
   if (booking.customer_email) {
-    await notifySafely(() => sendEmail(booking.customer_email, `How did we do? — Ref #${booking.id}`, body), 'email:review_request');
+    await notifySafely(() => sendEmail(booking.customer_email, `How did we do? - Ref #${booking.id}`, body), 'email:review_request');
   }
   if (booking.customer_phone) {
     await notifySafely(() => sendSms(booking.customer_phone, body), 'sms:review_request');

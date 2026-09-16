@@ -6,7 +6,7 @@
 -- the raw token only ever lives in the emailed link, tokens are single-use
 -- (used_at) and expire (24h, set in application code).
 --
--- Verification is NOT a login gate — a newly registered customer can still
+-- Verification is NOT a login gate - a newly registered customer can still
 -- log in and browse immediately. It IS checked before a booking can be
 -- created (see routes/bookings.js), since that's the point real contact
 -- info actually matters (booking confirmations, delivery coordination).

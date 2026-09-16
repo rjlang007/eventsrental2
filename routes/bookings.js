@@ -14,27 +14,27 @@ const { getAllowedFrom, VALID_TARGET_STATUSES, PAYMENT_ELIGIBLE_STATUSES, valida
 const { geocodeAddress } = require('../utils/geocode');
 const { sendBookingDocumentEmail } = require('../services/booking-document');
 const { getSeasonalSurcharge, getBlackoutConflict } = require('../services/pricing');
-// Built in middleware/rateLimit.js but never actually wired to a route —
+// Built in middleware/rateLimit.js but never actually wired to a route -
 // meant booking creation was only protected by the generous global 300
 // req/15min limiter in server.js, not the intentionally tighter 10/hour
 // booking-specific one. Wiring it here so a spammed connection can't flood
 // the admin's pending-review queue or repeatedly tie up limited inventory.
 const { bookingCreationLimiter, bookingCreationLimiterPerCustomer } = require('../middleware/rateLimit');
 
-// Guard every :id param on this router — a malformed id (e.g. 'abc') was
+// Guard every :id param on this router - a malformed id (e.g. 'abc') was
 // previously falling through to the query layer and surfacing as a bare
 // 500 ("Status update failed") instead of a proper 400. Found and fixed
 // this session while verifying the booking status-transition flow.
 router.param('id', numericParamGuard('Booking id'));
 
 // A delivery_staff account is only supposed to touch jobs it's actually
-// assigned to (booking_staff) — same principle already enforced in
+// assigned to (booking_staff) - same principle already enforced in
 // routes/staff.js's PATCH /jobs/:bookingId/:staffId/status. This was
 // missing on three endpoints below (GET /:id, PATCH /:id/status, PATCH
 // /:id/id-collateral), which meant any delivery_staff login could view
 // any customer's contact/address details, or change the status of ANY
-// booking — including pushing an unrelated job to 'completed' and
-// triggering its earnings split/payout — just by guessing a booking id.
+// booking - including pushing an unrelated job to 'completed' and
+// triggering its earnings split/payout - just by guessing a booking id.
 // Admins always pass through untouched.
 async function isStaffAssignedToBooking(bookingId, staffId) {
   const { rows } = await pool.query(
@@ -50,7 +50,7 @@ function round2(n) {
   return Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 }
 
-// Same enum PATCH /:id/payment already validates against — kept as one
+// Same enum PATCH /:id/payment already validates against - kept as one
 // literal here too (rather than importing) since it's just as small and
 // this avoids a cross-file rename hazard; both call sites are in this file.
 const ALLOWED_PAYMENT_METHODS = ['gcash', 'maya', 'bank_transfer'];
@@ -61,7 +61,7 @@ function suggestCrew(totalTablesAndChairs) {
   return Math.max(1, Math.ceil(totalTablesAndChairs / 12));
 }
 
-// A booking needs *someone we can actually call* before it's confirmed —
+// A booking needs *someone we can actually call* before it's confirmed -
 // this is deliberately lenient (no PH-specific prefix/carrier rules) since
 // the goal is just to catch empty/garbage input, not to gatekeep valid
 // formats. Accepts digits, spaces, '+', and '-' only, and requires between
@@ -437,7 +437,7 @@ router.get('/:id', requireAuth, async (req, res) => {
     return res.status(403).json({ error: 'Forbidden' });
   }
   if (req.user.role === 'delivery_staff' && !(await isStaffAssignedToBooking(booking.id, req.user.linked_staff_id))) {
-    return res.status(403).json({ error: 'Forbidden — not your job' });
+    return res.status(403).json({ error: 'Forbidden - not your job' });
   }
   if (req.user.role === 'customer') {
     delete booking.review_notes;
@@ -453,7 +453,7 @@ router.get('/:id', requireAuth, async (req, res) => {
      JOIN staff s ON s.id = bs.staff_id WHERE bs.booking_id = $1`,
     [req.params.id]
   );
-  // Was previously missing entirely — booking detail showed items but not
+  // Was previously missing entirely - booking detail showed items but not
   // add-ons (tablecloths/skirting/etc.), even though they're charged and
   // stored on booking_addons. Needed so a reconstructed receipt/quotation
   // for an existing booking is complete.
@@ -466,7 +466,7 @@ router.get('/:id', requireAuth, async (req, res) => {
   res.json({ ...booking, items: items.rows, staff: staff.rows, addons: addons.rows });
 });
 
-// ---------- POST /bookings — customer submits a booking request ----------
+// ---------- POST /bookings - customer submits a booking request ----------
 // Implements Algorithm 5B (price calc) + 5F (blocked customer check) +
 // re-validates availability server-side (5A) before accepting.
 router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'admin'), bookingCreationLimiterPerCustomer, async (req, res) => {
@@ -477,16 +477,16 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
     end_time,
     delivery_address,
     delivery_lat: pinnedLat,   // from the customer's map pin (Shopee/Google-Maps style picker),
-    delivery_lng: pinnedLng,   // sent by public/app.js when they dropped or dragged a pin — exact,
+    delivery_lng: pinnedLng,   // sent by public/app.js when they dropped or dragged a pin - exact,
                                // no geocoding needed. Optional: falls back to geocoding the address
                                // text below if omitted (e.g. an admin booking on a customer's behalf).
-    fulfillment_method = 'pickup', // 'delivery' or 'pickup' — pickup is free, no deposit required
+    fulfillment_method = 'pickup', // 'delivery' or 'pickup' - pickup is free, no deposit required
     items, // [{ item_type_id, quantity, days_rented }]
-    addons = [], // [{ addon_id, quantity }] — tablecloths, skirting, elastic covers, etc.
+    addons = [], // [{ addon_id, quantity }] - tablecloths, skirting, elastic covers, etc.
     delivery_fee = 0,
     payment_method,
-    terms_accepted, // boolean — must match what was shown via GET /settings/terms
-    contact_number, // the number we should call to confirm THIS order — snapshotted onto
+    terms_accepted, // boolean - must match what was shown via GET /settings/terms
+    contact_number, // the number we should call to confirm THIS order - snapshotted onto
                      // the booking (see contact_number column on bookings), independent of
                      // whatever's on the customer's profile.
   } = req.body;
@@ -506,21 +506,21 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
   if (!isValidContactNumber(contact_number)) {
     return res.status(400).json({ error: 'A phone number is required so we can confirm your order' });
   }
-  // A dropped map pin is an acceptable substitute for typed address text —
+  // A dropped map pin is an acceptable substitute for typed address text -
   // either is enough to know where to deliver.
   if (fulfillment_method === 'delivery' && !delivery_address && !hasValidPin) {
     return res.status(400).json({ error: 'A delivery address or a pinned map location is required for delivery bookings' });
   }
 
   // Section 8: "By submitting a booking, the customer acknowledges and agrees
-  // to these terms" — enforced server-side, not just a frontend checkbox.
+  // to these terms" - enforced server-side, not just a frontend checkbox.
   // Admin-created bookings (booking on a customer's behalf) skip this, since
   // the admin isn't the one being bound by the T&Cs.
   if (req.user.role === 'customer' && terms_accepted !== true) {
     return res.status(400).json({ error: 'You must accept the Terms & Conditions to submit a booking.' });
   }
 
-  // Blackout dates (Section: business-wide closures, migration 028) — a
+  // Blackout dates (Section: business-wide closures, migration 028) - a
   // business-wide "we're closed" window, separate from per-item stock
   // availability checked below. Customers can never self-book into an
   // active blackout range; an admin booking on a customer's behalf can
@@ -540,18 +540,18 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
   }
 
   // Geocode the delivery address BEFORE opening the DB transaction/row lock
-  // below — this is an external HTTP call to Nominatim, and holding a
+  // below - this is an external HTTP call to Nominatim, and holding a
   // `SELECT ... FOR UPDATE` open while waiting on a third-party network
   // call would needlessly block other bookings for the same customer.
   // Best-effort only: a geocoding failure (address not found, Nominatim
-  // briefly down/rate-limited) must never block the booking itself — staff
+  // briefly down/rate-limited) must never block the booking itself - staff
   // still see the raw address text on the job and can fall back to
   // searching it manually; the map pin is just missing for that stop.
   let deliveryLat = null;
   let deliveryLng = null;
 
   if (fulfillment_method === 'delivery' && hasValidPin) {
-    // Customer dropped/dragged a map pin — this is already an exact
+    // Customer dropped/dragged a map pin - this is already an exact
     // coordinate, so skip the geocoding round-trip entirely.
     deliveryLat = Number(pinnedLat);
     deliveryLng = Number(pinnedLng);
@@ -570,17 +570,17 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
   // Staff still need something readable on the job sheet even if the
   // customer only dropped a pin and never typed an address.
   const resolvedDeliveryAddress =
-    delivery_address || (hasValidPin ? `Pinned location (${deliveryLat.toFixed(5)}, ${deliveryLng.toFixed(5)}) — see map` : null);
+    delivery_address || (hasValidPin ? `Pinned location (${deliveryLat.toFixed(5)}, ${deliveryLng.toFixed(5)}) - see map` : null);
 
   const client = await pool.connect();
   try {
     await client.query('BEGIN');
 
-    // 'watch' customers can still submit — that flag is informational only,
+    // 'watch' customers can still submit - that flag is informational only,
     // surfaced to admins on the customer profile so they know to pay extra
     // attention during the call-confirmation step. 'blocked' now actually
-    // blocks new booking requests (previously it didn't — see prior
-    // comment history — which meant a customer an admin had explicitly
+    // blocks new booking requests (previously it didn't - see prior
+    // comment history - which meant a customer an admin had explicitly
     // blocked could keep tying up inventory with new requests indefinitely).
     // Admins can still create a booking on a blocked customer's behalf
     // (bodyCustomerId path, requireRole('customer','admin') above) for
@@ -598,7 +598,7 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
       });
     }
 
-    // 5A — re-validate availability & resolve owning batches per line item
+    // 5A - re-validate availability & resolve owning batches per line item
     const itemTypeIds = items.map((i) => i.item_type_id);
     const itemTypesResult = await client.query(
       `SELECT * FROM item_types WHERE id = ANY($1::int[])`,
@@ -668,7 +668,7 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
       }
     }
 
-    // Seasonal / peak pricing surcharge (Phase 2, item #5) — applies only
+    // Seasonal / peak pricing surcharge (Phase 2, item #5) - applies only
     // to the item rental subtotal above (not add-ons/delivery), and is
     // snapshotted onto the booking below so a rule changed/deleted later
     // never retroactively changes this booking's total. A rule can be a %
@@ -681,7 +681,7 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
     const seasonalSurchargeRuleName = seasonalSurcharge.rule_name;
     subtotal += seasonalSurchargeAmount;
 
-    // Add-ons (tablecloths, skirting, elastic covers, etc.) — priced per
+    // Add-ons (tablecloths, skirting, elastic covers, etc.) - priced per
     // piece per rental, layered onto the same booking. Without this, addon
     // stock (see db/seed.sql) would be bookable in name only: never charged,
     // never counted toward revenue, and never part of anyone's earnings split.
@@ -719,7 +719,7 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
     const totalDue = subtotal + effectiveDeliveryFee + laborFee;
 
     // Deposit rule: 50% deposit, DELIVERY bookings only (pickup is free, no
-    // deposit needed) — and it isn't actually collected/requested until
+    // deposit needed) - and it isn't actually collected/requested until
     // Randall accepts the order (see PATCH /:id/review). We still surface
     // what it WOULD be here so the customer can see it upfront.
     const { rows: settingsRowsForDeposit } = await client.query('SELECT deposit_percent FROM business_settings WHERE id = 1');
@@ -801,12 +801,12 @@ router.post('/', bookingCreationLimiter, requireAuth, requireRole('customer', 'a
   }
 });
 
-// ---------- PATCH /bookings/:id/payment — customer submits proof of payment ----------
+// ---------- PATCH /bookings/:id/payment - customer submits proof of payment ----------
 // Payment is only ever accepted once admin has reviewed and confirmed the
-// booking (PATCH /:id/review) — never while it's still 'inquiry' or
+// booking (PATCH /:id/review) - never while it's still 'inquiry' or
 // 'pending_review', and never once it's 'rejected'/'cancelled'. This used
 // to instead auto-move an 'inquiry' booking to 'pending_review' as a way
-// of flagging it for review; that's been reversed — admin confirmation now
+// of flagging it for review; that's been reversed - admin confirmation now
 // has to come first, payment second. PAYMENT_ELIGIBLE_STATUSES (utils/
 // bookingStatus.js) is the single source of truth for this gate, shared
 // with POST /payments/proof.
@@ -834,7 +834,7 @@ router.patch('/:id/payment', requireAuth, requireRole('customer', 'admin'), asyn
   // Re-check status inside the UPDATE itself (not just the SELECT above) so
   // a status change racing with this request (e.g. admin rejects the
   // booking in the moment between our SELECT and this UPDATE) can't slip
-  // payment_status through anyway — same conditional-UPDATE pattern used
+  // payment_status through anyway - same conditional-UPDATE pattern used
   // in PATCH /:id/review and PATCH /:id/status.
   const { rows } = await pool.query(
     `UPDATE bookings SET
@@ -858,7 +858,7 @@ router.patch('/:id/payment', requireAuth, requireRole('customer', 'admin'), asyn
   broadcast(io, 'admin_room', 'booking_updated', { booking_id: rows[0].id, status: rows[0].status });
 
   // Best-effort email/SMS letting the customer know their payment proof
-  // came through — never blocks the response if it fails (see notifySafely
+  // came through - never blocks the response if it fails (see notifySafely
   // in services/notification-triggers.js).
   if (rows[0].deposit_paid && rows[0].payment_status === 'paid') {
     notifyPaymentReceived(rows[0].id, rows[0].deposit_paid).catch((err) =>
@@ -869,11 +869,11 @@ router.patch('/:id/payment', requireAuth, requireRole('customer', 'admin'), asyn
   res.json(rows[0]);
 });
 
-// ---------- POST /bookings/:id/send-quotation — manual send button ----------
+// ---------- POST /bookings/:id/send-quotation - manual send button ----------
 // Admin clicks "Send Quotation" (before payment/approval) or "Send Receipt"
 // (after payment/completion) in the booking drawer. Emails the customer the
 // same document they can already view/print in-app. Never 500s the whole
-// request on an SMTP failure — reports skipped/error status instead so the
+// request on an SMTP failure - reports skipped/error status instead so the
 // admin sees what happened without the page breaking.
 router.post('/:id/send-quotation', requireAuth, requireRole('admin'), async (req, res) => {
   const isReceipt = req.body?.type === 'receipt';
@@ -907,11 +907,11 @@ router.post('/:id/send-quotation', requireAuth, requireRole('admin'), async (req
   }
 });
 
-// ---------- PATCH /bookings/:id/review — admin approves or rejects ----------
+// ---------- PATCH /bookings/:id/review - admin approves or rejects ----------
 // "Approve" is also the "confirm with payment details" step (Phase 4): the
 // admin picks which payment_qr_codes row to show the customer and finalizes
 // the delivery fee, and the server recomputes+stores total_due from the
-// booking's own subtotal/labor_fee — never trusts a total sent by the
+// booking's own subtotal/labor_fee - never trusts a total sent by the
 // frontend. Requires a confirmation call to already be logged
 // (call_confirmed_at, Phase 3) before a booking can be approved.
 router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) => {
@@ -925,7 +925,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
   try {
     await client.query('BEGIN');
 
-    // Pull the current row first — approval needs to read
+    // Pull the current row first - approval needs to read
     // fulfillment_method/subtotal/labor_fee/call_confirmed_at to validate
     // and recompute total_due before the UPDATE below. Also re-checked in
     // the UPDATE's WHERE clause (same conditional-UPDATE pattern used
@@ -943,7 +943,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
       return res.status(409).json({ error: 'Booking is not awaiting review (already reviewed)' });
     }
 
-    // Defaults for reject / unchanged fields — the UPDATE below always
+    // Defaults for reject / unchanged fields - the UPDATE below always
     // writes these columns, so a reject just re-persists the existing
     // values rather than clearing anything out.
     let finalPaymentMethod = current.payment_method;
@@ -998,7 +998,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
       }
       const qr = qrRows[0];
 
-      // delivery_fee is admin-set per booking — required for delivery
+      // delivery_fee is admin-set per booking - required for delivery
       // (the address-based estimate at booking-creation time may not be
       // final), forced to 0 for pickup regardless of what was sent.
       if (current.fulfillment_method === 'delivery') {
@@ -1012,7 +1012,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
         finalDeliveryFee = 0;
       }
 
-      // Server is the sole source of truth for total_due — subtotal and
+      // Server is the sole source of truth for total_due - subtotal and
       // labor_fee were fixed at booking-creation time (POST /), only
       // delivery_fee is finalized here; never trust a total sent from the
       // frontend.
@@ -1072,7 +1072,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
       ]
     );
 
-    // Notify the customer's account — in-app (live) plus email/SMS if on file.
+    // Notify the customer's account - in-app (live) plus email/SMS if on file.
     const { rows: userRows } = await client.query(
       `SELECT u.id, COALESCE(c.email, u.email) AS email, c.contact_number
        FROM users u JOIN customers c ON c.id = u.linked_customer_id
@@ -1096,7 +1096,7 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
     }
     broadcast(io, `calendar:${booking.event_date}`, 'availability_changed', { event_date: booking.event_date });
 
-    // Auto-send the quotation by email once approved — best-effort, never
+    // Auto-send the quotation by email once approved - best-effort, never
     // blocks the response or the approval itself if SMTP isn't configured
     // or the send fails for any reason.
     if (decision === 'approve') {
@@ -1126,19 +1126,19 @@ router.patch('/:id/review', requireAuth, requireRole('admin'), async (req, res) 
   }
 });
 
-// ---------- PATCH /bookings/:id/reject — admin rejects, reason required ----------
+// ---------- PATCH /bookings/:id/reject - admin rejects, reason required ----------
 // A dedicated, always-explicit rejection path. Unlike PATCH /:id/review's
-// `review_notes` (optional, and documented + enforced as internal-only —
+// `review_notes` (optional, and documented + enforced as internal-only -
 // see the `delete booking.review_notes` line in GET /:id), this endpoint
 // always requires a `reason` and stores it in the customer-facing
 // `rejection_note` column: no silent rejections, and the customer is
 // always told something in the admin's own words. Valid from 'inquiry' or
-// 'pending_review' only — same conditional-UPDATE + 409 pattern used
+// 'pending_review' only - same conditional-UPDATE + 409 pattern used
 // elsewhere in this file, so a status change racing with this request
 // can't be clobbered.
 //
 // Deliberately does NOT touch any block/ban flag on the customer (there
-// isn't one in this schema) — a rejected booking has zero effect on the
+// isn't one in this schema) - a rejected booking has zero effect on the
 // customer's ability to submit a new one.
 const REJECTABLE_FROM_STATUSES = ['inquiry', 'pending_review'];
 
@@ -1168,7 +1168,7 @@ router.patch('/:id/reject', requireAuth, requireRole('admin'), async (req, res) 
       });
     }
 
-    // Mirrors PATCH /:id/review's reject-side refund handling — a deposit
+    // Mirrors PATCH /:id/review's reject-side refund handling - a deposit
     // already paid on a booking that ends up rejected still needs to go
     // back, regardless of which rejection path was used.
     await client.query(
@@ -1182,7 +1182,7 @@ router.patch('/:id/reject', requireAuth, requireRole('admin'), async (req, res) 
       [req.user.sub, booking.id, reason]
     );
 
-    // Notify the customer's account — in-app (live) plus email/SMS if on
+    // Notify the customer's account - in-app (live) plus email/SMS if on
     // file. Keep this message generic (mirrors PATCH /:id/review); the
     // actual reason is surfaced in-app via GET /bookings, framed with
     // warmer copy (see public/app.js) rather than pushed verbatim through
@@ -1218,7 +1218,7 @@ router.patch('/:id/reject', requireAuth, requireRole('admin'), async (req, res) 
   }
 });
 
-// ---------- PATCH /bookings/:id/location-safety — admin safety gate ----------
+// ---------- PATCH /bookings/:id/location-safety - admin safety gate ----------
 // This is deliberately separate from the customer call confirmation: the
 // operator must inspect the pinned/address location and decide whether the
 // delivery crew can safely reach and work there.
@@ -1268,14 +1268,14 @@ router.patch('/:id/location-safety', requireAuth, requireRole('admin'), async (r
   res.json(rows[0]);
 });
 
-// ---------- PATCH /bookings/:id/call-confirmation — admin logs a confirmation call ----------
+// ---------- PATCH /bookings/:id/call-confirmation - admin logs a confirmation call ----------
 // Lightweight checkpoint, not a hard gate: records that admin actually
 // called the customer to confirm order details before approving the
 // booking. Only makes sense before a booking has been decided on, so it's
 // restricted to the same window PATCH /:id/review acts on ('inquiry' or
-// 'pending_review') — same conditional-UPDATE + 409 pattern used there and
+// 'pending_review') - same conditional-UPDATE + 409 pattern used there and
 // in PATCH /:id/payment. Can be called more than once (e.g. a follow-up
-// call) — each call just overwrites call_confirmed_at/call_notes with the
+// call) - each call just overwrites call_confirmed_at/call_notes with the
 // latest.
 router.patch('/:id/call-confirmation', requireAuth, requireRole('admin'), async (req, res) => {
   const { notes } = req.body;
@@ -1296,7 +1296,7 @@ router.patch('/:id/call-confirmation', requireAuth, requireRole('admin'), async 
   res.json(rows[0]);
 });
 
-// ---------- PATCH /bookings/:id/status — general status transitions ----------
+// ---------- PATCH /bookings/:id/status - general status transitions ----------
 // confirmed -> ongoing -> completed, or -> cancelled. Completion triggers the
 // earnings split (5D), loyalty counter (5E), and flips rented units back to
 // 'available' inventory.
@@ -1306,12 +1306,12 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
     return res.status(400).json({ error: `status must be one of ${VALID_TARGET_STATUSES.join(', ')}` });
   }
   if (req.user.role === 'delivery_staff' && !(await isStaffAssignedToBooking(req.params.id, req.user.linked_staff_id))) {
-    return res.status(403).json({ error: 'Forbidden — not your job' });
+    return res.status(403).json({ error: 'Forbidden - not your job' });
   }
 
   // Section D's status flow is inquiry -> pending_review -> confirmed/rejected
-  // -> ongoing -> completed/cancelled. Without this guard, any booking —
-  // including one never approved by an admin — could be pushed straight to
+  // -> ongoing -> completed/cancelled. Without this guard, any booking -
+  // including one never approved by an admin - could be pushed straight to
   // 'completed' and fire the earnings split, which breaks the manual-
   // approval-only design principle from Section 1. Mirrors the same
   // conditional-UPDATE + 409 pattern already used in PATCH /:id/review.
@@ -1363,7 +1363,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
       earnings = await runEarningsSplit(client, booking.id);
       loyalty = await runLoyaltyTrigger(client, booking.customer_id);
 
-      // Phase 2 item #6: starts the damage-report window clock — see
+      // Phase 2 item #6: starts the damage-report window clock - see
       // services/damage-window.js for the auto-close job that reads this.
       await client.query(`UPDATE bookings SET completed_at = now() WHERE id = $1`, [booking.id]);
 
@@ -1376,12 +1376,12 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
         [booking.id]
       );
 
-      // Maintenance/cleaning-due alerts (Medium-effort feature #3) — every
+      // Maintenance/cleaning-due alerts (Medium-effort feature #3) - every
       // completed job wears down the batches that fulfilled it, so bump
       // each one's uses_since_maintenance by that line's quantity. If a
       // batch crosses business_settings.maintenance_alert_threshold_uses,
       // fire an admin notification ONCE (maintenance_alert_sent_at guards
-      // against re-alerting on every subsequent booking) — an admin clears
+      // against re-alerting on every subsequent booking) - an admin clears
       // it via PATCH /inventory/batches/:id/reset-maintenance after
       // actually doing the maintenance/cleaning pass.
       const { rows: usedBatches } = await client.query(
@@ -1414,7 +1414,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
         [req.user.sub, booking.id]
       );
 
-      // Auto-send the official receipt by email once completed —
+      // Auto-send the official receipt by email once completed -
       // best-effort, fires after commit below so it never risks the
       // earnings-split transaction.
       const userIdForAudit = req.user.sub;
@@ -1442,7 +1442,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
       // full_refund_days_before+ day(s) before event_date -> full refund of
       // deposit; inside that window -> a cancellation fee is auto-charged
       // against the deposit instead (business_settings
-      // .late_cancellation_fee_percent — defaults to 100%, i.e. the whole
+      // .late_cancellation_fee_percent - defaults to 100%, i.e. the whole
       // deposit, which is exactly the old no-refund behavior, just now
       // recorded as an explicit amount instead of silently withheld).
       // days_before uses whole calendar days between today and the event date.
@@ -1475,7 +1475,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
 
       // Whatever units this booking had on hold (or already marked 'rented'
       // if it was cancelled mid-job from 'ongoing') go back into the usable
-      // pool immediately — a cancelled booking should free stock for other
+      // pool immediately - a cancelled booking should free stock for other
       // customers right away, not just implicitly via check_item_availability()
       // ignoring 'cancelled' bookings from here on.
       await client.query(
@@ -1499,8 +1499,8 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
 
     if (status === 'no_show') {
       // Customer never showed up for pickup/delivery. There's no "days
-      // before the event" cutoff to check here — a no-show fee applies
-      // whenever it happens — but it's the same shape as the cancellation
+      // before the event" cutoff to check here - a no-show fee applies
+      // whenever it happens - but it's the same shape as the cancellation
       // fee above: a configurable % of the deposit, tied to the deposit
       // policy, recorded explicitly rather than just leaving payment_status
       // as 'paid' with no record of why.
@@ -1518,7 +1518,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
       }
 
       // Units never left (or, if marked 'ongoing' first then no-showed on
-      // return, are being written off as recovered) — release them.
+      // return, are being written off as recovered) - release them.
       await client.query(
         `UPDATE inventory_units u SET status = 'available'
          FROM inventory_batches b, booking_items bi
@@ -1560,7 +1560,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
       console.error('[notifyBookingStatusChange failed]', err.message)
     );
 
-    // Maintenance/cleaning-due alerts — best-effort, fires after commit so
+    // Maintenance/cleaning-due alerts - best-effort, fires after commit so
     // it never risks the earnings-split transaction. Notifies every admin
     // account (in-app, live via socket if connected) that a batch just
     // crossed its usage threshold.
@@ -1577,7 +1577,7 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
             `SELECT id FROM users WHERE role = 'admin' AND deleted_at IS NULL`
           );
           for (const detail of batchDetails) {
-            const message = `Batch #${detail.id} (${detail.item_type_name}) has been used ${detail.uses_since_maintenance} times since its last maintenance/cleaning check — worth a look before the next job.`;
+            const message = `Batch #${detail.id} (${detail.item_type_name}) has been used ${detail.uses_since_maintenance} times since its last maintenance/cleaning check - worth a look before the next job.`;
             for (const admin of admins) {
               await notifyUser(pool, io, admin.id, 'maintenance_due', message);
             }
@@ -1598,10 +1598,10 @@ router.patch('/:id/status', requireAuth, requireRole('admin', 'delivery_staff'),
   }
 });
 
-// ---------- PATCH /bookings/:id/fees — admin records late/cleaning fees ----------
+// ---------- PATCH /bookings/:id/fees - admin records late/cleaning fees ----------
 // These are charged to the customer same as before, but per Randall's
 // preference they are kept entirely as his own personal income (not split
-// with co-owners by investment %) — see services/earnings.js. Recording
+// with co-owners by investment %) - see services/earnings.js. Recording
 // them here (rather than folding them into total_due) keeps them visible
 // and separately auditable.
 router.patch('/:id/fees', requireAuth, requireRole('admin'), async (req, res) => {
@@ -1636,12 +1636,12 @@ router.patch('/:id/fees', requireAuth, requireRole('admin'), async (req, res) =>
   res.json(rows[0]);
 });
 
-// ---------- PATCH /bookings/:id/id-collateral — delivery staff / admin ----------
-// Physical ID held/returned tracking only — never an image (Section D, 2.5).
+// ---------- PATCH /bookings/:id/id-collateral - delivery staff / admin ----------
+// Physical ID held/returned tracking only - never an image (Section D, 2.5).
 router.patch('/:id/id-collateral', requireAuth, requireRole('admin', 'delivery_staff'), async (req, res) => {
   const { id_held, id_returned } = req.body;
   if (req.user.role === 'delivery_staff' && !(await isStaffAssignedToBooking(req.params.id, req.user.linked_staff_id))) {
-    return res.status(403).json({ error: 'Forbidden — not your job' });
+    return res.status(403).json({ error: 'Forbidden - not your job' });
   }
 
   const { rows } = await pool.query(
@@ -1665,12 +1665,12 @@ router.patch('/:id/id-collateral', requireAuth, requireRole('admin', 'delivery_s
   res.json(rows[0]);
 });
 
-// ---------- PATCH /bookings/:id/close-damage-window — admin manual override ----------
+// ---------- PATCH /bookings/:id/close-damage-window - admin manual override ----------
 // Phase 2 item #6: normally the hourly job in services/damage-window.js
 // closes this automatically once the configured window passes with no
-// damage report filed. This lets an admin close it early by hand — e.g.
+// damage report filed. This lets an admin close it early by hand - e.g.
 // items were inspected and cleared on the spot, no need to wait out the
-// full window — but still blocks closing a booking that already has a
+// full window - but still blocks closing a booking that already has a
 // damage report on file (that should stay open as a real dispute, not be
 // waved through).
 router.patch('/:id/close-damage-window', requireAuth, requireRole('admin'), async (req, res) => {
@@ -1685,7 +1685,7 @@ router.patch('/:id/close-damage-window', requireAuth, requireRole('admin'), asyn
   }
   const { rows: reportRows } = await pool.query('SELECT 1 FROM damage_reports WHERE booking_id = $1', [req.params.id]);
   if (reportRows.length > 0) {
-    return res.status(400).json({ error: 'Cannot close — a damage report has been filed against this booking' });
+    return res.status(400).json({ error: 'Cannot close - a damage report has been filed against this booking' });
   }
 
   const { rows } = await pool.query(

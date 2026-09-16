@@ -1,9 +1,9 @@
-// Automated post-event review request — "a nudge a day after," since
+// Automated post-event review request - "a nudge a day after," since
 // there's already a Reviews section (routes/loyalty.js POST /loyalty/reviews,
 // the reviews table) but nothing currently prompts the customer to actually
 // use it beyond the one-line mention baked into the 'completed' status
 // email (see services/notification-triggers.js). That message goes out the
-// moment the job is marked done — often before the customer has even
+// moment the job is marked done - often before the customer has even
 // finished using/returning the items. This runs once a day, the same
 // pattern as services/reminders.js and services/damage-window.js, and
 // finds bookings that:
@@ -15,7 +15,7 @@
 //   - don't already have a review on file (no point nudging someone who's
 //     already reviewed)
 //
-// Runs daily rather than hourly like damage-window.js — a review nudge
+// Runs daily rather than hourly like damage-window.js - a review nudge
 // isn't as time-sensitive as a damage-report deadline, and daily avoids
 // pestering the customer with near-duplicate reminders.
 
@@ -56,7 +56,7 @@ function startReviewNudgeScheduler() {
     return null;
   }
 
-  // Once a day at 10:00 AM — after the 8:00 AM reminders job
+  // Once a day at 10:00 AM - after the 8:00 AM reminders job
   // (services/reminders.js), on the assumption a mid-morning nudge is
   // more likely to be read than one sent overnight.
   const task = cron.schedule('0 10 * * *', async () => {

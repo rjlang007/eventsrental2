@@ -1,9 +1,9 @@
-// Quotation / receipt engine — the single source of truth for pricing math.
+// Quotation / receipt engine - the single source of truth for pricing math.
 // Both the customer-facing live preview (before booking) and the admin's
 // official quotation/invoice call THIS function, so the numbers a customer
 // sees while browsing can never drift from what admin later bills.
 //
-// Does not write to the database — pure calculation from inputs, so it's
+// Does not write to the database - pure calculation from inputs, so it's
 // equally usable for a "quote before you commit" preview and a "receipt
 // after you paid" document.
 
@@ -70,7 +70,7 @@ async function calculateQuotation(input) {
   const itemSubtotal = round2(itemLines.reduce((s, l) => s + l.line_total, 0));
 
   // --- Seasonal / peak pricing surcharge ---------------------------------
-  // Applies only to the item rental subtotal (not add-ons or delivery) —
+  // Applies only to the item rental subtotal (not add-ons or delivery) -
   // see services/pricing.js for the "largest computed amount wins, not
   // stacked" rule (a rule can be a % of the item subtotal or a flat fee).
   const seasonalSurcharge = await getSeasonalSurcharge(pool, event_date, itemSubtotal);
@@ -177,7 +177,7 @@ async function calculateQuotation(input) {
   const grandTotal = round2(itemSubtotal + seasonalSurchargeAmount + addonSubtotal + deliveryFee - voucherDiscount);
 
   // Per your business rule: the 50% deposit rule only applies to delivery
-  // bookings — pickup is free and doesn't require a deposit.
+  // bookings - pickup is free and doesn't require a deposit.
   const depositRequired =
     fulfillment_method === 'delivery'
       ? round2(grandTotal * (Number(settings.deposit_percent) / 100))

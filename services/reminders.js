@@ -39,7 +39,7 @@ async function runDayBeforeReminders(io) {
 }
 
 async function runReturnDueReminders(io) {
-  // Ongoing bookings whose event date was today — items are due back.
+  // Ongoing bookings whose event date was today - items are due back.
   const { rows } = await pool.query(
     `SELECT id, event_date FROM bookings
      WHERE status = 'ongoing' AND event_date = CURRENT_DATE`
@@ -59,7 +59,7 @@ async function runReturnDueReminders(io) {
 }
 
 async function runOverdueAlerts(io) {
-  // Still 'ongoing' a day or more past the event date — flag to both the
+  // Still 'ongoing' a day or more past the event date - flag to both the
   // customer and the admin dashboard.
   const { rows } = await pool.query(
     `SELECT id, event_date, customer_id FROM bookings
@@ -90,7 +90,7 @@ function startReminderScheduler(io) {
     return null;
   }
 
-  // Runs once a day at 8:00 AM server time — adjust the cron expression if
+  // Runs once a day at 8:00 AM server time - adjust the cron expression if
   // your host's timezone differs from your customers'.
   const task = cron.schedule('0 8 * * *', async () => {
     try {

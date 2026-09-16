@@ -55,7 +55,7 @@ router.get('/busiest-months', async (req, res) => {
   res.json(rows);
 });
 
-// GET /reports/customer-retention — repeat vs one-time customers
+// GET /reports/customer-retention - repeat vs one-time customers
 router.get('/customer-retention', async (req, res) => {
   const { rows } = await pool.query(
     `SELECT
@@ -103,8 +103,8 @@ router.get('/expense-vs-profit', async (req, res) => {
 // GET /reports/win-back?months=3
 // Past customers worth reaching out to: at least one real (non-cancelled,
 // non-rejected) booking on file, but the most recent one was more than
-// `months` ago. Sorted oldest-last-booking-first so the coldest leads —
-// the ones most worth a "we miss you" nudge — are at the top.
+// `months` ago. Sorted oldest-last-booking-first so the coldest leads -
+// the ones most worth a "we miss you" nudge - are at the top.
 router.get('/win-back', async (req, res) => {
   const months = Number(req.query.months) || 3;
   if (months <= 0) return res.status(400).json({ error: 'months must be a positive number' });
@@ -128,11 +128,11 @@ router.get('/win-back', async (req, res) => {
 });
 
 // GET /reports/item-utilization?from=&to=
-// Which tables/chairs/etc. sit idle vs. are booked constantly — meant to
+// Which tables/chairs/etc. sit idle vs. are booked constantly - meant to
 // guide the next purchase (a type sitting at 90%+ needs more stock; one at
 // 5% probably doesn't need another batch). "Utilization" = booked unit-days
 // (quantity × days_rented, summed across every booking that actually held
-// stock — confirmed/ongoing/completed, not rejected/cancelled) divided by
+// stock - confirmed/ongoing/completed, not rejected/cancelled) divided by
 // the theoretical maximum (units currently owned × days in the period).
 // Defaults to the trailing 90 days when no range is given.
 router.get('/item-utilization', async (req, res) => {
@@ -184,7 +184,7 @@ router.get('/item-utilization', async (req, res) => {
 // GET /reports/profit-by-event?from=&to=&limit=
 // Per-booking profit breakdown for completed bookings: revenue (order_gross),
 // operational cost (delivery/labor/fuel/etc.), and the resulting profit
-// (adjusted_gross) — the shared pool BEFORE the management fee / investment
+// (adjusted_gross) - the shared pool BEFORE the management fee / investment
 // split, i.e. "what this job actually made before anyone got paid out of
 // it." Reuses the earnings rows already written by services/earnings.js at
 // completion time (order_gross/operational_cost/adjusted_gross are
@@ -211,7 +211,7 @@ router.get('/profit-by-event', async (req, res) => {
      JOIN (
        -- One row per booking (order_gross/operational_cost/adjusted_gross
        -- are the same across every owner's investment_share row for that
-       -- booking — see services/earnings.js — so DISTINCT ON collapses
+       -- booking - see services/earnings.js - so DISTINCT ON collapses
        -- the multi-owner fan-out back down to one row per job).
        SELECT DISTINCT ON (booking_id) booking_id, order_gross, operational_cost, adjusted_gross
        FROM earnings

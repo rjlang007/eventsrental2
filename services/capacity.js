@@ -7,7 +7,7 @@
 // actually needs answered day to day:
 //
 //   1. SPACE: "for N guests, how much floor space will the setup need?"
-//      and the reverse, "this venue is X sqm — how many guests fit?"
+//      and the reverse, "this venue is X sqm - how many guests fit?"
 //      Driven by the optional guest_count_rules.space_sqm_per_unit column
 //      (migration 010). Item types that don't define it (linens, small
 //      decor) simply don't contribute to the footprint total.
@@ -15,7 +15,7 @@
 //   2. STOCK CEILING: "given what's actually sitting in the warehouse (or
 //      what's still free on a specific date), what's the MOST guests we
 //      can currently say yes to?" This is the number that actually
-//      matters for sales conversations — the ratio math can suggest 15
+//      matters for sales conversations - the ratio math can suggest 15
 //      round tables for 120 guests, but if you only own 10, that's the
 //      real ceiling, not 120 guests.
 //
@@ -25,7 +25,7 @@
 
 const pool = require('../db/pool');
 
-// Suggested quantity for one rule at a given guest count — the same
+// Suggested quantity for one rule at a given guest count - the same
 // ceil(ratio) + buffer, floored at minimum, math used by the
 // /settings/guest-count-suggestion endpoint. Centralized here so the
 // space/stock calculations below always agree with what the endpoint
@@ -38,7 +38,7 @@ function suggestedQuantityFor(rule, guestCount) {
 // Total setup footprint (sqm) for a guest count, using ONLY the rules
 // that define space_sqm_per_unit. Returns null if no rule in the set
 // defines a footprint at all (so callers can distinguish "0 sqm" from
-// "we don't know — nobody's filled in space_sqm_per_unit yet").
+// "we don't know - nobody's filled in space_sqm_per_unit yet").
 function estimateSpaceSqm(rules, guestCount) {
   const spaceRules = rules.filter((r) => r.space_sqm_per_unit != null);
   if (spaceRules.length === 0) return null;
@@ -53,11 +53,11 @@ function estimateSpaceSqm(rules, guestCount) {
   return { total_sqm: round2(total), breakdown };
 }
 
-// Reverse of the above: "this venue has venueSqm of usable floor space —
+// Reverse of the above: "this venue has venueSqm of usable floor space -
 // what's the largest guest count whose footprint still fits?" Footprint
 // grows monotonically with guest count (ceil() and buffer/minimum are all
 // non-decreasing), so a binary search over a generous guest-count range is
-// both correct and fast — no need to hand-solve the ceiling/buffer algebra.
+// both correct and fast - no need to hand-solve the ceiling/buffer algebra.
 function maxGuestsBySpace(rules, venueSqm) {
   const spaceRules = rules.filter((r) => r.space_sqm_per_unit != null);
   if (spaceRules.length === 0) return null;
@@ -74,7 +74,7 @@ function maxGuestsBySpace(rules, venueSqm) {
 }
 
 // The stock ceiling: given a stock count per item_type_id (either total
-// owned-and-usable, or remaining-for-a-specific-date — caller decides
+// owned-and-usable, or remaining-for-a-specific-date - caller decides
 // which by how it builds stockByItemTypeId), find the largest guest count
 // every rule can still support, and identify the bottleneck item.
 //
@@ -110,7 +110,7 @@ function maxGuestsByStock(rules, stockByItemTypeId) {
 }
 
 // Total owned-and-usable stock per item_type_id across ALL guest-count
-// rule item types (status not damaged/retired — same definition used by
+// rule item types (status not damaged/retired - same definition used by
 // check_item_availability() in migration 001, so this stays consistent
 // with the per-date availability checks elsewhere in the app). This is
 // the "if nothing were booked, what's our absolute ceiling" number.

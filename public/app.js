@@ -1,4 +1,4 @@
-// Section H: Landing Page (Customer-Facing) — plain HTML/JS frontend talking
+// Section H: Landing Page (Customer-Facing) - plain HTML/JS frontend talking
 // to the Express API. No build step needed, per Section 2's "any frontend"
 // allowance.
 const API = ''; // same-origin
@@ -10,8 +10,8 @@ function adminCallLink(label = ADMIN_PHONE_DISPLAY) {
 }
 
 // PWA: register the service worker (public/sw.js) so the landing page is
-// installable and the static shell (HTML/CSS/JS/icons) loads instantly —
-// or at all — even on a bad connection. Kept as a plain external-file
+// installable and the static shell (HTML/CSS/JS/icons) loads instantly -
+// or at all - even on a bad connection. Kept as a plain external-file
 // script (not an inline <script> in index.html) since the default helmet()
 // CSP in server.js blocks inline scripts; this file is already same-origin
 // and allowed. Fire-and-forget: a failure here must never block the app
@@ -148,12 +148,12 @@ async function openQuotationDocument(payload) {
     const blob = new Blob([html], { type: 'text/html' });
     const win = window.open(URL.createObjectURL(blob), '_blank');
     // That new document is loaded from a blob: URL, which inherits this
-    // page's Content-Security-Policy — meaning NO script inside it (inline
+    // page's Content-Security-Policy - meaning NO script inside it (inline
     // or an external <script src>) is allowed to run, so the "Print / Save
     // as PDF" button can't wire up its own click handler from inside that
     // document. Instead, since window.open() hands us a direct reference to
     // that window, we attach the handler here, from this already-trusted
-    // script — that's just DOM manipulation via a window reference, not a
+    // script - that's just DOM manipulation via a window reference, not a
     // script executing inside the blob document, so the CSP doesn't apply.
     if (win) {
       win.addEventListener('load', () => {
@@ -168,7 +168,7 @@ async function openQuotationDocument(payload) {
 // Builds a quotation-breakdown object (same shape calculateQuotation()
 // returns) directly from an already-saved booking's own stored numbers,
 // instead of recalculating against current rates. This is what a receipt
-// for a past booking SHOULD show — what was actually charged — and it
+// for a past booking SHOULD show - what was actually charged - and it
 // sidesteps fields (delivery_zone_id/km) that bookings don't store.
 function breakdownFromBooking(b) {
   const items = (b.items || []).map((i) => ({
@@ -249,7 +249,7 @@ function setSession({ accessToken, refreshToken, user }) {
 
 // If the customer came from "Log in to save" inside the Layout Designer
 // (a guest sketching a floor plan who hit a save wall), send them straight
-// back there instead of the ordering module — their draft is still sitting
+// back there instead of the ordering module - their draft is still sitting
 // in that page's local autosave, waiting to be attached to the account.
 function returnToLayoutDesigner() {
   try {
@@ -268,7 +268,7 @@ function clearSession() {
   // Only clear this (customer) portal's own keys. localStorage.clear() used
   // to wipe EVERYTHING in localStorage for the origin, including any
   // owner_/admin_/delivery_ session someone had open in another tab (see
-  // getPortalSession/PORTALS above) — so an expired customer session here
+  // getPortalSession/PORTALS above) - so an expired customer session here
   // could silently log an admin out elsewhere on the same browser.
   localStorage.removeItem('accessToken');
   localStorage.removeItem('refreshToken');
@@ -276,7 +276,7 @@ function clearSession() {
   syncAccountNavLabel();
 }
 
-// Keeps the "Account"/"Dashboard" nav label in sync with who's signed in —
+// Keeps the "Account"/"Dashboard" nav label in sync with who's signed in -
 // a logged-in customer now has a real dashboard behind that tab, same as
 // someone who's signed into another portal (see getPortalSession above).
 function syncAccountNavLabel() {
@@ -312,7 +312,7 @@ function renderItemPhoto(it) {
 }
 
 // Call once after any grid containing .item-photo-carousel elements is
-// (re)rendered, to wire up the prev/next arrow buttons. Loops endlessly —
+// (re)rendered, to wire up the prev/next arrow buttons. Loops endlessly -
 // pressing "next" on the last photo wraps back to the first (and vice
 // versa for "prev") instead of dead-ending, like a carousel that never
 // really "ends."
@@ -352,7 +352,7 @@ function initItemPhotoCarousels(container) {
   });
 }
 
-// Small flat line icons per item type — matched by keyword in the name,
+// Small flat line icons per item type - matched by keyword in the name,
 // falling back to the table icon. Kept simple/schematic on purpose so they
 // read clearly at card size, not literal illustrations.
 function itemIcon(name) {
@@ -380,12 +380,12 @@ function itemIcon(name) {
   </svg>`;
 }
 
-// A warm, real photo replaces the old flat illustration — a set table
+// A warm, real photo replaces the old flat illustration - a set table
 // under open sky reads as more welcoming and trustworthy at a glance
 // than an abstract graphic.
 const HERO_ART = `<img src="/images/hero-set-table.webp" alt="A table set for an outdoor celebration" loading="eager" />`;
 
-// Plain-language, color-coded status pill — same idea as a fast-food order
+// Plain-language, color-coded status pill - same idea as a fast-food order
 // tracker ("Preparing" / "Ready" / "Picked up"), so a customer glancing at
 // their bookings list instantly knows where things stand without reading.
 const STATUS_META = {
@@ -406,7 +406,7 @@ function statusBadgeHtml(status) {
 // A plain-language step tracker so a customer always knows exactly where
 // their order is and what happens next, without having to guess what a
 // status word like "pending_review" means. Steps map onto the real
-// lifecycle in utils/bookingStatus.js — this is a read-only view of it.
+// lifecycle in utils/bookingStatus.js - this is a read-only view of it.
 const TIMELINE_STEPS = [
   { key: 'submitted', label: 'Submitted' },
   { key: 'called', label: 'Call & confirm' },
@@ -417,7 +417,7 @@ const TIMELINE_STEPS = [
 
 function bookingTimelineHtml(b) {
   // Rejected/cancelled bookings get their own short, honest timeline
-  // instead of a generic step tracker — no point implying steps 3-5 are
+  // instead of a generic step tracker - no point implying steps 3-5 are
   // still coming when they aren't.
   if (b.status === 'rejected' || b.status === 'cancelled') {
     const label = b.status === 'rejected' ? 'Not approved' : 'Cancelled';
@@ -435,7 +435,7 @@ function bookingTimelineHtml(b) {
   const completed = b.status === 'completed';
   const doneFlags = { submitted: true, called, paid, ongoing, completed };
 
-  // The step the customer is *currently* on — the first not-yet-done step.
+  // The step the customer is *currently* on - the first not-yet-done step.
   const currentKey = TIMELINE_STEPS.find(s => !doneFlags[s.key])?.key;
 
   return `
@@ -453,7 +453,7 @@ function bookingTimelineHtml(b) {
     </div>`;
 }
 
-// Simple line icons for the event-type gallery — same restrained,
+// Simple line icons for the event-type gallery - same restrained,
 // schematic style as itemIcon() above, just a different subject.
 const GALLERY_ICONS = {
   birthday: `<svg class="gallery-icon" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -482,7 +482,7 @@ async function renderBrowse() {
       <div class="hero-copy">
         <span class="eyebrow">Polomolok, South Cotabato · same-week delivery</span>
         <h2>Short on chairs for your big day? Consider it <span class="accent">handled</span>.</h2>
-        <p class="lede">We deliver sturdy tables and chairs, set them up before your guests arrive, and pick everything up once the celebration's done — so you can focus on hosting, not hauling furniture. Every request gets a real, personal review from us, never a faceless auto-confirm.</p>
+        <p class="lede">We deliver sturdy tables and chairs, set them up before your guests arrive, and pick everything up once the celebration's done - so you can focus on hosting, not hauling furniture. Every request gets a real, personal review from us, never a faceless auto-confirm.</p>
         <div class="hero-actions">
           <button class="primary" id="hero-cta-book">Check dates &amp; book</button>
           <button class="secondary" id="hero-cta-how">How it works</button>
@@ -508,12 +508,12 @@ async function renderBrowse() {
 
     <div id="browse-packages-section" class="hidden" style="margin-top:24px;">
       <h3 style="margin-bottom:2px;">📦 Ready-made packages</h3>
-      <p class="muted" style="margin-top:0; margin-bottom:12px;">Prefer not to pick items one by one? These bundles are pre-built for common event sizes — pick one when you book and fine-tune the quantities from there.</p>
+      <p class="muted" style="margin-top:0; margin-bottom:12px;">Prefer not to pick items one by one? These bundles are pre-built for common event sizes - pick one when you book and fine-tune the quantities from there.</p>
       <div id="browse-packages-grid" class="item-grid"></div>
     </div>
 
     <div class="section-heading"><h2>Availability calendar</h2></div>
-    <p class="lede" style="margin-top:-10px;">Prefer to see a whole month at once? Pick an item below — the calendar always reflects real remaining stock, day by day, and only shows a date as free again once we've actually gotten those items back. No account needed to browse.</p>
+    <p class="lede" style="margin-top:-10px;">Prefer to see a whole month at once? Pick an item below - the calendar always reflects real remaining stock, day by day, and only shows a date as free again once we've actually gotten those items back. No account needed to browse.</p>
     <div class="card">
       <label>Item</label>
       <select id="browse-avail-item">Loading…</select>
@@ -526,13 +526,13 @@ async function renderBrowse() {
         <div class="step-icon">🗓️</div>
         <div class="step-num">Step 1</div>
         <h3>Pick your date &amp; items</h3>
-        <p>Browse what's free for your date and add the tables and chairs you need — no account needed just to look.</p>
+        <p>Browse what's free for your date and add the tables and chairs you need - no account needed just to look.</p>
       </div>
       <div class="step">
         <div class="step-icon">👀</div>
         <div class="step-num">Step 2</div>
         <h3>We review &amp; confirm</h3>
-        <p>A real person looks over every request — not an auto-confirm — so we can flag anything that needs a quick chat first.</p>
+        <p>A real person looks over every request - not an auto-confirm - so we can flag anything that needs a quick chat first.</p>
       </div>
       <div class="step">
         <div class="step-icon">🚚</div>
@@ -563,32 +563,32 @@ async function renderBrowse() {
       </details>
       <details class="faq-item">
         <summary>What's your delivery area, and is there a fee?</summary>
-        <p>We're based in Polomolok, South Cotabato and deliver across nearby towns. Delivery fees are distance-based and shown automatically once you enter your address at checkout — no hidden charges.</p>
+        <p>We're based in Polomolok, South Cotabato and deliver across nearby towns. Delivery fees are distance-based and shown automatically once you enter your address at checkout - no hidden charges.</p>
       </details>
       <details class="faq-item">
         <summary>Is setup and pickup really included?</summary>
-        <p>Yes — our crew delivers, sets up your tables and chairs ahead of your event, then returns afterward for pickup. You don't need to lift or arrange anything yourself.</p>
+        <p>Yes - our crew delivers, sets up your tables and chairs ahead of your event, then returns afterward for pickup. You don't need to lift or arrange anything yourself.</p>
       </details>
       <details class="faq-item">
         <summary>Can I cancel or move my date?</summary>
-        <p>Life happens — message us as early as you can through chat or your account, and we'll do our best to rebook you to a new date. Deposit terms for cancellations are outlined at checkout.</p>
+        <p>Life happens - message us as early as you can through chat or your account, and we'll do our best to rebook you to a new date. Deposit terms for cancellations are outlined at checkout.</p>
       </details>
       <details class="faq-item">
         <summary>What if something gets damaged during the event?</summary>
-        <p>Normal wear is expected and never charged. For accidental damage or loss, our team will walk you through it personally — we'd rather talk it through than surprise you with a bill.</p>
+        <p>Normal wear is expected and never charged. For accidental damage or loss, our team will walk you through it personally - we'd rather talk it through than surprise you with a bill.</p>
       </details>
     </div>
 
     <div class="contact-panel">
       <div>
         <h2>Planning something soon?</h2>
-        <p>Reach out and we'll personally check availability for your date — usually within a day.</p>
+        <p>Reach out and we'll personally check availability for your date - usually within a day.</p>
       </div>
       <div class="contact-details">
         <div class="contact-row"><span class="k">Area</span><span class="v">Polomolok, South Cotabato</span></div>
         <div class="contact-row"><span class="k">Phone</span><span class="v">${adminCallLink()}</span></div>
         <div class="contact-row"><span class="k">Email</span><span class="v">backyardeventsrental@gmail.com</span></div>
-        <div class="contact-row"><span class="k">Hours</span><span class="v">Mon–Sat, 8am–6pm</span></div>
+        <div class="contact-row"><span class="k">Hours</span><span class="v">Mon-Sat, 8am-6pm</span></div>
         <div class="contact-row"><span class="k">Facebook</span><span class="v"><a class="facebook-link" href="https://www.facebook.com/BackyardEventsRental/" target="_blank" rel="noopener noreferrer"><span class="facebook-logo" aria-hidden="true">f</span><span>Open Facebook page</span></a></span></div>
       </div>
     </div>`;
@@ -623,7 +623,7 @@ async function renderBrowse() {
 
 // "What's available" on the landing page shows individual items above, but
 // a lot of hosts would rather just pick a ready-made bundle for their event
-// size — same GET /settings/packages data and card layout as the "Ready-made
+// size - same GET /settings/packages data and card layout as the "Ready-made
 // packages" step inside Book (renderBook), just surfaced earlier so browsing
 // visitors see it before they've even started an order.
 async function renderBrowsePackages() {
@@ -633,7 +633,7 @@ async function renderBrowsePackages() {
   let packages = [];
   try {
     packages = await api('/settings/packages');
-  } catch { /* non-fatal — the section just won't render */ }
+  } catch { /* non-fatal - the section just won't render */ }
   if (!packages.length) return;
 
   section.classList.remove('hidden');
@@ -649,7 +649,7 @@ async function renderBrowsePackages() {
   initItemPhotoCarousels(grid);
 
   // Booking a package from here just sends the customer into the normal
-  // Book flow with the package pre-selected — renderBook() re-fetches
+  // Book flow with the package pre-selected - renderBook() re-fetches
   // packages and reads this to auto-fill the cart, so there's one source
   // of truth for "apply a package" rather than duplicating that logic here.
   grid.querySelectorAll('.browse-package-btn').forEach((btn) => {
@@ -671,7 +671,7 @@ async function renderTestimonials() {
     if (!reviews || reviews.length === 0) {
       grid.innerHTML = `
         <div class="testimonial testimonial-empty">
-          <p class="quote">No reviews yet — be the first to share how your event went!</p>
+          <p class="quote">No reviews yet - be the first to share how your event went!</p>
         </div>`;
       return;
     }
@@ -725,7 +725,7 @@ async function renderItemGrid() {
           waitlistBtn.textContent = 'Joining…';
           try {
             await api('/waitlist', { method: 'POST', body: { item_type_id: it.id, event_date: date, quantity: qty } });
-            toast("You're on the waitlist — we'll let you know if it frees up.", 'ok');
+            toast("You're on the waitlist - we'll let you know if it frees up.", 'ok');
             waitlistBtn.textContent = 'On the waitlist ✓';
           } catch (err) {
             toast(err.message, 'error');
@@ -748,7 +748,7 @@ async function renderBook() {
       return;
     }
     app.innerHTML = state.portalSession
-      ? `<div class="card"><p>Booking is for customer accounts. You're signed in to ${state.portalSession.label} — head to your dashboard to manage bookings there.</p></div>`
+      ? `<div class="card"><p>Booking is for customer accounts. You're signed in to ${state.portalSession.label} - head to your dashboard to manage bookings there.</p></div>`
       : `<div class="card"><p>Please log in or create an account to book items.</p></div>`;
     renderAccountForm();
     return;
@@ -767,21 +767,21 @@ async function renderBook() {
       <div class="kiosk-step" data-step="3"><span class="ks-icon">✅</span>3. Review &amp; confirm</div>
     </div>
 
-    <!-- Step 1: kiosk-style catalog — photo + quantity stepper per item,
+    <!-- Step 1: kiosk-style catalog - photo + quantity stepper per item,
          like ordering at a McDonald's kiosk: browse everything on offer,
          tap +/- to build your order. -->
     <div class="card kiosk-panel" id="kiosk-panel-1" data-panel="1">
 
       <!-- Planner: the "not sure how many to get?" helper. Guest count is
            required; venue size is optional and, when given, also answers
-           "will my guests actually fit?" — using the same rules the admin
+           "will my guests actually fit?" - using the same rules the admin
            configures, so it always matches what the business can deliver. -->
       <div class="planner-card" id="planner-card">
         <button type="button" class="planner-head" id="planner-toggle" aria-expanded="false" aria-controls="planner-body">
           <span class="planner-icon">🧮</span>
           <div>
             <h3>Not sure how many to get?</h3>
-            <p class="muted">Tell us your guest count — and your venue size, if you know it — and we'll suggest quantities and add them to your order for you.</p>
+            <p class="muted">Tell us your guest count - and your venue size, if you know it - and we'll suggest quantities and add them to your order for you.</p>
           </div>
           <span class="planner-chevron">▾</span>
         </button>
@@ -797,14 +797,14 @@ async function renderBook() {
             </div>
             <button type="button" class="primary" id="suggest-quantities-btn">Suggest quantities</button>
           </div>
-          <p class="planner-hint muted">Rough guide: a small backyard is around 30–50 sqm, a covered basketball court is around 300–420 sqm.</p>
+          <p class="planner-hint muted">Rough guide: a small backyard is around 30-50 sqm, a covered basketball court is around 300-420 sqm.</p>
           <div id="planner-result" class="planner-result hidden"></div>
         </div>
       </div>
 
       <div id="package-deals-section" class="hidden" style="margin-top:18px;">
         <h3 style="margin-bottom:2px;">📦 Ready-made packages</h3>
-        <p class="muted" style="margin-top:0; margin-bottom:12px;">Tap a package to instantly fill your order with its items — you can still fine-tune quantities afterward.</p>
+        <p class="muted" style="margin-top:0; margin-bottom:12px;">Tap a package to instantly fill your order with its items - you can still fine-tune quantities afterward.</p>
         <div id="package-deals-grid" class="kiosk-item-grid"></div>
       </div>
 
@@ -874,7 +874,7 @@ async function renderBook() {
       <div id="price-summary" class="muted" style="margin-top:12px;"></div>
       <button type="button" class="nav-btn" id="preview-quotation">View quotation breakdown</button>
       <button class="primary" id="submit-booking">Submit Booking Request</button>
-      <p class="muted">Your booking is reviewed personally by the admin and isn't confirmed until approved — even after payment. Once approved (or if there's a question about your order), the admin will reach out to you directly. For delivery orders, the 50% deposit is only requested once your booking is accepted.</p>
+      <p class="muted">Your booking is reviewed personally by the admin and isn't confirmed until approved - even after payment. Once approved (or if there's a question about your order), the admin will reach out to you directly. For delivery orders, the 50% deposit is only requested once your booking is accepted.</p>
       <div class="kiosk-nav">
         <button type="button" class="nav-btn" id="step3-back">← Back</button>
       </div>
@@ -901,7 +901,7 @@ async function renderBook() {
     if (!event_date) { toast('Please choose an event date.', 'error'); return; }
     const blackoutConflict = findBlackoutConflict(event_date);
     if (blackoutConflict) {
-      toast(`We're closed on ${event_date} (${blackoutConflict.reason}) — please choose another date.`, 'error');
+      toast(`We're closed on ${event_date} (${blackoutConflict.reason}) - please choose another date.`, 'error');
       return;
     }
     const isDelivery = document.querySelector('input[name="fulfillment"]:checked').value === 'delivery';
@@ -940,25 +940,25 @@ async function renderBook() {
         ${items.map((i) => `<li>${i.quantity}× ${escapeHtml(state.itemTypes.find((t) => t.id === i.item_type_id)?.name || '')}</li>`).join('')}
         ${addonRows.length ? addonRows.map((r) => `<li>${escapeHtml(`${r.qty}× ${r.label}`)}</li>`).join('') : ''}
       </ul>
-      <div class="review-row"><span>Event date</span><strong>${event_date ? escapeHtml(event_date) : '—'}</strong></div>
+      <div class="review-row"><span>Event date</span><strong>${event_date ? escapeHtml(event_date) : '-'}</strong></div>
       <div class="review-row"><span>Fulfillment</span><strong>${fulfillment_method === 'delivery' ? 'Delivery' : 'Pickup'}</strong></div>
-      ${fulfillment_method === 'delivery' ? `<div class="review-row"><span>Deliver to</span><strong>${addressVal ? escapeHtml(addressVal) : '—'}</strong></div>` : ''}
+      ${fulfillment_method === 'delivery' ? `<div class="review-row"><span>Deliver to</span><strong>${addressVal ? escapeHtml(addressVal) : '-'}</strong></div>` : ''}
     `;
 
     document.getElementById('price-summary').innerHTML = `
       Estimated total: <strong>₱${formatPeso(grandTotal)}</strong>
       ${hasUnknownRate ? ' <span>(some items are priced upon confirmation and aren\'t included yet)</span>' : ''}
-      <br><span>Delivery fee (if applicable) and any seasonal adjustments are confirmed with your booking — see the full quotation breakdown above for the exact figure.</span>
+      <br><span>Delivery fee (if applicable) and any seasonal adjustments are confirmed with your booking - see the full quotation breakdown above for the exact figure.</span>
     `;
   }
 
   // Section 8: show the live T&Cs (rendered from current business_settings)
-  // before the customer can submit. The checkbox is a UX gate — the real
+  // before the customer can submit. The checkbox is a UX gate - the real
   // enforcement is server-side in POST /bookings, since a client can't be trusted.
   fetch('/settings/terms').then(r => r.json()).then(({ text }) => {
     document.getElementById('terms-text').textContent = text;
   }).catch(() => {
-    document.getElementById('terms-text').textContent = 'Could not load terms — please try again.';
+    document.getElementById('terms-text').textContent = 'Could not load terms - please try again.';
   });
 
   // If the customer tapped a date on the Dashboard's availability calendar,
@@ -978,15 +978,15 @@ async function renderBook() {
   // --- Saved default address (regular customers) --------------------
   // If this customer already has an address on file (Profile & Settings,
   // or a previous "save as default" checkbox), offer a one-tap fill
-  // instead of making them re-type it every time. No map/pin — just the
+  // instead of making them re-type it every time. No map/pin - just the
   // saved address text, dropped straight into the same editable field.
   let savedCustomer = null;
   try {
     const customerId = getCustomerId();
     if (customerId) savedCustomer = await api(`/customers/${customerId}`);
-  } catch { /* non-fatal — saved-address shortcut just won't show */ }
+  } catch { /* non-fatal - saved-address shortcut just won't show */ }
   // Pre-fill with the number already on file, but this stays a normal
-  // editable input every time — the customer may want to give a different
+  // editable input every time - the customer may want to give a different
   // number for this particular order (e.g. calling from someone else's
   // phone that day), and we snapshot whatever's here onto the booking
   // itself rather than assuming the profile number is still right.
@@ -1013,7 +1013,7 @@ async function renderBook() {
   });
 
   // Delivery fee is calculated from the typed address, geocoded once on
-  // the server (no live map, no device GPS/location access — the delivery
+  // the server (no live map, no device GPS/location access - the delivery
   // crew works from the plain address text, same as everyone else).
   async function refreshDeliveryQuote() {
     const address = addressInput.value.trim();
@@ -1023,31 +1023,31 @@ async function renderBook() {
       const quote = await api(`/settings/delivery-quote?address=${encodeURIComponent(address)}`);
       if (quote.within_radius === false) {
         deliveryFee = 0;
-        deliveryFeeNote.textContent = quote.note || 'That address is outside our usual delivery radius — our team will confirm delivery in person.';
+        deliveryFeeNote.textContent = quote.note || 'That address is outside our usual delivery radius - our team will confirm delivery in person.';
       } else {
         deliveryFee = quote.delivery_fee;
         deliveryFeeNote.textContent = `Delivery fee for this address: ₱${quote.delivery_fee} (${quote.zone})`;
       }
     } catch (err) {
       deliveryFee = 0;
-      deliveryFeeNote.textContent = err.message || 'Could not calculate a delivery fee for that address — our team will confirm it manually.';
+      deliveryFeeNote.textContent = err.message || 'Could not calculate a delivery fee for that address - our team will confirm it manually.';
     }
   }
   addressInput.addEventListener('blur', refreshDeliveryQuote);
 
   const dateInput = document.getElementById('book-date');
 
-  // --- Blackout dates (business-wide closures) — new feature -------------
+  // --- Blackout dates (business-wide closures) - new feature -------------
   // Fetched once per visit to the Book page (public endpoint, no auth
   // needed) and used purely as a friendlier heads-up on the date field and
-  // a client-side guard before Step 3/submit — the real enforcement is
+  // a client-side guard before Step 3/submit - the real enforcement is
   // server-side in POST /bookings (see routes/bookings.js +
   // services/pricing.js getBlackoutConflict()), so this can never be
   // bypassed just by skipping the check here.
   let blackoutDates = [];
   try {
     blackoutDates = await api('/settings/blackout-dates');
-  } catch { /* non-fatal — customer just won't get the early warning */ }
+  } catch { /* non-fatal - customer just won't get the early warning */ }
 
   function findBlackoutConflict(dateStr) {
     if (!dateStr) return null;
@@ -1063,7 +1063,7 @@ async function renderBook() {
     const conflict = findBlackoutConflict(dateInput.value);
     if (blackoutNote) {
       blackoutNote.innerHTML = conflict
-        ? `<div class="weather-flag weather-flag-warning">🚫 We're closed on this date (${escapeHtml(conflict.reason)}) — please choose another date.</div>`
+        ? `<div class="weather-flag weather-flag-warning">🚫 We're closed on this date (${escapeHtml(conflict.reason)}) - please choose another date.</div>`
         : '';
     }
     return conflict;
@@ -1090,7 +1090,7 @@ async function renderBook() {
           `<div class="weather-flag weather-flag-${a.level}">${a.message}</div>`).join('');
         weatherNote.innerHTML = `
           <div class="weather-card">
-            <strong>${f.condition}</strong> — ${f.temp_min_c}°–${f.temp_max_c}°C, rain chance ${f.rain_chance_percent}%, wind up to ${f.wind_gust_kmh} km/h
+            <strong>${f.condition}</strong> - ${f.temp_min_c}°-${f.temp_max_c}°C, rain chance ${f.rain_chance_percent}%, wind up to ${f.wind_gust_kmh} km/h
             ${flags}
           </div>`;
       } catch (err) {
@@ -1123,7 +1123,7 @@ async function renderBook() {
           isReceipt: false,
         });
       } catch (err) {
-        toast(err.message || 'Could not open the quotation — please try again.', 'error');
+        toast(err.message || 'Could not open the quotation - please try again.', 'error');
       } finally {
         previewBtn.disabled = false;
         previewBtn.textContent = idleLabel;
@@ -1131,19 +1131,19 @@ async function renderBook() {
     });
   }
 
-  // Add-ons: tablecloths, skirting, elastic table covers, etc. — optional,
+  // Add-ons: tablecloths, skirting, elastic table covers, etc. - optional,
   // layered on top of whichever tables/chairs are selected above.
   let addonTypes = [];
   try {
     addonTypes = await api('/settings/addons');
-  } catch { /* non-fatal — addon picker just won't render */ }
+  } catch { /* non-fatal - addon picker just won't render */ }
   const addonPicker = document.getElementById('addon-picker');
   if (addonTypes.length > 0) {
     addonPicker.innerHTML = `
       <label style="margin-top:12px;">Add-ons (optional)</label>
       ${addonTypes.map(a => `
         <div class="booking-line">
-          <span>${escapeHtml(a.name)}${a.rate != null ? ` — ₱${a.rate} each` : ''}</span>
+          <span>${escapeHtml(a.name)}${a.rate != null ? ` - ₱${a.rate} each` : ''}</span>
           <input type="number" class="addon-qty" data-addon-id="${a.id}" min="0" value="0" placeholder="Qty" />
         </div>`).join('')}
       <div id="addon-total" class="cart-total hidden"></div>`;
@@ -1169,13 +1169,13 @@ async function renderBook() {
 
   // --- Step 1: kiosk-style item grid --------------------------------
   // One card per item type (photo + name + rate), each with a +/- qty
-  // stepper — like a fast-food kiosk. No dropdown, no "add item" button:
+  // stepper - like a fast-food kiosk. No dropdown, no "add item" button:
   // everything the shop offers is already on screen.
   const kioskGrid = document.getElementById('kiosk-item-grid');
   const cartNote = document.getElementById('cart-note');
   const cartTotal = document.getElementById('cart-total');
 
-  // Planner ("Not sure how many to get?") starts collapsed — it's a helper
+  // Planner ("Not sure how many to get?") starts collapsed - it's a helper
   // for customers who want it, not something everyone needs to see every
   // time. Tapping the header expands it in place; tapping again collapses.
   const plannerToggle = document.getElementById('planner-toggle');
@@ -1242,11 +1242,11 @@ async function renderBook() {
     const items = getCartItems();
     cartNote.textContent = items.length
       ? `In your order: ${items.map((i) => `${i.quantity}× ${state.itemTypes.find((t) => t.id === i.item_type_id)?.name || ''}`).join(', ')}`
-      : 'Your order is empty — tap + on anything you need.';
+      : 'Your order is empty - tap + on anything you need.';
     renderCartTotal(items);
   }
 
-  // Live running total for Step 1 — updates the instant a quantity changes,
+  // Live running total for Step 1 - updates the instant a quantity changes,
   // so a customer can see roughly what they're spending before moving on.
   // This is an estimate from each item's base rate; add-ons, delivery fee,
   // and any seasonal adjustments are added later and shown in full in the
@@ -1263,11 +1263,11 @@ async function renderBook() {
     cartTotal.classList.remove('hidden');
     cartTotal.innerHTML = `Estimated total: <strong>₱${formatPeso(total)}</strong>` +
       (hasUnknownRate ? ' <span class="muted">(some items are priced upon confirmation and aren\'t included yet)</span>' : '') +
-      ' <span class="muted">— add-ons, delivery fee, and any seasonal adjustments are added later.</span>';
+      ' <span class="muted">- add-ons, delivery fee, and any seasonal adjustments are added later.</span>';
   }
 
   // Sets the cart to a given set of { item_type_id, quantity } lines,
-  // replacing whatever's currently there — used by both the guest-count
+  // replacing whatever's currently there - used by both the guest-count
   // suggester and the package quick-select below.
   function fillLinesWith(itemLines) {
     kioskGrid.querySelectorAll('.line-qty').forEach((input) => { input.value = 0; });
@@ -1300,7 +1300,7 @@ async function renderBook() {
       if (venueSqm) qs.set('venue_sqm', venueSqm);
       const { suggestions, space_estimate, max_guests_by_venue_sqm } = await api(`/settings/guest-count-suggestion?${qs.toString()}`);
       if (!suggestions.length) {
-        resultBox.innerHTML = `<p class="planner-warn">We haven't set up suggestion rules yet — please add items manually below, or chat with us and we'll help you figure out quantities.</p>`;
+        resultBox.innerHTML = `<p class="planner-warn">We haven't set up suggestion rules yet - please add items manually below, or chat with us and we'll help you figure out quantities.</p>`;
         return;
       }
       fillLinesWith(suggestions.map(s => ({ item_type_id: s.item_type_id, quantity: s.suggested_quantity })));
@@ -1312,8 +1312,8 @@ async function renderBook() {
       if (venueSqm && max_guests_by_venue_sqm && max_guests_by_venue_sqm.max_guests != null) {
         const fits = max_guests_by_venue_sqm.max_guests >= guestCount;
         venueLine = fits
-          ? `<p class="planner-ok">✅ Good fit — a ${venueSqm} sqm venue comfortably seats up to ~${max_guests_by_venue_sqm.max_guests} guests at this setup.</p>`
-          : `<p class="planner-warn">⚠️ A ${venueSqm} sqm venue comfortably fits around ~${max_guests_by_venue_sqm.max_guests} guests at this setup — a bit tight for ${guestCount}. You could trim quantities below, or chat with us for layout ideas.</p>`;
+          ? `<p class="planner-ok">✅ Good fit - a ${venueSqm} sqm venue comfortably seats up to ~${max_guests_by_venue_sqm.max_guests} guests at this setup.</p>`
+          : `<p class="planner-warn">⚠️ A ${venueSqm} sqm venue comfortably fits around ~${max_guests_by_venue_sqm.max_guests} guests at this setup - a bit tight for ${guestCount}. You could trim quantities below, or chat with us for layout ideas.</p>`;
       }
 
       resultBox.innerHTML = `
@@ -1321,21 +1321,21 @@ async function renderBook() {
         <ul class="planner-list">${lines}</ul>
         ${space_estimate ? `<p class="muted">Estimated setup space needed: ~${space_estimate.total_sqm} sqm.</p>` : ''}
         ${venueLine}
-        ${shortfalls.length ? `<p class="planner-warn">⚠️ Heads up: we may not have enough ${shortfalls.map(s => escapeHtml(s.item_type_name)).join(', ')} in stock for that date at this quantity — you can adjust below, or try a nearby date.</p>` : ''}
+        ${shortfalls.length ? `<p class="planner-warn">⚠️ Heads up: we may not have enough ${shortfalls.map(s => escapeHtml(s.item_type_name)).join(', ')} in stock for that date at this quantity - you can adjust below, or try a nearby date.</p>` : ''}
         <p class="muted">Feel free to fine-tune any quantity below before moving on.</p>`;
     } catch (err) {
       resultBox.innerHTML = `<p class="planner-warn">${escapeHtml(err.message || 'Could not calculate a suggestion right now.')}</p>`;
     }
   });
 
-  // --- Package deals — visible cards, not a buried dropdown --------------
-  // A package auto-fills the cart with a preset item list — the final price
+  // --- Package deals - visible cards, not a buried dropdown --------------
+  // A package auto-fills the cart with a preset item list - the final price
   // shown afterward still comes from each item's normal rate (the
   // package_price is a reference figure only, shown as a note).
   let packages = [];
   try {
     packages = await api('/settings/packages');
-  } catch { /* non-fatal — the section just won't render */ }
+  } catch { /* non-fatal - the section just won't render */ }
   const packageSection = document.getElementById('package-deals-section');
   const packageGrid = document.getElementById('package-deals-grid');
   if (packages.length > 0) {
@@ -1355,29 +1355,29 @@ async function renderBook() {
         const pkg = packages.find((p) => p.id === Number(btn.dataset.packageId));
         if (!pkg) return;
         fillLinesWith(pkg.items.map((i) => ({ item_type_id: i.item_type_id, quantity: i.quantity })));
-        btn.textContent = 'Added ✓ — adjust quantities below if needed';
+        btn.textContent = 'Added ✓ - adjust quantities below if needed';
         window.scrollTo({ top: kioskGrid.getBoundingClientRect().top + window.scrollY - 20, behavior: 'smooth' });
       });
     });
 
     // Landed here via "Book this package" on the browse page's "What's
-    // available" section (see renderBrowsePackages) — auto-apply it so the
+    // available" section (see renderBrowsePackages) - auto-apply it so the
     // customer doesn't have to find and tap the same card again.
     if (state.pendingPackageId) {
       const preselected = packages.find((p) => p.id === state.pendingPackageId);
       if (preselected) {
         fillLinesWith(preselected.items.map((i) => ({ item_type_id: i.item_type_id, quantity: i.quantity })));
         const btn = packageGrid.querySelector(`.apply-package-btn[data-package-id="${preselected.id}"]`);
-        if (btn) btn.textContent = 'Added ✓ — adjust quantities below if needed';
+        if (btn) btn.textContent = 'Added ✓ - adjust quantities below if needed';
       }
       state.pendingPackageId = null;
     }
   }
 
-  // --- "Book again" — pick up the draft stashed by renderMyBookings' ------
+  // --- "Book again" - pick up the draft stashed by renderMyBookings' ------
   // Book-again button (item lines, add-ons, fulfillment method, delivery
-  // address). Deliberately does NOT carry over the event date — the whole
-  // point is the customer picks a fresh one — and consumes the draft
+  // address). Deliberately does NOT carry over the event date - the whole
+  // point is the customer picks a fresh one - and consumes the draft
   // immediately so it doesn't silently reapply on a later, unrelated visit
   // to the Book page.
   if (state.rebookDraft) {
@@ -1406,7 +1406,7 @@ async function renderBook() {
       }
     }
 
-    toast('Your past order has been added to the cart — pick a new date to continue.', 'ok');
+    toast('Your past order has been added to the cart - pick a new date to continue.', 'ok');
   }
 
   async function saveCurrentDraft() {
@@ -1530,7 +1530,7 @@ async function renderBook() {
 
   document.getElementById('submit-booking').addEventListener('click', async () => {
     const submitBtn = document.getElementById('submit-booking');
-    // Guard against double-clicks / double-taps on a slow connection —
+    // Guard against double-clicks / double-taps on a slow connection -
     // without this, a customer who isn't sure the tap registered could
     // submit the same order twice.
     if (submitBtn.disabled) return;
@@ -1550,14 +1550,14 @@ async function renderBook() {
     }
     const blackoutConflict = findBlackoutConflict(event_date);
     if (blackoutConflict) {
-      toast(`We're closed on ${event_date} (${blackoutConflict.reason}) — please choose another date.`, 'error');
+      toast(`We're closed on ${event_date} (${blackoutConflict.reason}) - please choose another date.`, 'error');
       return;
     }
     if (fulfillment_method === 'delivery' && !delivery_address) {
       toast('Please enter a delivery address, or switch to pickup.', 'error');
       return;
     }
-    // Real enforcement is server-side (POST /bookings) — this is just a
+    // Real enforcement is server-side (POST /bookings) - this is just a
     // quick client-side check so a customer isn't sent all the way through
     // the request only to get bounced by the server for an empty field.
     if (!contact_number) {
@@ -1583,7 +1583,7 @@ async function renderBook() {
             method: 'PATCH',
             body: { address: delivery_address },
           });
-        } catch { /* non-fatal — booking still goes through even if this fails */ }
+        } catch { /* non-fatal - booking still goes through even if this fails */ }
       }
 
       const booking = await api('/bookings', {
@@ -1594,22 +1594,22 @@ async function renderBook() {
         },
       });
       // Fast-food-order-style confirmation: a big, unmissable "you're in the
-      // queue" screen instead of a line of text buried under the button —
+      // queue" screen instead of a line of text buried under the button -
       // like getting a receipt with an order number after checkout.
       document.getElementById('kiosk-steps').classList.add('hidden');
       document.getElementById('kiosk-panel-3').innerHTML = `
         <div class="order-confirm">
           <div class="order-confirm-icon">✅</div>
           <h2>Request sent!</h2>
-          <p class="muted">Booking <strong>#${booking.id}</strong> is now waiting for a quick, personal review — we'll reach out directly once it's confirmed.</p>
+          <p class="muted">Booking <strong>#${booking.id}</strong> is now waiting for a quick, personal review - we'll reach out directly once it's confirmed.</p>
           <div class="order-confirm-total">
             <span>Total due</span>
             <span class="money">₱${booking.total_due}</span>
           </div>
           ${fulfillment_method === 'delivery'
             ? `<div class="order-confirm-total"><span>Deposit (once accepted)</span><span class="money">₱${booking.deposit_required}</span></div>`
-            : `<div class="order-confirm-note">Pickup order — no deposit needed.</div>`}
-          <p class="muted">Thanks! We'll call ${escapeHtml(booking.contact_number || contact_number)} to confirm your order before anything is charged or delivered — usually within 2–4 hours during business hours (Mon–Sat, 8am–6pm). If that's not the best number, let us know.</p>
+            : `<div class="order-confirm-note">Pickup order - no deposit needed.</div>`}
+          <p class="muted">Thanks! We'll call ${escapeHtml(booking.contact_number || contact_number)} to confirm your order before anything is charged or delivered - usually within 2-4 hours during business hours (Mon-Sat, 8am-6pm). If that's not the best number, let us know.</p>
           <div class="admin-contact-prompt">Need a faster answer? ${adminCallLink(`Call admin at ${ADMIN_PHONE_DISPLAY}`)}</div>
           ${bookingTimelineHtml(booking)}
           <div class="order-confirm-actions">
@@ -1621,7 +1621,7 @@ async function renderBook() {
       document.getElementById('confirm-book-another').addEventListener('click', () => document.getElementById('nav-book').click());
     } catch (err) {
       toast(err.message, 'error');
-      // Waitlist offer (feature: "notify me if this frees up") — only
+      // Waitlist offer (feature: "notify me if this frees up") - only
       // surfaces when the failure was specifically a stock shortfall on a
       // single item line (routes/bookings.js includes item_type_id on that
       // 409), not for other failures like a bad phone number or a network
@@ -1650,7 +1650,7 @@ async function renderBook() {
                 quantity: Math.max(1, shortfall) || Number(err.data.requested),
               },
             });
-            toast("You're on the waitlist — we'll let you know if it frees up.", 'ok');
+            toast("You're on the waitlist - we'll let you know if it frees up.", 'ok');
             waitlistToast.remove();
           } catch (waitlistErr) {
             toast(waitlistErr.message, 'error');
@@ -1659,7 +1659,7 @@ async function renderBook() {
           }
         });
       }
-      // Only re-enable on failure — on success the panel above is replaced
+      // Only re-enable on failure - on success the panel above is replaced
       // with the confirmation screen, so there's no button left to re-enable.
       submitBtn.disabled = false;
       submitBtn.textContent = idleLabel;
@@ -1674,7 +1674,7 @@ async function renderMyBookings() {
       return;
     }
     app.innerHTML = state.portalSession
-      ? `<div class="card"><p>Bookings here are for customer accounts. You're signed in to ${state.portalSession.label} — head to your dashboard to see bookings there.</p></div>`
+      ? `<div class="card"><p>Bookings here are for customer accounts. You're signed in to ${state.portalSession.label} - head to your dashboard to see bookings there.</p></div>`
       : `<div class="card"><p>Log in to see your bookings.</p></div>`;
     renderAccountForm();
     return;
@@ -1698,7 +1698,7 @@ async function renderMyBookings() {
           ${statusBadgeHtml(b.status)}
         </div>
         ${bookingTimelineHtml(b)}
-        <div class="muted">Payment: ${b.payment_status} · Total due: <span class="money">₱${b.total_due ?? '—'}</span></div>
+        <div class="muted">Payment: ${b.payment_status} · Total due: <span class="money">₱${b.total_due ?? '-'}</span></div>
         <button class="secondary-btn booking-receipt-btn" data-booking-id="${b.id}">
           ${b.payment_status === 'paid' ? 'View receipt' : 'View quotation'}
         </button>
@@ -1765,7 +1765,7 @@ async function renderMyBookings() {
       </div>`;
   } catch (err) {
     if (bookingsList.isConnected) {
-      bookingsList.innerHTML = `<div class="card"><p class="muted">Could not load bookings — ${escapeHtml(err.message || 'please try again')}.</p></div>`;
+      bookingsList.innerHTML = `<div class="card"><p class="muted">Could not load bookings - ${escapeHtml(err.message || 'please try again')}.</p></div>`;
     }
     return;
   }
@@ -1790,12 +1790,12 @@ async function renderMyBookings() {
     });
   });
 
-  // "Book again" — re-order a past booking's exact items/add-ons without
+  // "Book again" - re-order a past booking's exact items/add-ons without
   // retyping everything. Fetches the full booking (items + addons already
   // included by GET /bookings/:id), stashes it on `state`, then jumps to
   // the normal Book flow, which picks it up and pre-fills the cart (see
   // renderBook's use of state.rebookDraft below). Only the item lines,
-  // add-ons, fulfillment method, and delivery address carry over — the
+  // add-ons, fulfillment method, and delivery address carry over - the
   // customer still picks a fresh event date and re-confirms everything,
   // since a past booking's date/pricing/status obviously can't be reused
   // as-is.
@@ -1875,7 +1875,7 @@ async function renderMyBookings() {
 }
 
 // Submits a free-text change request against one of the customer's own
-// bookings (POST /change-requests — admin reviews and applies it by hand,
+// bookings (POST /change-requests - admin reviews and applies it by hand,
 // same as they already do over chat/SMS today).
 async function submitChangeRequest(bookingId) {
   const form = document.querySelector(`.change-request-form[data-booking-id="${bookingId}"]`);
@@ -1893,10 +1893,10 @@ async function submitChangeRequest(bookingId) {
   statusEl.textContent = 'Submitting…';
   try {
     await api('/change-requests', { method: 'POST', body: { booking_id: Number(bookingId), requested_changes } });
-    statusEl.textContent = 'Request submitted — we\'ll get back to you shortly.';
+    statusEl.textContent = 'Request submitted - we\'ll get back to you shortly.';
     setTimeout(() => renderMyBookings(), 1200);
   } catch (err) {
-    statusEl.textContent = err.message || 'Could not submit your request — please try again.';
+    statusEl.textContent = err.message || 'Could not submit your request - please try again.';
     submitBtn.disabled = false;
   }
 }
@@ -1919,13 +1919,13 @@ async function submitReview(bookingId) {
     statusEl.textContent = 'Thanks for your review!';
     setTimeout(() => renderMyBookings(), 1200);
   } catch (err) {
-    statusEl.textContent = err.message || 'Could not submit your review — please try again.';
+    statusEl.textContent = err.message || 'Could not submit your review - please try again.';
     submitBtn.disabled = false;
   }
 }
 
 // A customer can only submit proof of payment once admin has confirmed
-// the booking — the server enforces this too (routes/payments.js POST
+// the booking - the server enforces this too (routes/payments.js POST
 // /proof and routes/bookings.js PATCH /:id/payment both reject with 409
 // otherwise), this just keeps the button from ever showing up for a
 // booking that isn't eligible yet.
@@ -1933,9 +1933,9 @@ function canSubmitPaymentProof(b) {
   return b.payment_status === 'unpaid' && ['confirmed', 'ongoing'].includes(b.status);
 }
 
-// Once admin has approved a booking (PATCH /bookings/:id/review — the
+// Once admin has approved a booking (PATCH /bookings/:id/review - the
 // "confirm with payment details" step), the booking record itself carries
-// a snapshot of the QR/account details and the finalized total — see
+// a snapshot of the QR/account details and the finalized total - see
 // migration 023. We deliberately read those snapshot fields off `b` here
 // rather than calling GET /settings/payment-qr-codes live, so what the
 // customer sees can't change out from under them mid-payment if admin
@@ -2020,7 +2020,7 @@ function paymentSummaryHtml(b) {
 }
 
 // While a booking is still awaiting admin action, there's nothing to pay
-// yet — show a status message instead of a payment button.
+// yet - show a status message instead of a payment button.
 function isAwaitingAdminReview(b) {
   return ['inquiry', 'pending_review'].includes(b.status);
 }
@@ -2041,7 +2041,7 @@ async function getMyContactNumber() {
   return cachedMyContactNumber;
 }
 
-// A customer can ask to change a booking any time before it's finished —
+// A customer can ask to change a booking any time before it's finished -
 // mirrors the server-side check in routes/change-requests.js.
 function canRequestChange(b) {
   return ['inquiry', 'pending_review', 'confirmed', 'ongoing'].includes(b.status);
@@ -2050,13 +2050,13 @@ function canReview(b) {
   return b.status === 'completed';
 }
 
-// Uploads the customer's proof-of-payment file (POST /payments/proof —
+// Uploads the customer's proof-of-payment file (POST /payments/proof -
 // returns an internal file_ref, never a public URL) and then attaches that
 // ref to the booking (PATCH /bookings/:id/payment), same two-step flow the
 // admin side already relies on for viewing proofs. Both steps are only
 // reachable once the booking's status is already 'confirmed' or later
 // (canSubmitPaymentProof gates the button; the server re-checks and 409s
-// either call otherwise) — payment happens after admin approval, not
+// either call otherwise) - payment happens after admin approval, not
 // before.
 async function submitPaymentProof(bookingId) {
   const form = document.querySelector(`.proof-form[data-booking-id="${bookingId}"]`);
@@ -2109,10 +2109,10 @@ async function submitPaymentProof(bookingId) {
       throw attachError;
     }
 
-    statusEl.textContent = 'Payment proof submitted — we\'ll review it and confirm shortly.';
+    statusEl.textContent = 'Payment proof submitted - we\'ll review it and confirm shortly.';
     setTimeout(() => renderMyBookings(), 1200);
   } catch (err) {
-    statusEl.textContent = err.message || 'Could not submit payment proof — please try again.';
+    statusEl.textContent = err.message || 'Could not submit payment proof - please try again.';
     submitBtn.disabled = false;
   }
 }
@@ -2125,7 +2125,7 @@ function renderAccountForm() {
   const wrapper = document.createElement('div');
   wrapper.className = 'card view-fade';
 
-  // Already signed in — just on a different portal (see getPortalSession
+  // Already signed in - just on a different portal (see getPortalSession
   // above). Send them back to their dashboard instead of a login form,
   // since they're not logged out at all.
   if (!state.user && state.portalSession) {
@@ -2145,7 +2145,7 @@ function renderAccountForm() {
   wrapper.innerHTML = state.user ? `
     <p>Signed in as <strong>${escapeHtml(displayNameFor(state.user))}</strong> ${verifiedBadge(state.user)}
        ${state.user.username || state.user.name ? `<span class="muted-note">(${escapeHtml(state.user.email)})</span>` : ''}
-       — ${escapeHtml(state.user.role)}</p>
+       - ${escapeHtml(state.user.role)}</p>
     <button class="primary" id="logout-btn">Log out</button>
   ` : `
     <div class="auth-tabs" id="auth-tabs">
@@ -2198,7 +2198,7 @@ function renderAccountForm() {
 
   // ---------- Anti-bot captcha on the register form ----------
   // Only rendered if the server has HCAPTCHA_SITE_KEY configured (see
-  // GET /auth/config) — keeps this a purely additive, zero-config-required
+  // GET /auth/config) - keeps this a purely additive, zero-config-required
   // feature on installs that haven't set up hCaptcha yet.
   let captchaWidgetId = null;
   (async () => {
@@ -2222,7 +2222,7 @@ function renderAccountForm() {
       };
       renderWhenReady();
     } catch {
-      // Config fetch failing shouldn't block the rest of the auth view —
+      // Config fetch failing shouldn't block the rest of the auth view -
       // registration just falls back to uncaptcha'd (server still applies
       // whatever it's configured to require).
     }
@@ -2252,7 +2252,7 @@ function renderAccountForm() {
       try {
         await fn();
       } catch (err) {
-        errorEl.textContent = err.message || 'Something went wrong — please try again.';
+        errorEl.textContent = err.message || 'Something went wrong - please try again.';
         errorEl.classList.remove('hidden');
       } finally {
         btn.disabled = false;
@@ -2295,7 +2295,7 @@ function renderAccountForm() {
     setSession(data);
     if (returnToLayoutDesigner()) return;
     // Land the customer straight in the ordering module (kiosk catalog +
-    // booking wizard) rather than the marketing landing page — this is
+    // booking wizard) rather than the marketing landing page - this is
     // the "different module" a signed-in customer actually needs.
     setActiveSidebar('nav-book');
     pageTitleEl.textContent = 'Book Now';
@@ -2317,7 +2317,7 @@ function renderAccountForm() {
         },
       });
     } catch (err) {
-      // A captcha token is single-use — reset the widget so a retry (e.g.
+      // A captcha token is single-use - reset the widget so a retry (e.g.
       // after fixing a duplicate-email error) doesn't just resubmit the
       // same already-consumed token and fail again for an unrelated reason.
       if (captchaWidgetId !== null && window.hcaptcha) window.hcaptcha.reset(captchaWidgetId);
@@ -2328,7 +2328,7 @@ function renderAccountForm() {
     successEl.classList.remove('hidden');
     // The register endpoint just creates the account and doesn't issue a
     // session, so immediately log the customer in with the credentials
-    // they just typed — no reason to make them retype anything or switch
+    // they just typed - no reason to make them retype anything or switch
     // tabs manually.
     try {
       const data = await api('/auth/login', { method: 'POST', body: { email, password } });
@@ -2339,7 +2339,7 @@ function renderAccountForm() {
       renderView('book');
     } catch (err) {
       // Account was created fine even if this auto-login step fails (e.g.
-      // a slow connection) — fall back to the old behavior instead of
+      // a slow connection) - fall back to the old behavior instead of
       // leaving the user stuck on an error after a successful signup.
       setTimeout(() => { successEl.classList.add('hidden'); showTab('login'); }, 1200);
     }
@@ -2350,13 +2350,13 @@ function renderAccountForm() {
 // ---------- Customer Account Dashboard ----------
 //
 // A logged-in customer's "Account" tab used to just say "Signed in as
-// x@y.com — Log out". Everything below builds it out into a real
+// x@y.com - Log out". Everything below builds it out into a real
 // dashboard, scoped to exactly what a customer should be able to see and
-// do — never the admin's inventory/earnings/customer-risk-flag view. It's
+// do - never the admin's inventory/earnings/customer-risk-flag view. It's
 // a tabbed sub-area rather than one long page: Overview, Availability &
 // Calendar (materials + date/time browsing), Rewards, Notifications, and
 // Profile & Settings (their own contact info, password, and account
-// deletion under RA 10173 — see routes/customers.js DELETE /:id).
+// deletion under RA 10173 - see routes/customers.js DELETE /:id).
 
 const DASH_TABS = [
   { id: 'overview', label: 'Overview' },
@@ -2401,7 +2401,7 @@ async function renderDashPanel() {
     else if (state.dashboardTab === 'profile') await renderDashProfile(panel);
     else await renderDashOverview(panel);
   } catch (err) {
-    panel.innerHTML = `<div class="card"><p class="muted">Could not load this section — ${escapeHtml(err.message || 'please try again')}.</p></div>`;
+    panel.innerHTML = `<div class="card"><p class="muted">Could not load this section - ${escapeHtml(err.message || 'please try again')}.</p></div>`;
     return;
   }
   panel.classList.remove('view-fade');
@@ -2445,9 +2445,9 @@ async function renderDashOverview(panel) {
     <div class="card booking-card">
       <div class="booking-card-head"><strong>${upcoming.event_date}</strong>${statusBadgeHtml(upcoming.status)}</div>
       ${bookingTimelineHtml(upcoming)}
-      <div class="muted">Payment: ${upcoming.payment_status} · Total due: <span class="money">₱${upcoming.total_due ?? '—'}</span></div>
+      <div class="muted">Payment: ${upcoming.payment_status} · Total due: <span class="money">₱${upcoming.total_due ?? '-'}</span></div>
     </div>` : `
-    <div class="card"><p class="muted">No upcoming bookings yet — ready to plan your next event?</p></div>`}
+    <div class="card"><p class="muted">No upcoming bookings yet - ready to plan your next event?</p></div>`}
 
     <div class="section-heading"><h3>Quick actions</h3></div>
     <div class="dash-actions">
@@ -2464,15 +2464,15 @@ async function renderDashOverview(panel) {
 
 // ---------- Reusable month-view availability calendar ----------
 //
-// A real Sun–Sat calendar grid (not just a scrolling strip) for "what's
-// still free, and when." Backed by GET /inventory/availability, which —
-// as of the open-ended-holds fix — correctly keeps an item marked
+// A real Sun-Sat calendar grid (not just a scrolling strip) for "what's
+// still free, and when." Backed by GET /inventory/availability, which -
+// as of the open-ended-holds fix - correctly keeps an item marked
 // unavailable for every date from today onward for as long as an
 // 'ongoing' booking holding it hasn't been marked 'completed' by an
 // admin (i.e. materials recalled/collected back into inventory), instead
 // of quietly showing it free again just because its originally-scheduled
 // end date passed. So this calendar is always a live, physically-accurate
-// picture of remaining stock, day by day — not a static schedule.
+// picture of remaining stock, day by day - not a static schedule.
 //
 // Used both on the logged-in dashboard's "Availability & Calendar" tab
 // and on the public Browse page, so guests can check dates before ever
@@ -2521,7 +2521,7 @@ function initMonthCalendar({ idPrefix, itemTypeId, onDayClick }) {
       const cls = r.available == null ? '' : r.available <= 0 ? 'none' : r.available <= 3 ? 'low' : 'ok';
       cells.push(`<button type="button" class="cal-day ${cls}${isToday ? ' today' : ''}" data-date="${r.date}" title="${r.available == null ? 'Could not check' : r.available + ' available'}">
         <span class="cal-dom">${dom}</span>
-        <span class="cal-count">${r.available == null ? '—' : r.available}</span>
+        <span class="cal-count">${r.available == null ? '-' : r.available}</span>
       </button>`);
     });
     grid.innerHTML = cells.join('');
@@ -2570,7 +2570,7 @@ function monthCalendarSkeleton(idPrefix) {
   `;
 }
 
-// Materials/date browsing, scoped to the customer's own dashboard —
+// Materials/date browsing, scoped to the customer's own dashboard -
 // pick an item, see a full month calendar of remaining stock, and tap a
 // free day to jump straight into Book Now with that date already filled in.
 async function renderDashAvailability(panel) {
@@ -2582,7 +2582,7 @@ async function renderDashAvailability(panel) {
   }
 
   panel.innerHTML = `
-    <p class="muted-note">Check what's free before you book — pick an item, browse month to month, then tap a day to start a booking for it.</p>
+    <p class="muted-note">Check what's free before you book - pick an item, browse month to month, then tap a day to start a booking for it.</p>
     <div class="card">
       <label>Item</label>
       <select id="dash-avail-item">${state.itemTypes.map(it => `<option value="${it.id}">${escapeHtml(it.name)}</option>`).join('')}</select>
@@ -2622,7 +2622,7 @@ async function renderDashRewards(panel) {
       ${nextTier ? `
         <div class="loyalty-bar"><div class="loyalty-bar-fill" style="width:${progressPct}%"></div></div>
         <p class="muted">${nextTier - customer.loyalty_count} more completed booking${nextTier - customer.loyalty_count === 1 ? '' : 's'} to your next reward at booking #${nextTier}.</p>
-      ` : `<p class="muted">You've unlocked every reward tier — thank you for being a long-time customer!</p>`}
+      ` : `<p class="muted">You've unlocked every reward tier - thank you for being a long-time customer!</p>`}
     </div>
 
     <div class="section-heading"><h3>Your vouchers</h3></div>
@@ -2635,7 +2635,7 @@ async function renderDashRewards(panel) {
         <div class="voucher-detail">${v.discount_percent}% off · expires ${v.expires_at}</div>
         <div class="voucher-state">${label}</div>
       </div>`;
-    }).join('')}</div>` : `<div class="card"><p class="muted">No vouchers yet — they're earned automatically at your 3rd, 5th, and 10th completed booking, and can be mentioned to us when you book.</p></div>`}
+    }).join('')}</div>` : `<div class="card"><p class="muted">No vouchers yet - they're earned automatically at your 3rd, 5th, and 10th completed booking, and can be mentioned to us when you book.</p></div>`}
   `;
 }
 
@@ -2649,7 +2649,7 @@ async function renderDashNotifications(panel) {
         <span class="muted">${new Date(n.created_at).toLocaleString('en-PH')}</span>
         ${n.is_read ? '' : `<button type="button" class="secondary-btn notif-read-btn" data-id="${n.id}">Mark read</button>`}
       </div>
-    </div>`).join('')}</div>` : `<div class="card"><p class="muted">No notifications yet — you'll see booking updates and reward alerts here.</p></div>`;
+    </div>`).join('')}</div>` : `<div class="card"><p class="muted">No notifications yet - you'll see booking updates and reward alerts here.</p></div>`;
 
   panel.querySelectorAll('.notif-read-btn').forEach(btn => {
     btn.addEventListener('click', async () => {
@@ -2661,7 +2661,7 @@ async function renderDashNotifications(panel) {
   });
 }
 
-// Only the fields a customer is allowed to touch on their own profile —
+// Only the fields a customer is allowed to touch on their own profile -
 // risk_flag/internal_notes are admin-only and simply aren't rendered here;
 // PATCH /customers/:id server-side strips them from a non-admin body too,
 // so this is a UX convenience, not the real enforcement boundary.
@@ -2687,7 +2687,7 @@ async function renderDashProfile(panel) {
     <div class="card">
       <h3>Your details</h3>
       <label>Name</label><input type="text" id="prof-name" value="${escapeHtml(customer.name || '')}" />
-      <label>Username <span class="muted-note">(shown instead of your email around the site — optional)</span></label>
+      <label>Username <span class="muted-note">(shown instead of your email around the site - optional)</span></label>
       <input type="text" id="prof-username" value="${escapeHtml(customer.username || '')}" placeholder="e.g. randall" maxlength="40" />
       <label>Contact number</label><input type="text" id="prof-contact" value="${escapeHtml(customer.contact_number || '')}" />
       <label>Email</label><input type="email" id="prof-email" value="${escapeHtml(customer.email || '')}" />
@@ -2727,7 +2727,7 @@ async function renderDashProfile(panel) {
     try {
       const formData = new FormData();
       formData.append('image', file);
-      // Bypass the shared api() helper — it always JSON-stringifies the
+      // Bypass the shared api() helper - it always JSON-stringifies the
       // body, which can't carry a file (same approach as the admin's
       // item-photo uploader).
       const res = await fetch(`${API}/auth/me/profile-picture`, {
@@ -2745,7 +2745,7 @@ async function renderDashProfile(panel) {
       statusEl.textContent = 'Profile picture updated.';
       renderDashProfile(panel);
     } catch (err) {
-      statusEl.textContent = err.message || 'Could not upload your picture — please try again.';
+      statusEl.textContent = err.message || 'Could not upload your picture - please try again.';
     }
   });
 
@@ -2757,7 +2757,7 @@ async function renderDashProfile(panel) {
       localStorage.setItem('user', JSON.stringify(state.user));
       renderDashProfile(panel);
     } catch (err) {
-      statusEl.textContent = err.message || 'Could not remove your picture — please try again.';
+      statusEl.textContent = err.message || 'Could not remove your picture - please try again.';
     }
   });
 
@@ -2777,12 +2777,12 @@ async function renderDashProfile(panel) {
       });
       // Name/username live on the `customers` row, but the nav/dashboard
       // header read from the cached state.user (from /auth/login or
-      // /auth/me) — without this, a saved username wouldn't show up
+      // /auth/me) - without this, a saved username wouldn't show up
       // anywhere until the next full login or tab refocus.
       await refreshCurrentUser();
       statusEl.textContent = 'Saved.';
     } catch (err) {
-      statusEl.textContent = err.message || 'Could not save changes — please try again.';
+      statusEl.textContent = err.message || 'Could not save changes - please try again.';
     }
   });
 
@@ -2794,7 +2794,7 @@ async function renderDashProfile(panel) {
     statusEl.textContent = 'Updating…';
     try {
       await api('/auth/password', { method: 'PATCH', body: { currentPassword, newPassword } });
-      statusEl.textContent = 'Password updated — please log in again.';
+      statusEl.textContent = 'Password updated - please log in again.';
       setTimeout(() => { clearSession(); renderView('account'); }, 1200);
     } catch (err) {
       statusEl.textContent = err.message || 'Could not update your password.';
@@ -2815,7 +2815,7 @@ async function renderDashProfile(panel) {
       toast('Your account has been deleted.', 'ok');
       renderView('browse');
     } catch (err) {
-      toast(err.message || 'Could not delete your account — please try again.', 'error');
+      toast(err.message || 'Could not delete your account - please try again.', 'error');
     }
   });
 }
@@ -2846,14 +2846,14 @@ document.getElementById('nav-browse').addEventListener('click', () => renderView
 document.getElementById('nav-book').addEventListener('click', () => renderView('book'));
 document.getElementById('nav-mybookings').addEventListener('click', () => renderView('mybookings'));
 // Standalone page (own full-bleed canvas), not part of the renderView() SPA
-// switcher above — so this just navigates there like nav-chat's widget toggle.
+// switcher above - so this just navigates there like nav-chat's widget toggle.
 document.getElementById('nav-layout').addEventListener('click', () => { window.location.href = '/layout-designer.html'; });
 
 const navAccountBtn = document.getElementById('nav-account');
-// A signed-in Owner/Admin/Delivery visitor has nothing to log into here —
+// A signed-in Owner/Admin/Delivery visitor has nothing to log into here -
 // swap the label to "Dashboard" and send them straight back rather than
 // making them click through a login form for a session they already have.
-// A signed-in customer also gets "Dashboard" now that it's a real one —
+// A signed-in customer also gets "Dashboard" now that it's a real one -
 // see syncAccountNavLabel().
 syncAccountNavLabel();
 navAccountBtn.addEventListener('click', () => {
@@ -2937,7 +2937,7 @@ document.getElementById('chat-close').addEventListener('click', () => chatWidget
 
 function renderChatMsg(m) {
   const isCustomer = m.sender_role === 'customer';
-  // Prefer the live state.user picture for our own messages (freshest —
+  // Prefer the live state.user picture for our own messages (freshest -
   // covers the moment right after uploading, before a fresh /chat fetch),
   // falling back to whatever the server attached to the message itself.
   const avatarUrl = isCustomer
@@ -2962,7 +2962,7 @@ function escapeHtml(s) {
 }
 
 // Renders a profile picture <img>, or a circular initials placeholder when
-// the person hasn't uploaded one yet — used anywhere an avatar shows up
+// the person hasn't uploaded one yet - used anywhere an avatar shows up
 // (chat bubbles, chat header, account page). `size` is one of '' (default,
 // 32px), 'sm' (22px, inline in chat), or 'lg' (76px, account page preview).
 function avatarHtml(url, name, size = '') {
@@ -2980,7 +2980,7 @@ function displayNameFor(user) {
   return user.username || user.name || user.email;
 }
 
-// Non-blocking toast notification — replaces the old alert()-based feedback
+// Non-blocking toast notification - replaces the old alert()-based feedback
 // across the customer site so a validation error or confirmation doesn't
 // stop everything with a modal dialog the person has to dismiss to
 // continue. Matches the pattern already used on the Admin/Owner/Delivery
@@ -3041,7 +3041,7 @@ function connectSocket() {
 // ---------- Init ----------
 
 // Catches the case where someone is ALREADY logged in (session saved from
-// before) and simply reloads/revisits this page — not just a brand-new
+// before) and simply reloads/revisits this page - not just a brand-new
 // login. Without this, an existing owner/admin/staff session just sits here
 // showing "Signed in as..." instead of redirecting, since the login-form
 // handler above only fires on an actual login button click.
@@ -3053,7 +3053,7 @@ if (state.user && state.user.role !== 'customer') {
 }
 
 // ---------- Auto-logout after inactivity ----------
-// Only meaningful once someone is actually logged in — this page also
+// Only meaningful once someone is actually logged in - this page also
 // serves anonymous guests just browsing the catalog, and those shouldn't
 // get bounced mid-browse just because they've been reading for a while.
 
@@ -3068,6 +3068,6 @@ startIdleLogout({
   timeoutMs: 30 * 60 * 1000,
   warnBeforeMs: 60 * 1000,
   isActive: () => !!state.accessToken && state.user?.role === 'customer',
-  onWarn: () => toast("You'll be logged out in a minute due to inactivity — tap anywhere to stay signed in.", ''),
+  onWarn: () => toast("You'll be logged out in a minute due to inactivity - tap anywhere to stay signed in.", ''),
   onTimeout: logoutDueToInactivity,
 });

@@ -1,7 +1,7 @@
 -- Migration 023: payment details captured at booking confirmation.
 --
 -- Context: PATCH /bookings/:id/review (admin approve/reject) is the
--- "confirm with payment details" step — when an admin approves a booking,
+-- "confirm with payment details" step - when an admin approves a booking,
 -- they now also pick which payment_qr_codes row to show the customer and
 -- finalize the delivery fee (subtotal/labor_fee were already fixed at
 -- booking-creation time; delivery_fee is the one figure admin still needs
@@ -13,7 +13,7 @@
 -- provider/account_name/account_number/image_url taken at confirm time.
 -- The booking must keep showing the customer the exact QR/account details
 -- they were quoted even if admin later edits or retires that QR code in
--- Settings — which is also why the FK is ON DELETE SET NULL rather than
+-- Settings - which is also why the FK is ON DELETE SET NULL rather than
 -- blocking deletion: losing the FK reference is fine, the snapshot columns
 -- are what the customer-facing payment summary actually reads from (see
 -- public/app.js), never a live join back to payment_qr_codes.

@@ -10,7 +10,7 @@ const {
 } = require('../../utils/bookingStatus');
 
 describe('bookingStatus rules', () => {
-  describe('canTransition — allowed paths', () => {
+  describe('canTransition - allowed paths', () => {
     test('confirmed -> ongoing is allowed', () => {
       expect(canTransition('confirmed', 'ongoing')).toBe(true);
     });
@@ -32,7 +32,7 @@ describe('bookingStatus rules', () => {
     });
   });
 
-  describe('canTransition — blocked paths (the money-critical guard)', () => {
+  describe('canTransition - blocked paths (the money-critical guard)', () => {
     // These are the exact scenarios the README's changelog calls out by
     // name: a booking that was never approved by an admin must not be able
     // to reach 'completed' and fire the earnings split.
@@ -64,7 +64,7 @@ describe('bookingStatus rules', () => {
       expect(canTransition('completed', 'cancelled')).toBe(false);
     });
 
-    test('ongoing -> no_show is blocked (items already handed over — that is a cancellation, not a no-show)', () => {
+    test('ongoing -> no_show is blocked (items already handed over - that is a cancellation, not a no-show)', () => {
       expect(canTransition('ongoing', 'no_show')).toBe(false);
     });
 
@@ -93,7 +93,7 @@ describe('bookingStatus rules', () => {
     // routes/bookings.js's generic PATCH /:id/status handler only accepts
     // targets in VALID_TARGET_STATUSES (derived straight from the keys of
     // ALLOWED_FROM). 'confirmed' being absent from that list is what makes
-    // it unreachable through that generic, automatable path — the only
+    // it unreachable through that generic, automatable path - the only
     // place status can ever be set to 'confirmed' is PATCH /:id/review,
     // which is requireRole('admin') and requires the row to currently be
     // 'pending_review'. This test pins that invariant so it can't
@@ -110,7 +110,7 @@ describe('bookingStatus rules', () => {
       }
     });
 
-    test('getAllowedFrom("confirmed") throws — there is no valid "from" set because the generic route can never produce it', () => {
+    test('getAllowedFrom("confirmed") throws - there is no valid "from" set because the generic route can never produce it', () => {
       expect(() => getAllowedFrom('confirmed')).toThrow(/Unknown target status/);
     });
   });
@@ -128,7 +128,7 @@ describe('bookingStatus rules', () => {
     });
   });
 
-  describe('PAYMENT_ELIGIBLE_STATUSES — payment_status can only become \'paid\' once admin-confirmed', () => {
+  describe('PAYMENT_ELIGIBLE_STATUSES - payment_status can only become \'paid\' once admin-confirmed', () => {
     // Shared by routes/payments.js (POST /proof) and routes/bookings.js
     // (PATCH /:id/payment) so both enforcement points read the exact same
     // rule. A fresh booking is always 'inquiry', which must never be in

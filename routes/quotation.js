@@ -2,7 +2,7 @@
 //
 // Mounted flat at app.use('/', quotationRoutes) in server.js (paths below
 // already include the /quotation prefix). Was previously shipped as
-// routes/quotation.example.js and never actually wired into server.js —
+// routes/quotation.example.js and never actually wired into server.js -
 // meaning /quotation/preview, /quotation/official, and
 // /quotation/receipt-html did not exist despite the README describing
 // them. Fixed here and paired with the services/receipt.js fix so
@@ -17,11 +17,11 @@ const pool = require('../db/pool');
 // Same gap as routes/bookings.js: built in middleware/rateLimit.js but
 // never wired in. These two endpoints below are intentionally public/
 // unauthenticated, which is exactly the kind of route this limiter exists
-// to protect — without it, either could be hit unlimited times (up to the
+// to protect - without it, either could be hit unlimited times (up to the
 // generous global 300/15min cap) to hammer the DB or scrape pricing rules.
 const { publicApiLimiter } = require('../middleware/rateLimit');
 
-// Shared by /quotation/receipt-html — pulls the active static payment QR
+// Shared by /quotation/receipt-html - pulls the active static payment QR
 // codes + admin instructions (Phase 2, item #7) so renderReceiptHtml (a
 // pure function, no DB access) can show customers where to pay. Never
 // throws: a payment-QR lookup failure shouldn't block a quotation/receipt
@@ -59,7 +59,7 @@ async function claimNextReceiptNumber() {
 }
 
 // POST /quotation/preview
-// Public — no auth required. Powers the live "running total" on the
+// Public - no auth required. Powers the live "running total" on the
 // customer's booking form as they pick items/quantities/dates, and
 // answers the "how much would this cost / what's the breakdown" question
 // before they commit to anything.
@@ -79,7 +79,7 @@ router.post('/quotation/preview', publicApiLimiter, async (req, res) => {
 });
 
 // POST /quotation/official
-// Admin/owner only — generates the same breakdown but is the version that
+// Admin/owner only - generates the same breakdown but is the version that
 // gets attached to a booking as its official quotation.
 // Same body shape as /preview, plus optional booking_id to link it.
 router.post('/quotation/official', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
@@ -97,16 +97,16 @@ router.post('/quotation/official', requireAuth, requireRole('admin', 'owner'), a
 
 // POST /quotation/receipt-html
 // Returns a printable HTML quotation/receipt (customer or admin opens it
-// and uses the browser's Print -> Save as PDF for a PDF copy — no extra
+// and uses the browser's Print -> Save as PDF for a PDF copy - no extra
 // PDF dependency needed).
 //
 // Body is either:
 //   (a) a live quote: { items, addons, fulfillment_method, delivery_zone_id,
-//       delivery_km, voucher_code, customer_id, ...meta } — recalculated
+//       delivery_km, voucher_code, customer_id, ...meta } - recalculated
 //       against CURRENT rates via calculateQuotation(). Use this for a
 //       pre-booking "what would this cost" preview.
 //   (b) a pre-computed breakdown for an EXISTING booking:
-//       { breakdown: {...}, ...meta } — rendered as-is, no recalculation.
+//       { breakdown: {...}, ...meta } - rendered as-is, no recalculation.
 //       Use this for an already-placed booking's receipt/quotation, so the
 //       document reflects what was actually charged at booking time, not
 //       today's (possibly since-changed) rates. Also avoids requiring
@@ -117,13 +117,13 @@ router.post('/quotation/receipt-html', publicApiLimiter, async (req, res) => {
   try {
     // eventDate (camelCase, meta-only above) also needs to reach
     // calculateQuotation as event_date so seasonal pricing rules can be
-    // checked against it — without this, a live "what would this cost"
+    // checked against it - without this, a live "what would this cost"
     // preview would always show 0% seasonal surcharge even during a
     // peak-pricing window.
     const breakdown = providedBreakdown || (await calculateQuotation({ ...quotationInput, event_date: eventDate }));
     const { paymentQrCodes, paymentInstructions, tin, receiptAuthorityNumber, receiptsAreBirRegistered } = await getPaymentQrContext();
     // Only burn a sequential receipt number for an actual receipt, and
-    // only once BIR registration is switched on — otherwise there's
+    // only once BIR registration is switched on - otherwise there's
     // nothing to number yet (see claimNextReceiptNumber above).
     const receiptNumber = (isReceipt && receiptsAreBirRegistered) ? await claimNextReceiptNumber() : null;
     const html = renderReceiptHtml(breakdown, {

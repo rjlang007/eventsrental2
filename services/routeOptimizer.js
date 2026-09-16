@@ -1,13 +1,13 @@
-// Delivery route optimization — plans an efficient stop order for a
+// Delivery route optimization - plans an efficient stop order for a
 // delivery staff member's day, starting and ending at the shop.
 //
 // This is deliberately a lightweight heuristic (nearest-neighbor + 2-opt
-// improvement), not an exact TSP solver — for the handful of stops a small
+// improvement), not an exact TSP solver - for the handful of stops a small
 // rental business does per day (realistically well under ~20), this gets
 // within a few percent of optimal and runs in microseconds, which matters
 // more here than provable optimality.
 //
-// Pure functions, no DB access — kept separate from routes/staff.js so the
+// Pure functions, no DB access - kept separate from routes/staff.js so the
 // math can be unit-tested on its own (see tests/unit/routeOptimizer.test.js).
 
 const EARTH_RADIUS_KM = 6371;
@@ -65,7 +65,7 @@ function nearestNeighborOrder(depot, stops) {
 
 // 2-opt local search: repeatedly try reversing a segment of the route if
 // doing so shortens the total distance, until no improving swap is found
-// (or maxIterations is hit — a safety valve for larger stop counts).
+// (or maxIterations is hit - a safety valve for larger stop counts).
 function twoOptImprove(depot, order, maxIterations = 200) {
   let best = order.slice();
   let bestDist = routeDistanceKm(depot, best);
@@ -93,7 +93,7 @@ function twoOptImprove(depot, order, maxIterations = 200) {
 // Main entry point. `stops` is an array of { lat, lng, ...anything-else }.
 // Entries missing lat/lng are carried along but excluded from the
 // optimization (appended at the end in their original relative order) so a
-// booking with a bad/missing geocode never disappears from the plan — the
+// booking with a bad/missing geocode never disappears from the plan - the
 // admin still needs to know it has to be handled, just not automatically
 // sequenced.
 function optimizeRoute(depot, stops) {

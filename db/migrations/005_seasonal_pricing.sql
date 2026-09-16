@@ -1,18 +1,18 @@
 -- Migration: seasonal / peak pricing surcharges (Phase 2, item #5)
 --
 -- Adds:
---   1. seasonal_pricing_rules — named date ranges (e.g. "Wedding Season",
+--   1. seasonal_pricing_rules - named date ranges (e.g. "Wedding Season",
 --      "Christmas/New Year") with a surcharge % applied on top of the item
 --      rental subtotal for any booking whose event_date falls inside the
---      range. Deliberately does NOT surcharge add-ons or delivery fees —
+--      range. Deliberately does NOT surcharge add-ons or delivery fees -
 --      peak demand is on the actual tables/chairs inventory, not the
 --      extras layered on top.
 --   2. If a customer's event_date falls inside more than one active rule's
 --      range (e.g. "Wedding Season" overlapping "Christmas Week"), only the
---      HIGHEST surcharge_percent applies — not both stacked. This is
+--      HIGHEST surcharge_percent applies - not both stacked. This is
 --      enforced in code (services/pricing.js), not the DB, since it needs
 --      a MAX() over whichever rules match a given date.
---   3. bookings.seasonal_surcharge_percent / seasonal_surcharge_amount —
+--   3. bookings.seasonal_surcharge_percent / seasonal_surcharge_amount -
 --      snapshotted onto the booking at creation time, same pattern as
 --      rate_used and terms_snapshot elsewhere in this schema. This means
 --      editing or deleting a seasonal rule later never changes the total

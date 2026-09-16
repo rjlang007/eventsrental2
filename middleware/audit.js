@@ -1,6 +1,6 @@
 // System-wide audit logging. Mounted once, near the top of server.js,
-// before routes are mounted. Logs EVERY API request — successful or
-// failed, authenticated or anonymous (e.g. a failed login attempt) — to
+// before routes are mounted. Logs EVERY API request - successful or
+// failed, authenticated or anonymous (e.g. a failed login attempt) - to
 // the audit_log table, without requiring each route to remember to log
 // itself. Route-level audit_log inserts (approvals, rejections, etc.)
 // still exist for their extra business context; this middleware is the
@@ -31,7 +31,7 @@ function auditMiddleware(pool) {
       const outcome = statusCode < 400 ? 'success' : 'failure';
       const userId = req.user ? req.user.sub : null;
 
-      // Never let logging break the app — fire and forget, catch quietly.
+      // Never let logging break the app - fire and forget, catch quietly.
       pool
         .query(
           `INSERT INTO audit_log (user_id, action, target_table, target_id, details, created_at)

@@ -5,20 +5,20 @@ const { requireAuth, requireRole, requireSelfOrAdmin, numericParamGuard } = requ
 
 router.param('id', numericParamGuard('Owner id'));
 
-// GET /owners — admin only (full list); Section L permissions matrix
+// GET /owners - admin only (full list); Section L permissions matrix
 router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM owners ORDER BY id');
   res.json(rows);
 });
 
-// GET /owners/:id — admin, or the owner themself
+// GET /owners/:id - admin, or the owner themself
 router.get('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM owners WHERE id = $1', [req.params.id]);
   if (!rows[0]) return res.status(404).json({ error: 'Owner not found' });
   res.json(rows[0]);
 });
 
-// POST /owners — admin only, e.g. adding a new co-owner
+// POST /owners - admin only, e.g. adding a new co-owner
 router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { name, business_cut_percent, contact_info } = req.body;
   if (!name) return res.status(400).json({ error: 'name is required' });
@@ -31,7 +31,7 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// PATCH /owners/:id — admin can change anything incl. business cut %; an Owner
+// PATCH /owners/:id - admin can change anything incl. business cut %; an Owner
 // account can update their own contact_info only (Section K.4 "Manage own
 // profile" / Section L). Mirrors the self-vs-admin field gating already used
 // in routes/customers.js so a non-admin can never touch the business_cut_percent.
@@ -59,11 +59,11 @@ router.patch('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => 
   res.json(rows[0]);
 });
 
-// GET /owners/:id/earnings — per-transaction breakdown (Section A, K.4, M "My Earnings")
+// GET /owners/:id/earnings - per-transaction breakdown (Section A, K.4, M "My Earnings")
 // Admin sees any owner's earnings; an Owner account only sees their own.
 router.get('/:id/earnings', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   // entry_type distinguishes "my own item revenue" (item_earnings) from
-  // "a service fee I collected from someone else's booking" (service_fee_income) —
+  // "a service fee I collected from someone else's booking" (service_fee_income) -
   // the LEFT JOIN resolves source_owner_id to a readable name so the caller
   // doesn't have to look it up separately. This is required for DTI/tax
   // transparency: every row must say what it is and, if a fee, whose booking
@@ -100,7 +100,7 @@ router.get('/:id/earnings', requireAuth, requireSelfOrAdmin('id'), async (req, r
   res.json({ transactions: rows, totals });
 });
 
-// PATCH /owners/earnings/:earningsId/payout — admin marks a specific booking payout as paid
+// PATCH /owners/earnings/:earningsId/payout - admin marks a specific booking payout as paid
 router.patch(
   '/earnings/:earningsId/payout',
   requireAuth,

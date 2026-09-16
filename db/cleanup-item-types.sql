@@ -2,7 +2,7 @@
 -- db/migrations/008_item_type_active.sql.
 --
 -- 1. Deletes the unused duplicate item_types rows (ids 1-4: old-naming
---    "6ft Table"/"4ft Table"/"Chair" plus "Tent") — confirmed safe via a
+--    "6ft Table"/"4ft Table"/"Chair" plus "Tent") - confirmed safe via a
 --    prior diagnostic: 0 inventory_batches and 0 booking_items reference
 --    any of them. The real, in-use rows are "6ft Table (Lifetime
 --    foldable)", "4ft Table (Lifetime foldable)", and "Monoblock Chair",
@@ -52,7 +52,7 @@ WHERE b.item_type_id = (SELECT id FROM item_types WHERE name = 'Monoblock Chair'
 
 COMMIT;
 
--- Sanity check — should show exactly 3 rows: chair @ ₱12 w/ 20 units,
+-- Sanity check - should show exactly 3 rows: chair @ ₱12 w/ 20 units,
 -- 4ft table @ ₱100 w/ 2 units, 6ft table @ ₱130 w/ 4 units.
 SELECT
     it.id, it.name, it.base_rental_rate, it.is_active,

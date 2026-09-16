@@ -3,7 +3,7 @@
 -- Every booking now captures its own "who do we call to confirm this
 -- order" number at submission time, independent of customers.contact_number.
 -- A customer's profile number can change (or be blank) after the fact
--- without retroactively changing what's on file for a past order — same
+-- without retroactively changing what's on file for a past order - same
 -- snapshot principle already used for terms_snapshot/seasonal_surcharge_*
 -- on this table.
 --

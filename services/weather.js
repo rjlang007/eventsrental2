@@ -2,11 +2,11 @@
 //
 // New feature (not in the original build): event-day weather forecast +
 // a plain-English advisory for an outdoor tables/chairs/tent rental
-// business. Tables, chairs, and tents live outdoors at the event — rain,
+// business. Tables, chairs, and tents live outdoors at the event - rain,
 // high wind, and heat are direct operational risks (event postponement
 // requests, wet/damaged inventory, tent anchoring needs, crew safety).
 //
-// Uses Open-Meteo (https://open-meteo.com) — free, no API key required,
+// Uses Open-Meteo (https://open-meteo.com) - free, no API key required,
 // no attribution requirements beyond a link, generous rate limits for a
 // small operator. Forecasts are only meaningful ~16 days out; beyond that
 // we just say so instead of guessing.
@@ -14,7 +14,7 @@
 // NOTE like utils/geocode.js: this couldn't be live-tested from the build
 // sandbox (network there is allowlisted to package registries only,
 // api.open-meteo.com is not on it). The request/response shape below
-// follows Open-Meteo's published docs exactly — verify once with a real
+// follows Open-Meteo's published docs exactly - verify once with a real
 // deployed server before relying on it in production.
 
 const FORECAST_URL = 'https://api.open-meteo.com/v1/forecast';
@@ -38,7 +38,7 @@ async function getEventDayForecast(latitude, longitude, date) {
   if (daysOut > MAX_FORECAST_DAYS) {
     return {
       available: false,
-      reason: `Event is ${daysOut} days away — weather forecasts are only reliable within ${MAX_FORECAST_DAYS} days. Check back closer to the date.`,
+      reason: `Event is ${daysOut} days away - weather forecasts are only reliable within ${MAX_FORECAST_DAYS} days. Check back closer to the date.`,
       days_out: daysOut,
     };
   }
@@ -66,7 +66,7 @@ async function getEventDayForecast(latitude, longitude, date) {
 
   const idx = (data.daily?.time || []).indexOf(date);
   if (idx === -1) {
-    return { available: false, reason: 'No forecast data returned for that date yet — try again closer to the event.' };
+    return { available: false, reason: 'No forecast data returned for that date yet - try again closer to the event.' };
   }
 
   const day = {
@@ -90,7 +90,7 @@ async function getEventDayForecast(latitude, longitude, date) {
   };
 }
 
-// Plain-English operational advisory, not just raw numbers — this is what
+// Plain-English operational advisory, not just raw numbers - this is what
 // admin/staff/customers actually act on when prepping an outdoor event.
 function buildAdvisory(day) {
   const flags = [];

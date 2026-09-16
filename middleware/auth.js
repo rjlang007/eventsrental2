@@ -1,5 +1,5 @@
 // Section 6: "Role-based access control enforced server-side on every API
-// endpoint — a delivery staff account must get a 403 if it hits an
+// endpoint - a delivery staff account must get a 403 if it hits an
 // admin-only endpoint directly, not just have the button hidden."
 const { verifyAccessToken } = require('../utils/auth');
 const { normalizeBearerToken } = require('../utils/validation');
@@ -33,7 +33,7 @@ function requireRole(...allowedRoles) {
     const normalizedRole = req.user.role === 'superadmin' ? 'admin' : req.user.role;
     const normalizedAllowed = allowedRoles.map((role) => role === 'superadmin' ? 'admin' : role);
     if (!normalizedAllowed.includes(normalizedRole)) {
-      return res.status(403).json({ error: 'Forbidden — insufficient role' });
+      return res.status(403).json({ error: 'Forbidden - insufficient role' });
     }
     next();
   };
@@ -56,17 +56,17 @@ function requireSelfOrAdmin(linkedIdParam) {
         : 'linked_customer_id';
 
     if (!Number.isInteger(resourceId) || req.user[linkedField] !== resourceId) {
-      return res.status(403).json({ error: 'Forbidden — not your data' });
+      return res.status(403).json({ error: 'Forbidden - not your data' });
     }
     next();
   };
 }
 
 // Guards a numeric route param (e.g. :id, :bookingId) so a malformed value
-// (like 'abc') is rejected with a clean 400 before it ever reaches a query —
+// (like 'abc') is rejected with a clean 400 before it ever reaches a query -
 // otherwise it falls through to Postgres as an invalid integer literal and
 // surfaces as a bare 500. Use as: router.param('id', numericParamGuard('id')).
-// Only apply this to params that are meant to be numeric — e.g. NOT to
+// Only apply this to params that are meant to be numeric - e.g. NOT to
 // voucher codes or file refs, which are legitimately non-numeric strings.
 const { parsePositiveInteger } = require('../utils/validation');
 

@@ -5,9 +5,9 @@ const { requireAuth, requireRole, requireSelfOrAdmin, numericParamGuard } = requ
 
 router.param('id', numericParamGuard('Customer id'));
 
-// GET /customers — admin only: list + search (Section M "Customers" screen)
+// GET /customers - admin only: list + search (Section M "Customers" screen)
 // LEFT JOINed to users so the list can show verification status without a
-// second round-trip per row — a customer's own row is authoritative for
+// second round-trip per row - a customer's own row is authoritative for
 // name/username/etc, but "is their email verified" lives on their login
 // account (users.email_verified_at), not on the customers table itself.
 router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
@@ -29,7 +29,7 @@ router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
   res.json(rows);
 });
 
-// GET /customers/:id — admin sees full profile incl. internal notes; the
+// GET /customers/:id - admin sees full profile incl. internal notes; the
 // customer themself sees their own profile minus internal_notes/risk_flag
 // (Section D: risk flags/notes are "never shown to the customer").
 router.get('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
@@ -50,14 +50,14 @@ router.get('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   res.json(customer);
 });
 
-// PATCH /customers/:id — self can update contact info/address; admin can update anything
+// PATCH /customers/:id - self can update contact info/address; admin can update anything
 // including risk_flag + internal_notes (Section D).
 router.patch('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { name, username, contact_number, email, address, latitude, longitude } = req.body;
   const isAdmin = req.user.role === 'admin';
   const { risk_flag, internal_notes } = isAdmin ? req.body : {};
 
-  // Empty string means "clear the username", not "leave unchanged" — so
+  // Empty string means "clear the username", not "leave unchanged" - so
   // someone can remove a username once set. COALESCE alone can't tell
   // those apart (both would otherwise fall through to the existing
   // value), so an explicit '' is normalized to NULL before the query.
@@ -103,12 +103,12 @@ router.patch('/:id', requireAuth, requireSelfOrAdmin('id'), async (req, res) => 
   res.json(customer);
 });
 
-// DELETE /customers/:id — a customer's request to delete their data
-// (Philippine Data Privacy Act, RA 10173 — Section 6: "Support a customer's
+// DELETE /customers/:id - a customer's request to delete their data
+// (Philippine Data Privacy Act, RA 10173 - Section 6: "Support a customer's
 // request to delete their data.") The customer themself or an admin can
 // trigger this. It's a soft delete (schema already carries deleted_at for
 // exactly this reason, per Section 6: "Soft-deletes preferred over hard
-// deletes... so history/audit isn't lost") — booking and earnings records
+// deletes... so history/audit isn't lost") - booking and earnings records
 // tied to this customer are kept intact for financial/audit history, but:
 //   - the customer row itself stops appearing in GET / and GET /:id
 //   - the linked login account is soft-deleted too, so they can no longer

@@ -45,8 +45,8 @@ const itemPhotoUpload = multer({
 
 // ---------- Item Types (catalog) ----------
 
-// GET /inventory/item-types — public browse (Section H: customers browse live inventory).
-// Only shows enabled types — a disabled type (e.g. temporarily out of
+// GET /inventory/item-types - public browse (Section H: customers browse live inventory).
+// Only shows enabled types - a disabled type (e.g. temporarily out of
 // stock, or retired) shouldn't be selectable by a customer browsing or
 // getting a live quote.
 router.get('/item-types', async (req, res) => {
@@ -64,14 +64,14 @@ router.get('/item-types', async (req, res) => {
   res.json(rows);
 });
 
-// GET /inventory/item-types/all — admin only. Includes disabled types too,
+// GET /inventory/item-types/all - admin only. Includes disabled types too,
 // so the Inventory management screen can still see/edit/re-enable them.
 router.get('/item-types/all', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM item_types ORDER BY id');
   res.json(rows);
 });
 
-// POST /inventory/item-types — admin only
+// POST /inventory/item-types - admin only
 router.post('/item-types', requireAuth, requireRole('admin'), async (req, res) => {
   const { name, base_rental_rate, unit_cost } = req.body;
   if (!name || base_rental_rate == null) {
@@ -84,7 +84,7 @@ router.post('/item-types', requireAuth, requireRole('admin'), async (req, res) =
   res.status(201).json(rows[0]);
 });
 
-// PATCH /inventory/item-types/:id — admin only (pricing changes, and
+// PATCH /inventory/item-types/:id - admin only (pricing changes, and
 // enable/disable via is_active). Disabling hides it from the public
 // catalog and blocks new quotes/bookings against it, without touching any
 // existing inventory or booking history.
@@ -110,7 +110,7 @@ router.patch('/item-types/:id', requireAuth, requireRole('admin'), async (req, r
   res.json(rows[0]);
 });
 
-// POST /inventory/item-types/:id/photo — admin only, multipart/form-data
+// POST /inventory/item-types/:id/photo - admin only, multipart/form-data
 // with a single file field "image". Sets/replaces the catalog photo shown
 // to customers in the kiosk-style ordering screen.
 router.post('/item-types/:id/photo', requireAuth, requireRole('admin'), itemPhotoUpload.single('image'), async (req, res) => {
@@ -132,7 +132,7 @@ router.post('/item-types/:id/photo', requireAuth, requireRole('admin'), itemPhot
   res.json(rows[0]);
 });
 
-// POST /inventory/item-types/:id/gallery-photo — admin only, multipart/form-data
+// POST /inventory/item-types/:id/gallery-photo - admin only, multipart/form-data
 // with a single file field "image". Adds ONE MORE photo to that item's
 // carousel, on top of (not replacing) its main image_url cover photo.
 router.post('/item-types/:id/gallery-photo', requireAuth, requireRole('admin'), itemPhotoUpload.single('image'), async (req, res) => {
@@ -160,7 +160,7 @@ router.post('/item-types/:id/gallery-photo', requireAuth, requireRole('admin'), 
   res.status(201).json(rows[0]);
 });
 
-// DELETE /inventory/item-types/:id/gallery-photo/:photoId — admin only.
+// DELETE /inventory/item-types/:id/gallery-photo/:photoId - admin only.
 router.delete('/item-types/:id/gallery-photo/:photoId', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query(
     'DELETE FROM item_type_photos WHERE id = $1 AND item_type_id = $2 RETURNING *',
@@ -171,10 +171,10 @@ router.delete('/item-types/:id/gallery-photo/:photoId', requireAuth, requireRole
 });
 
 // ---------- Inventory Batches ----------
-// Section A: "Owners can add new inventory anytime — it becomes a new batch under their ownership."
+// Section A: "Owners can add new inventory anytime - it becomes a new batch under their ownership."
 // Section L: admin can add/edit any inventory; an Owner can only add/edit their own batches.
 
-// GET /inventory/batches — filterable by type, owner, status (Section B)
+// GET /inventory/batches - filterable by type, owner, status (Section B)
 router.get('/batches', requireAuth, async (req, res) => {
   const { item_type_id, owner_id } = req.query;
   const conditions = [];
@@ -207,10 +207,10 @@ router.get('/batches', requireAuth, async (req, res) => {
   res.json(rows);
 });
 
-// POST /inventory/batches — admin only. Owner accounts (Mother/Wife) are
+// POST /inventory/batches - admin only. Owner accounts (Mother/Wife) are
 // monitor-only across the whole system per Section L: they can view their
-// own batches/units/earnings/damage reports, but every write — including
-// adding their own inventory — goes through Randall/admin.
+// own batches/units/earnings/damage reports, but every write - including
+// adding their own inventory - goes through Randall/admin.
 router.post('/batches', requireAuth, requireRole('admin'), async (req, res) => {
   const { owner_id, item_type_id, quantity, cost_per_unit, purchase_date } = req.body;
 
@@ -240,7 +240,7 @@ router.post('/batches', requireAuth, requireRole('admin'), async (req, res) => {
     const prefix = (typeRows[0]?.name || 'ITEM').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
 
     // Bulk-insert all units in a single statement. A pg client can only run
-    // one query at a time — firing N inserts concurrently via Promise.all()
+    // one query at a time - firing N inserts concurrently via Promise.all()
     // on the same client (the previous approach) is deprecated and queues up
     // silently rather than actually running in parallel; unnest() here does
     // the same job as one real query, correctly and much faster for a large
@@ -268,7 +268,7 @@ router.post('/batches', requireAuth, requireRole('admin'), async (req, res) => {
   }
 });
 
-// PATCH /inventory/batches/:id/reset-maintenance — admin only. Called after
+// PATCH /inventory/batches/:id/reset-maintenance - admin only. Called after
 // an admin actually performs the maintenance/cleaning pass on a batch that
 // crossed its usage threshold; zeroes the counter and clears the alert flag
 // so the cycle (see PATCH /bookings/:id/status 'completed' branch) can
@@ -286,7 +286,7 @@ router.patch('/batches/:id/reset-maintenance', requireAuth, requireRole('admin')
 
 // ---------- Inventory Units (status/condition tracking) ----------
 
-// GET /inventory/units — filterable by type, owner, status, admin/owner only
+// GET /inventory/units - filterable by type, owner, status, admin/owner only
 router.get('/units', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
   const { item_type_id, owner_id, status } = req.query;
   const conditions = [];
@@ -321,11 +321,11 @@ router.get('/units', requireAuth, requireRole('admin', 'owner'), async (req, res
   res.json(rows);
 });
 
-// PATCH /inventory/units/:id — mark damaged/maintenance/needs_cleaning/retired/available
-// (Section B, admin only per permissions matrix — "Add/edit inventory" for owners is limited
+// PATCH /inventory/units/:id - mark damaged/maintenance/needs_cleaning/retired/available
+// (Section B, admin only per permissions matrix - "Add/edit inventory" for owners is limited
 // to their own batches, but unit status changes like damage flags stay admin-controlled to
 // keep the audit trail centralized).
-// 'needs_cleaning' covers a unit returned dirty but not damaged — it shouldn't be marked
+// 'needs_cleaning' covers a unit returned dirty but not damaged - it shouldn't be marked
 // available again until cleaned, but it also doesn't belong in 'maintenance' (structural
 // repair) or 'damaged' (needs a damage report).
 router.patch('/units/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -377,7 +377,7 @@ router.patch('/units/:id', requireAuth, requireRole('admin'), async (req, res) =
   }
 });
 
-// GET /inventory/units/:id/history — full status-change trail for one unit
+// GET /inventory/units/:id/history - full status-change trail for one unit
 // (who changed it, when, old → new, notes). Admin/owner only, same access
 // level as viewing units at all.
 router.get('/units/:id/history', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
@@ -395,7 +395,7 @@ router.get('/units/:id/history', requireAuth, requireRole('admin', 'owner'), asy
 // ---------- Availability (Algorithm 5A) ----------
 
 // GET /inventory/availability?item_type_id=&start_date=&end_date=
-// Re-validated server-side — never trust the frontend alone (prevents double-booking).
+// Re-validated server-side - never trust the frontend alone (prevents double-booking).
 router.get('/availability', publicApiLimiter, async (req, res) => {
   const { item_type_id, start_date, end_date } = req.query;
   if (!item_type_id || !start_date || !end_date) {
@@ -411,17 +411,17 @@ router.get('/availability', publicApiLimiter, async (req, res) => {
 
     // A booking's items count as "booked" (unavailable) for a given date
     // window under either condition:
-    //   1. Normal scheduled overlap — the requested [start_date, end_date]
+    //   1. Normal scheduled overlap - the requested [start_date, end_date]
     //      falls within the booking's own [event_date, event_date+days-1]
     //      window. Covers future/upcoming reservations.
-    //   2. Open-ended hold — the booking is 'ongoing' (materials have
+    //   2. Open-ended hold - the booking is 'ongoing' (materials have
     //      physically gone out and the admin has NOT yet marked the job
     //      'completed', which is the action that flips the units back to
-    //      'available' in inventory_units — see PATCH /bookings/:id/status).
+    //      'available' in inventory_units - see PATCH /bookings/:id/status).
     //      Without this clause, the moment a booking's originally-scheduled
     //      end date passed, the date-math in (1) alone would stop counting
     //      it as booked and start showing those units as free again for
-    //      tomorrow — even if they're still sitting unreturned at a venue.
+    //      tomorrow - even if they're still sitting unreturned at a venue.
     //      So: any 'ongoing' booking blocks every date from today onward,
     //      no matter what its original days_rented said, until an admin
     //      actually recalls/collects the materials and marks it completed.

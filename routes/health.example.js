@@ -1,10 +1,10 @@
 // Directory: routes/health.example.js
-// Merge into server.js or your routes mounting — this one's small enough
+// Merge into server.js or your routes mounting - this one's small enough
 // to just copy the route handler directly into server.js if you prefer.
 //
-// GET /health — for uptime monitoring (UptimeRobot, a cron ping, etc.) if
+// GET /health - for uptime monitoring (UptimeRobot, a cron ping, etc.) if
 // you deploy this publicly. Checks the actual DB connection, not just that
-// the Node process is alive — a "server up but DB down" state is the one
+// the Node process is alive - a "server up but DB down" state is the one
 // that matters most to catch quickly.
 
 const express = require('express');

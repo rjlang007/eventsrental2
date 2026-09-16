@@ -3,12 +3,12 @@
 // Renders a printable HTML quotation/receipt from a breakdown object
 // produced by services/quotation.js#calculateQuotation(). Customers and
 // admins open this in a new tab and use the browser's "Print -> Save as
-// PDF" to get a PDF copy — no extra PDF library/dependency needed.
+// PDF" to get a PDF copy - no extra PDF library/dependency needed.
 //
 // NOTE: this file used to be an accidental duplicate of quotation.js and
 // did NOT export renderReceiptHtml, even though routes/quotation.js
 // (formerly quotation.example.js) already imported it. That was a real
-// bug — the /quotation/receipt-html endpoint would have crashed on first
+// bug - the /quotation/receipt-html endpoint would have crashed on first
 // use. Fixed here.
 
 const { calculateQuotation } = require('./quotation');
@@ -36,11 +36,11 @@ function escapeHtml(str = '') {
  * @param {string} [meta.businessName]
  * @param {boolean} [meta.isReceipt]     true = a receipt for a paid booking, false = "Quotation" (estimate)
  * @param {number} [meta.amountPaid]     for receipts, how much has actually been paid so far
- * @param {Array}  [meta.paymentQrCodes] active rows from payment_qr_codes (Phase 2, item #7) —
+ * @param {Array}  [meta.paymentQrCodes] active rows from payment_qr_codes (Phase 2, item #7) -
  *                                       static GCash/Maya/etc QR images, NOT a live payment API.
  *                                       Each: { provider, account_name, account_number, image_url }
  * @param {string} [meta.paymentInstructions] business_settings.payment_instructions free text
- * @param {boolean} [meta.receiptsAreBirRegistered] business_settings.receipts_are_bir_registered —
+ * @param {boolean} [meta.receiptsAreBirRegistered] business_settings.receipts_are_bir_registered -
  *                                       ONLY when true is this document allowed to call itself an
  *                                       "Official Receipt." Until the business has a BIR Authority-to-Print
  *                                       or CAS/POS accreditation backing this document, printing "Official
@@ -180,7 +180,7 @@ function renderReceiptHtml(breakdown, meta = {}) {
       </tr>`
       : '';
 
-  // Payment QR block (Phase 2, item #7) — static GCash/Maya/etc images
+  // Payment QR block (Phase 2, item #7) - static GCash/Maya/etc images
   // only, no PayMongo/API integration and no automated confirmation.
   // Shown whenever something is still owed: always on a quotation
   // (nothing has been paid yet), and on a receipt only if a balance
@@ -209,7 +209,7 @@ function renderReceiptHtml(breakdown, meta = {}) {
         .join('')}
     </div>
     <p style="font-size:11.5px; color:#6b7280; margin:10px 0 0;">
-      After paying, keep your reference number and let us know so we can confirm it against your booking —
+      After paying, keep your reference number and let us know so we can confirm it against your booking -
       payments are checked and confirmed by hand, not automatically.
     </p>
   </div>`
@@ -219,7 +219,7 @@ function renderReceiptHtml(breakdown, meta = {}) {
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>${docTitle} ${escapeHtml(bookingRef)} — ${escapeHtml(businessName)}</title>
+<title>${docTitle} ${escapeHtml(bookingRef)} - ${escapeHtml(businessName)}</title>
 <style>
   * { box-sizing: border-box; }
   body { font-family: 'Segoe UI', Arial, sans-serif; color: #1f2933; max-width: 720px; margin: 32px auto; padding: 0 16px; }
@@ -255,7 +255,7 @@ function renderReceiptHtml(breakdown, meta = {}) {
   <div class="header">
     <div>
       <h1>${escapeHtml(businessName)}</h1>
-      <div class="doc-type">${docTitle}${isReceipt ? '' : ' (estimate — not a confirmed booking until accepted)'}</div>
+      <div class="doc-type">${docTitle}${isReceipt ? '' : ' (estimate - not a confirmed booking until accepted)'}</div>
     </div>
     <div style="text-align:right; font-size:13px; color:#6b7280;">
       Ref: <strong>${escapeHtml(bookingRef)}</strong><br/>

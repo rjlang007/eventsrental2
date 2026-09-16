@@ -8,13 +8,13 @@ router.param('id', numericParamGuard('Staff id'));
 router.param('bookingId', numericParamGuard('Booking id'));
 router.param('staffId', numericParamGuard('Staff id'));
 
-// GET /staff — admin only: full list with rates
+// GET /staff - admin only: full list with rates
 router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM staff ORDER BY id');
   res.json(rows);
 });
 
-// POST /staff — admin only, create a staff profile
+// POST /staff - admin only, create a staff profile
 router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { name, contact_number, rate_per_job } = req.body;
   if (!name) return res.status(400).json({ error: 'name is required' });
@@ -25,10 +25,10 @@ router.post('/', requireAuth, requireRole('admin'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// PATCH /staff/:id — admin can change anything incl. pay rate; a Delivery
+// PATCH /staff/:id - admin can change anything incl. pay rate; a Delivery
 // Staff account can update their own name/contact_number only (Section K.2
 // "Profile" / Section L "Manage own profile"). Mirrors the self-vs-admin
-// field gating already used in routes/customers.js — rate_per_job can never
+// field gating already used in routes/customers.js - rate_per_job can never
 // be touched by the staff member themself.
 router.patch('/:id(\\d+)', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const isAdmin = req.user.role === 'admin';
@@ -44,7 +44,7 @@ router.patch('/:id(\\d+)', requireAuth, requireSelfOrAdmin('id'), async (req, re
   res.json(rows[0]);
 });
 
-// GET /staff/:id — admin, or the staff member themself (needed by the
+// GET /staff/:id - admin, or the staff member themself (needed by the
 // Delivery Staff portal's Profile screen).
 router.get('/:id(\\d+)', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM staff WHERE id = $1', [req.params.id]);
@@ -52,7 +52,7 @@ router.get('/:id(\\d+)', requireAuth, requireSelfOrAdmin('id'), async (req, res)
   res.json(rows[0]);
 });
 
-// GET /staff/:id/schedule — admin, or the staff member themself (Section K.2 "My Schedule")
+// GET /staff/:id/schedule - admin, or the staff member themself (Section K.2 "My Schedule")
 router.get('/:id/schedule', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT bs.*, b.event_date, b.start_time, b.end_time, b.delivery_address, b.status AS booking_status,
@@ -68,7 +68,7 @@ router.get('/:id/schedule', requireAuth, requireSelfOrAdmin('id'), async (req, r
   res.json(rows);
 });
 
-// GET /staff/:id/payouts — admin, or the staff member themself (Section K.2 "My Payouts")
+// GET /staff/:id/payouts - admin, or the staff member themself (Section K.2 "My Payouts")
 router.get('/:id/payouts', requireAuth, requireSelfOrAdmin('id'), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT bs.booking_id, bs.job_type, bs.job_status, bs.pay_amount, b.event_date
@@ -79,7 +79,7 @@ router.get('/:id/payouts', requireAuth, requireSelfOrAdmin('id'), async (req, re
   res.json(rows);
 });
 
-// POST /bookings/:bookingId/staff — admin assigns a staff member to a booking
+// POST /bookings/:bookingId/staff - admin assigns a staff member to a booking
 // (mounted here under /staff/assign to keep this file self-contained; called with bookingId in body)
 router.post('/assign', requireAuth, requireRole('admin'), async (req, res) => {
   const { booking_id, staff_id, pay_amount, job_type } = req.body;
@@ -102,7 +102,7 @@ router.post('/assign', requireAuth, requireRole('admin'), async (req, res) => {
 
     // Keep bookings.labor_fee in sync with the sum of every assigned staff
     // member's pay for this job. Algorithm 5D treats labor_fee as an
-    // operational cost allocated across owners at completion — without this,
+    // operational cost allocated across owners at completion - without this,
     // it stayed frozen at the 0 set on booking creation and owners were never
     // charged their share of crew pay.
     await client.query(
@@ -125,7 +125,7 @@ router.post('/assign', requireAuth, requireRole('admin'), async (req, res) => {
   const io = req.app.get('io');
   broadcast(io, `staff:${staff_id}`, 'job_assigned', rows[0]);
 
-  // Section 4: "delivery-staff job-assignment alerts" — in-app + email/SMS,
+  // Section 4: "delivery-staff job-assignment alerts" - in-app + email/SMS,
   // not just a live socket event the staff member might not be watching.
   const { rows: bookingRows } = await pool.query('SELECT event_date FROM bookings WHERE id = $1', [booking_id]);
   const { rows: staffUserRows } = await pool.query(
@@ -148,7 +148,7 @@ router.post('/assign', requireAuth, requireRole('admin'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// PATCH /staff/jobs/:bookingId/:staffId/status — staff updates their own job status
+// PATCH /staff/jobs/:bookingId/:staffId/status - staff updates their own job status
 // (en_route, delivered, picked_up, completed) + optional proof photo url.
 router.patch('/jobs/:bookingId/:staffId/status', requireAuth, requireRole('admin', 'delivery_staff'), async (req, res) => {
   const { job_status, proof_photo_url } = req.body;
@@ -158,13 +158,13 @@ router.patch('/jobs/:bookingId/:staffId/status', requireAuth, requireRole('admin
   }
 
   if (req.user.role === 'delivery_staff' && req.user.linked_staff_id !== Number(req.params.staffId)) {
-    return res.status(403).json({ error: 'Forbidden — not your job' });
+    return res.status(403).json({ error: 'Forbidden - not your job' });
   }
 
   // Stage-specific proof: `delivered` is the drop-off milestone, `picked_up`
   // is the return milestone. proof_photo_url stays around for backward
   // compatibility (older clients, quick "current photo" glance) but gets
-  // overwritten on every status change — dropoff_photo_urls/pickup_photo_urls
+  // overwritten on every status change - dropoff_photo_urls/pickup_photo_urls
   // (migration 030) are append-only per stage so a drop-off photo survives
   // past the pickup step instead of being clobbered by it.
   const stageColumn = job_status === 'delivered' ? 'dropoff_photo_urls'
@@ -196,7 +196,7 @@ router.patch('/jobs/:bookingId/:staffId/status', requireAuth, requireRole('admin
 // ============================================================
 // QR-tag based unit count-out (loading) / count-in (return)
 // ============================================================
-// Printable per-unit QR labels already exist (admin.js openUnitLabel) —
+// Printable per-unit QR labels already exist (admin.js openUnitLabel) -
 // each encodes inventory_units.unit_code and is designed to be read by a
 // cheap keyboard-wedge barcode scanner (or the phone camera + any generic
 // QR app), which just types the code + Enter into a focused text field.
@@ -205,7 +205,7 @@ router.patch('/jobs/:bookingId/:staffId/status', requireAuth, requireRole('admin
 async function assertStaffCanScan(bookingId, req) {
   if (req.user.role === 'admin') return;
   if (req.user.role === 'delivery_staff' && (await isStaffAssignedToBooking(bookingId, req.user.linked_staff_id))) return;
-  const err = new Error('Forbidden — not your job');
+  const err = new Error('Forbidden - not your job');
   err.status = 403;
   throw err;
 }
@@ -215,7 +215,7 @@ async function isStaffAssignedToBooking(bookingId, staffId) {
   return rows.length > 0;
 }
 
-// POST /staff/jobs/:bookingId/scan — body: { direction: 'out'|'in', unit_code }
+// POST /staff/jobs/:bookingId/scan - body: { direction: 'out'|'in', unit_code }
 // Records that a specific physical unit was loaded for delivery ('out') or
 // returned ('in') for this booking. Scanning the same unit twice in the
 // same direction for the same booking is a harmless no-op (idempotent),
@@ -252,7 +252,7 @@ router.patch('/jobs/:bookingId/scan', requireAuth, requireRole('admin', 'deliver
   });
 });
 
-// GET /staff/jobs/:bookingId/scan-summary — expected vs scanned-out vs
+// GET /staff/jobs/:bookingId/scan-summary - expected vs scanned-out vs
 // scanned-in counts per item type, so a shortfall (fewer units came back
 // than went out) is obvious at a glance instead of relying on memory.
 router.get('/jobs/:bookingId/scan-summary', requireAuth, requireRole('admin', 'delivery_staff'), async (req, res) => {
@@ -279,11 +279,11 @@ router.get('/jobs/:bookingId/scan-summary', requireAuth, requireRole('admin', 'd
 // ============================================================
 const { optimizeRoute } = require('../services/routeOptimizer');
 
-// GET /staff/route?date=YYYY-MM-DD — every booking on that date that needs
+// GET /staff/route?date=YYYY-MM-DD - every booking on that date that needs
 // a physical stop (fulfillment_method = 'delivery'), with its geocoded pin,
 // whatever staff is already assigned (if any), and route_sequence if a
 // route was already planned. This is the raw material the admin route
-// planner works from — it does not filter out unassigned bookings, since
+// planner works from - it does not filter out unassigned bookings, since
 // planning who-goes-where is exactly what this screen is for.
 router.get('/route', requireAuth, requireRole('admin'), async (req, res) => {
   const requestedDate = typeof req.query.date === 'string' ? req.query.date.trim() : '';
@@ -316,9 +316,9 @@ router.get('/route', requireAuth, requireRole('admin'), async (req, res) => {
   res.json({ depot: depotRows[0] || {}, stops: rows });
 });
 
-// POST /staff/route/optimize — given a set of booking_ids (already assigned
+// POST /staff/route/optimize - given a set of booking_ids (already assigned
 // to one staff member, or about to be), compute the shortest-path visiting
-// order starting/ending at the shop. Doesn't write anything — the admin
+// order starting/ending at the shop. Doesn't write anything - the admin
 // reviews the suggested order first and calls /route/save to persist it.
 router.post('/route/optimize', requireAuth, requireRole('admin'), async (req, res) => {
   const { booking_ids } = req.body;
@@ -331,7 +331,7 @@ router.post('/route/optimize', requireAuth, requireRole('admin'), async (req, re
   );
   const depotRow = depotRows[0];
   if (depotRow?.business_lat == null || depotRow?.business_lng == null) {
-    return res.status(400).json({ error: 'Shop location is not set — add it under Settings > Shop Location first.' });
+    return res.status(400).json({ error: 'Shop location is not set - add it under Settings > Shop Location first.' });
   }
   const depot = { lat: Number(depotRow.business_lat), lng: Number(depotRow.business_lng) };
 
@@ -361,7 +361,7 @@ router.post('/route/optimize', requireAuth, requireRole('admin'), async (req, re
   });
 });
 
-// PATCH /staff/route/save — persist a chosen stop order for one staff
+// PATCH /staff/route/save - persist a chosen stop order for one staff
 // member's day. Upserts booking_staff (creating the assignment with
 // job_type='delivery' if it doesn't exist yet) and sets route_sequence to
 // each booking's position (1-based) in ordered_booking_ids.

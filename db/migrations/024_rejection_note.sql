@@ -1,16 +1,16 @@
 -- Migration 024: dedicated, customer-facing rejection reason.
 --
 -- Context: PATCH /bookings/:id/reject (routes/bookings.js) is a distinct,
--- always-explicit rejection path — separate from PATCH /:id/review's
+-- always-explicit rejection path - separate from PATCH /:id/review's
 -- optional/internal `review_notes` field. A `reason` is required on every
--- call to that endpoint (400 if missing/empty — no silent rejections), and
+-- call to that endpoint (400 if missing/empty - no silent rejections), and
 -- it's stored here, in rejection_note, rather than in review_notes,
 -- because review_notes is documented as "internal only" (see schema.sql)
 -- and is explicitly stripped out before a booking is ever returned to a
 -- customer (see the `delete booking.review_notes` line in GET
 -- /bookings/:id). rejection_note is the opposite: it's meant to reach the
 -- customer, verbatim, wrapped in respectful framing copy client-side (see
--- public/app.js) — so it needs its own column rather than overloading one
+-- public/app.js) - so it needs its own column rather than overloading one
 -- that's guaranteed to never leave the server.
 --
 -- This column carries no other side effects: rejecting a booking does not

@@ -4,7 +4,7 @@
 -- This adds a proper gallery table so each item type can show several
 -- photos (a mix of clean product shots and real photos of your own
 -- stock) as a swipeable carousel in the catalog, without touching or
--- removing the existing single-photo column — it's still used as the
+-- removing the existing single-photo column - it's still used as the
 -- fallback/cover photo for anything that has no gallery rows yet.
 --
 -- Run this once against your existing database:
@@ -25,10 +25,10 @@ CREATE INDEX IF NOT EXISTS idx_item_type_photos_item_type_id
 -- existing cover photo from migration 013). The files themselves already
 -- live under public/uploads/item-photos/ in this project folder.
 --
--- Safe to re-run any time — it skips an item type if it already has
+-- Safe to re-run any time - it skips an item type if it already has
 -- gallery rows, so re-running won't create duplicates. To change photos
 -- later, just delete rows from item_type_photos (or add an admin UI for
--- it) — no need to touch this file again.
+-- it) - no need to touch this file again.
 
 INSERT INTO item_type_photos (item_type_id, image_url, sort_order)
 SELECT it.id, v.image_url, v.sort_order

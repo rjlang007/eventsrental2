@@ -1,27 +1,27 @@
 -- Migration: static payment QR codes on quotations/receipts (Phase 2, item #7)
 --
 -- Context: no PayMongo/merchant API account exists yet, and the answer was
--- explicitly "no API integration — just embed a static personal/business
+-- explicitly "no API integration - just embed a static personal/business
 -- GCash or Maya QR code." Payment confirmation stays exactly as it already
 -- works today (customer submits proof via PATCH /bookings/:id/payment,
--- which only ever moves a booking to pending_review — see routes/
--- bookings.js — admin reviews the proof and marks it manually). Nothing
+-- which only ever moves a booking to pending_review - see routes/
+-- bookings.js - admin reviews the proof and marks it manually). Nothing
 -- about that confirmation flow changes here; this migration only adds a
 -- place to store the QR image(s) admin wants displayed so customers know
 -- where to send money in the first place.
 --
 -- Adds:
---   1. payment_qr_codes — one row per account admin wants to show (e.g. a
+--   1. payment_qr_codes - one row per account admin wants to show (e.g. a
 --      personal GCash account AND a separate Maya account). Deliberately a
 --      table, not fixed business_settings columns, since "I use my own QR
 --      codes in the accounts only" implies more than one may exist and
 --      admin may want to add/retire one without a schema change.
 --      image_url is a PUBLIC path (served via express.static from
 --      public/uploads/payment-qr/, NOT the private uploads/ directory used
---      for payment proofs) — a customer viewing a pre-booking quotation
+--      for payment proofs) - a customer viewing a pre-booking quotation
 --      may not be logged in yet, so the QR image itself must be
 --      unauthenticated to load, unlike proof-of-payment uploads.
---   2. business_settings.payment_instructions — optional free-text admin
+--   2. business_settings.payment_instructions - optional free-text admin
 --      note rendered alongside the QR(s) (e.g. "Send the exact deposit
 --      amount, then upload your GCash reference number on your booking
 --      page"). Kept separate from the fixed Section 8 T&Cs text so admin

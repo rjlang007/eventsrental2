@@ -2,11 +2,11 @@
 //
 // Creates (or resets the password of) the first admin account in one step,
 // instead of the 3 separate manual commands (hash -> psql insert -> check
-// it worked). Safe to re-run — it upserts on email, so running it again
+// it worked). Safe to re-run - it upserts on email, so running it again
 // with the same email just resets that account's password.
 //
 // Usage (run from the project root, with the server NOT required to be
-// running — this talks to Postgres directly):
+// running - this talks to Postgres directly):
 //
 //   node scripts/bootstrap-admin.js you@example.com yourpassword
 //

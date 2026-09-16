@@ -41,7 +41,7 @@ router.patch('/delivery-zones/:id', requireAuth, requireRole('admin'), async (re
   res.json(rows[0]);
 });
 
-// GET /settings/delivery-fee?distance_km=8 — Algorithm 5B: base_fee + (distance_km * per_km_rate)
+// GET /settings/delivery-fee?distance_km=8 - Algorithm 5B: base_fee + (distance_km * per_km_rate)
 router.get('/delivery-fee', async (req, res) => {
   const distanceKm = Number(req.query.distance_km);
   if (isNaN(distanceKm)) return res.status(400).json({ error: 'distance_km is required' });
@@ -57,21 +57,21 @@ router.get('/delivery-fee', async (req, res) => {
   res.json({ zone: zone.zone_name, distance_km: distanceKm, delivery_fee: Math.round(fee) });
 });
 
-// GET /settings/delivery-quote?lat=..&lng=..  — OR  ?address=...
+// GET /settings/delivery-quote?lat=..&lng=..  - OR  ?address=...
 //
 // Section 4's "delivery zone/fee calculator based on mapped address," plus
 // the map-pin flow: if the customer dropped a pin (Shopee/Google-Maps style)
-// on the booking form, the browser already has an exact lat/lng — send that
+// on the booking form, the browser already has an exact lat/lng - send that
 // directly and skip geocoding entirely (faster, no dependency on Nominatim,
 // and more accurate than a geocoded address string). `address` is still
 // accepted and geocoded server-side as a fallback for anyone who types an
 // address instead of using the map.
 //
-// This is a QUOTATION only — a same-shape estimate the customer sees before
+// This is a QUOTATION only - a same-shape estimate the customer sees before
 // booking, using the same zone/fee math staff use later. It is never treated
 // as a live/guaranteed price; the booking is still reviewed by hand.
 //
-// Straight-line distance is an approximation of actual driving distance —
+// Straight-line distance is an approximation of actual driving distance -
 // fine for zone-tier pricing, not for anything requiring turn-by-turn routing.
 router.get('/delivery-quote', async (req, res) => {
   const { address } = req.query;
@@ -88,7 +88,7 @@ router.get('/delivery-quote', async (req, res) => {
 
   const { lat: originLat, lng: originLng, radiusKm } = await resolveBusinessOrigin();
   if (isNaN(originLat) || isNaN(originLng)) {
-    return res.status(500).json({ error: 'The shop/warehouse location has not been set yet — an admin needs to pin it under Settings > Shop Location.' });
+    return res.status(500).json({ error: 'The shop/warehouse location has not been set yet - an admin needs to pin it under Settings > Shop Location.' });
   }
 
   try {
@@ -131,7 +131,7 @@ router.get('/delivery-quote', async (req, res) => {
         max_delivery_radius_km: radiusKm,
         delivery_fee: null,
         zone: null,
-        note: `That location is about ${roundedDistanceKm}km away, outside our usual ${radiusKm}km delivery radius. We can still check availability — our team will confirm delivery in person.`,
+        note: `That location is about ${roundedDistanceKm}km away, outside our usual ${radiusKm}km delivery radius. We can still check availability - our team will confirm delivery in person.`,
       });
     }
 
@@ -149,27 +149,27 @@ router.get('/delivery-quote', async (req, res) => {
     });
   } catch (err) {
     console.error(err);
-    res.status(502).json({ error: 'Could not calculate a delivery quote right now — try again shortly.' });
+    res.status(502).json({ error: 'Could not calculate a delivery quote right now - try again shortly.' });
   }
 });
 
 // ---------- Add-ons ----------
 
-// Public/customer-facing — only add-ons the admin has enabled show up in
+// Public/customer-facing - only add-ons the admin has enabled show up in
 // the booking form's "Add-ons (optional)" picker.
 router.get('/addons', async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM addons WHERE is_active = true ORDER BY id');
   res.json(rows);
 });
 
-// GET /settings/addons/all — admin only. Includes disabled add-ons too, so
+// GET /settings/addons/all - admin only. Includes disabled add-ons too, so
 // they can be re-enabled later (mirrors GET /inventory/item-types/all).
 router.get('/addons/all', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM addons ORDER BY id');
   res.json(rows);
 });
 
-// POST /settings/addons — admin only. Pricing (like item-type rates) is a
+// POST /settings/addons - admin only. Pricing (like item-type rates) is a
 // Randall/admin-only decision; owners can still hold `owner_id` attribution
 // on an addon for the earnings split, but can't set or change its rate.
 router.post('/addons', requireAuth, requireRole('admin'), async (req, res) => {
@@ -189,9 +189,9 @@ router.post('/addons', requireAuth, requireRole('admin'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// PATCH /settings/addons/:id — admin only (pricing changes). This was
+// PATCH /settings/addons/:id - admin only (pricing changes). This was
 // documented in the README's "Defaults applied" table but never actually
-// implemented — addon rates (tablecloth/skirting/cover) had no edit route
+// implemented - addon rates (tablecloth/skirting/cover) had no edit route
 // at all. Added here, mirroring the same admin-only + audit-log pattern
 // already used for item-type rates and business_settings.
 router.patch('/addons/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -250,7 +250,7 @@ router.post('/expenses', requireAuth, requireRole('admin'), async (req, res) => 
 // tiny guest count) and buffer_quantity is a flat number of extra units
 // always added on top of the ratio math (e.g. spares for breakage), added
 // AFTER rounding so it's a clean, predictable add-on. space_sqm_per_unit
-// is optional — set it on the items that actually take up floor space
+// is optional - set it on the items that actually take up floor space
 // (tables, tents, dance floors) to power the space-planning tools; leave
 // it blank on items where footprint isn't the limiting factor.
 
@@ -283,7 +283,7 @@ function validateGuestCountRuleBody(body, { partial = false } = {}) {
   return null;
 }
 
-// POST /settings/guest-count-rules — admin only. One rule per item_type_id;
+// POST /settings/guest-count-rules - admin only. One rule per item_type_id;
 // re-posting the same item_type_id updates the existing rule instead of
 // erroring, since "set the ratio for Chairs" is more natural than having
 // to separately check whether a rule already exists first.
@@ -307,11 +307,11 @@ router.post('/guest-count-rules', requireAuth, requireRole('admin'), async (req,
   res.status(201).json(rows[0]);
 });
 
-// PATCH /settings/guest-count-rules/:id — admin only. Edits an existing
+// PATCH /settings/guest-count-rules/:id - admin only. Edits an existing
 // rule in place by its own id (rather than re-upserting by item_type_id),
 // so the admin UI can offer a proper "edit this rule" flow. Uses a
 // sentinel (-1) rather than COALESCE for space_sqm_per_unit specifically,
-// since COALESCE can never *clear* a value back to NULL once set — the
+// since COALESCE can never *clear* a value back to NULL once set - the
 // admin needs to be able to remove a footprint estimate, not just change it.
 router.patch('/guest-count-rules/:id', requireAuth, requireRole('admin'), async (req, res) => {
   const validationError = validateGuestCountRuleBody(req.body, { partial: true });
@@ -342,8 +342,8 @@ router.delete('/guest-count-rules/:id', requireAuth, requireRole('admin'), async
 // GET /settings/guest-count-suggestion?guest_count=80&event_date=2026-12-05&venue_sqm=100
 // Public, used live on the customer booking form as they type a guest
 // count, AND by the admin "test a guest count" tool. Ratio math is
-// rounded UP (Math.ceil) — under-suggesting seating is a worse failure
-// mode than a slightly generous estimate — then buffer_quantity is added
+// rounded UP (Math.ceil) - under-suggesting seating is a worse failure
+// mode than a slightly generous estimate - then buffer_quantity is added
 // and the result is floored at minimum_quantity.
 //
 // Two OPTIONAL query params turn this from "here's the ratio math" into
@@ -353,7 +353,7 @@ router.delete('/guest-count-rules/:id', requireAuth, requireRole('admin'), async
 //     bookings use), so a suggestion that looks fine on paper but exceeds
 //     what's actually free that day is flagged with enough_stock: false.
 //   - venue_sqm: if provided, and at least one rule has space_sqm_per_unit
-//     set, returns how many guests that venue size can actually fit —
+//     set, returns how many guests that venue size can actually fit -
 //     separate from (and possibly lower than) the requested guest_count.
 router.get('/guest-count-suggestion', async (req, res) => {
   const guestCount = Number(req.query.guest_count);
@@ -397,11 +397,11 @@ router.get('/guest-count-suggestion', async (req, res) => {
   res.json(response);
 });
 
-// GET /settings/guest-count-capacity?event_date=2026-12-05 — admin only.
+// GET /settings/guest-count-capacity?event_date=2026-12-05 - admin only.
 // The other half of "complete data": not "what do I suggest for N
 // guests" but "what's the MOST guests we can say yes to, period." Without
 // event_date, uses total owned-and-usable stock (the absolute fleet
-// ceiling — useful for sales copy like "we can host up to X guests").
+// ceiling - useful for sales copy like "we can host up to X guests").
 // With event_date, uses what's actually still free that day (accounting
 // for existing bookings), which is the number that matters when a
 // customer is asking about a specific date.
@@ -414,7 +414,7 @@ router.get('/guest-count-capacity', requireAuth, requireRole('admin'), async (re
      ORDER BY it.name`
   );
   if (rows.length === 0) {
-    return res.json({ max_guests: null, note: 'No guest-count rules configured yet — add at least one to compute a capacity ceiling.' });
+    return res.json({ max_guests: null, note: 'No guest-count rules configured yet - add at least one to compute a capacity ceiling.' });
   }
 
   let stockByItemTypeId;
@@ -436,12 +436,12 @@ router.get('/guest-count-capacity', requireAuth, requireRole('admin'), async (re
 // ---------- Package bundles ----------
 // Named preset bundles (e.g. "Standard 50-pax Package") for the customer
 // booking form's quick-select. IMPORTANT: package_price is a reference/
-// marketing price only — applying a package auto-fills the itemized cart
+// marketing price only - applying a package auto-fills the itemized cart
 // with its item types and quantities, and the booking's real subtotal
 // still runs through the normal per-item rates in routes/bookings.js. This
 // keeps the existing pricing/earnings-split logic completely untouched.
 
-// Package cover photos — same public/uploads pattern as item-type photos
+// Package cover photos - same public/uploads pattern as item-type photos
 // and payment QR images: stored under public/uploads/ (served by
 // express.static, no auth needed) since the booking form shows these to
 // customers who may not be signed in yet.
@@ -486,7 +486,7 @@ router.get('/packages', async (req, res) => {
   res.json(packages);
 });
 
-// GET /settings/packages/all — admin only, includes inactive packages
+// GET /settings/packages/all - admin only, includes inactive packages
 // (so a deactivated package can still be reactivated/edited, not just
 // disappear from the admin's own view).
 router.get('/packages/all', requireAuth, requireRole('admin'), async (req, res) => {
@@ -503,7 +503,7 @@ router.get('/packages/all', requireAuth, requireRole('admin'), async (req, res) 
   res.json(packages);
 });
 
-// POST /settings/packages — admin only. body: { name, description, package_price, items: [{item_type_id, quantity}] }
+// POST /settings/packages - admin only. body: { name, description, package_price, items: [{item_type_id, quantity}] }
 router.post('/packages', requireAuth, requireRole('admin'), async (req, res) => {
   const { name, description, package_price, items } = req.body;
   if (!name || !Array.isArray(items) || items.length === 0) {
@@ -540,7 +540,7 @@ router.post('/packages', requireAuth, requireRole('admin'), async (req, res) => 
   }
 });
 
-// PATCH /settings/packages/:id — admin only. Replaces name/description/price
+// PATCH /settings/packages/:id - admin only. Replaces name/description/price
 // if provided, and REPLACES the full item list if `items` is provided (simpler
 // and less error-prone than diffing individual item rows for a small preset list).
 router.patch('/packages/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -585,7 +585,7 @@ router.patch('/packages/:id', requireAuth, requireRole('admin'), async (req, res
   }
 });
 
-// POST /settings/packages/:id/photo — admin only, multipart/form-data
+// POST /settings/packages/:id/photo - admin only, multipart/form-data
 // with a single file field "image". Sets/replaces the package's cover
 // photo shown to customers on the booking form.
 router.post('/packages/:id/photo', requireAuth, requireRole('admin'), packagePhotoUpload.single('image'), async (req, res) => {
@@ -610,10 +610,10 @@ router.post('/packages/:id/photo', requireAuth, requireRole('admin'), packagePho
 // ---------- Seasonal / peak pricing rules ----------
 // Named date ranges (e.g. "Wedding Season", "Christmas Week") that add a
 // surcharge on top of the item rental subtotal for bookings whose
-// event_date falls inside the range — either a % of that subtotal
+// event_date falls inside the range - either a % of that subtotal
 // (surcharge_type = 'percent') or a flat peso fee (surcharge_type =
 // 'flat'). Actually applied in services/pricing.js -> services/quotation.js
-// (preview) and routes/bookings.js (real booking creation) — this section
+// (preview) and routes/bookings.js (real booking creation) - this section
 // is just CRUD for the rules themselves.
 
 router.get('/seasonal-pricing-rules', async (req, res) => {
@@ -659,7 +659,7 @@ router.post('/seasonal-pricing-rules', requireAuth, requireRole('admin'), async 
   }
 });
 
-// PATCH /settings/seasonal-pricing-rules/:id — admin only. Also used to
+// PATCH /settings/seasonal-pricing-rules/:id - admin only. Also used to
 // toggle is_active (deactivate a rule without losing its date range for
 // next year, rather than deleting it outright).
 router.patch('/seasonal-pricing-rules/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -697,7 +697,7 @@ router.delete('/seasonal-pricing-rules/:id', requireAuth, requireRole('admin'), 
 
 // GET /settings/seasonal-pricing-preview?event_date=YYYY-MM-DD&item_subtotal=1000
 // Admin-only diagnostic used by the "test a date" tool on the Seasonal
-// Pricing page — shows exactly which rule (if any) would apply to a given
+// Pricing page - shows exactly which rule (if any) would apply to a given
 // event date and subtotal, without having to create a real booking to find
 // out. Uses the exact same resolution logic as real bookings.
 router.get('/seasonal-pricing-preview', requireAuth, requireRole('admin'), async (req, res) => {
@@ -708,8 +708,8 @@ router.get('/seasonal-pricing-preview', requireAuth, requireRole('admin'), async
   res.json({ event_date, item_subtotal: subtotal, ...surcharge });
 });
 
-// ---------- Blackout dates (Quick win #2 — business-wide closures) ----------
-// Named date ranges during which NO new booking may be placed at all —
+// ---------- Blackout dates (Quick win #2 - business-wide closures) ----------
+// Named date ranges during which NO new booking may be placed at all -
 // distinct from per-item stock availability (check_item_availability()).
 // Modeled on the seasonal-pricing-rules CRUD directly above. Enforced at
 // booking creation in routes/bookings.js via
@@ -749,7 +749,7 @@ router.post('/blackout-dates', requireAuth, requireRole('admin'), async (req, re
   }
 });
 
-// PATCH /settings/blackout-dates/:id — admin only. Also used to toggle
+// PATCH /settings/blackout-dates/:id - admin only. Also used to toggle
 // is_active (deactivate without losing the date range, e.g. to reuse the
 // same closure next year).
 router.patch('/blackout-dates/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -781,15 +781,15 @@ router.delete('/blackout-dates/:id', requireAuth, requireRole('admin'), async (r
 
 // ---------- Payment QR codes (Phase 2, item #7) ----------
 // Static personal/business GCash/Maya QR images shown on quotations/
-// receipts — NOT a PayMongo/API integration. Payment confirmation still
+// receipts - NOT a PayMongo/API integration. Payment confirmation still
 // works exactly as before (customer submits proof via PATCH
-// /bookings/:id/payment, admin reviews and marks it manually — see
+// /bookings/:id/payment, admin reviews and marks it manually - see
 // routes/bookings.js and routes/payments.js); this is only "where to send
 // the money," not an automated payment/verification step.
 //
 // Images are stored under public/uploads/payment-qr/ (served by
 // express.static in server.js), deliberately NOT the private uploads/
-// directory used for payment proofs/condition photos — a customer viewing
+// directory used for payment proofs/condition photos - a customer viewing
 // a pre-booking quotation may not be logged in yet, so the QR image must
 // be reachable without auth.
 
@@ -797,7 +797,7 @@ const QR_UPLOAD_DIR = path.join(__dirname, '..', 'public', 'uploads', 'payment-q
 if (!fs.existsSync(QR_UPLOAD_DIR)) fs.mkdirSync(QR_UPLOAD_DIR, { recursive: true });
 
 const QR_ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const QR_MAX_SIZE = 5 * 1024 * 1024; // 5MB — these are simple QR screenshots, not proof documents
+const QR_MAX_SIZE = 5 * 1024 * 1024; // 5MB - these are simple QR screenshots, not proof documents
 
 const qrStorage = multer.diskStorage({
   destination: QR_UPLOAD_DIR,
@@ -818,7 +818,7 @@ const qrUpload = multer({
   },
 });
 
-// GET /settings/payment-qr-codes — public, active only. Used by the
+// GET /settings/payment-qr-codes - public, active only. Used by the
 // quotation/receipt renderer (and could be used by the booking form) to
 // show customers where to pay.
 router.get('/payment-qr-codes', async (req, res) => {
@@ -828,7 +828,7 @@ router.get('/payment-qr-codes', async (req, res) => {
   res.json(rows);
 });
 
-// GET /settings/payment-qr-codes/all — admin only, includes inactive ones
+// GET /settings/payment-qr-codes/all - admin only, includes inactive ones
 // so a retired account's row can still be reactivated later instead of
 // re-uploaded from scratch.
 router.get('/payment-qr-codes/all', requireAuth, requireRole('admin'), async (req, res) => {
@@ -836,7 +836,7 @@ router.get('/payment-qr-codes/all', requireAuth, requireRole('admin'), async (re
   res.json(rows);
 });
 
-// POST /settings/payment-qr-codes — admin only, multipart/form-data:
+// POST /settings/payment-qr-codes - admin only, multipart/form-data:
 // fields { provider, account_name, account_number, display_order } + file
 // field "image".
 router.post('/payment-qr-codes', requireAuth, requireRole('admin'), qrUpload.single('image'), async (req, res) => {
@@ -862,9 +862,9 @@ router.post('/payment-qr-codes', requireAuth, requireRole('admin'), qrUpload.sin
   res.status(201).json(rows[0]);
 });
 
-// PATCH /settings/payment-qr-codes/:id — admin only. Text fields only
+// PATCH /settings/payment-qr-codes/:id - admin only. Text fields only
 // (name/number/order/active toggle). To replace the image itself, upload a
-// new QR code and delete the old one — simpler than diffing an old file on
+// new QR code and delete the old one - simpler than diffing an old file on
 // disk out from under a row that might still be mid-request elsewhere.
 router.patch('/payment-qr-codes/:id', requireAuth, requireRole('admin'), async (req, res) => {
   const { provider, account_name, account_number, display_order, is_active } = req.body;
@@ -882,7 +882,7 @@ router.patch('/payment-qr-codes/:id', requireAuth, requireRole('admin'), async (
   res.json(rows[0]);
 });
 
-// DELETE /settings/payment-qr-codes/:id — admin only. Removes the DB row
+// DELETE /settings/payment-qr-codes/:id - admin only. Removes the DB row
 // and best-effort deletes the underlying image file (never blocks the
 // response if the file is already gone).
 router.delete('/payment-qr-codes/:id', requireAuth, requireRole('admin'), async (req, res) => {
@@ -913,7 +913,7 @@ router.patch('/business', requireAuth, requireRole('admin'), async (req, res) =>
     late_cancellation_fee_percent, no_show_fee_percent,
   } = req.body;
 
-  // Same 0-100 sanity check as management_fee_percent below — these feed
+  // Same 0-100 sanity check as management_fee_percent below - these feed
   // directly into an auto-computed charge against a customer's deposit
   // (see routes/bookings.js PATCH /:id/status), so a bad value here would
   // silently over/under-charge every cancellation and no-show going forward.
@@ -1022,7 +1022,7 @@ async function resolveBusinessOrigin() {
   return { lat, lng, radiusKm };
 }
 
-// GET /settings/terms — renders the live Section 8 T&Cs text from current
+// GET /settings/terms - renders the live Section 8 T&Cs text from current
 // business_settings + item_types, for display before a booking is submitted.
 // The exact string returned here is what routes/bookings.js snapshots onto
 // the booking when the customer accepts it.
@@ -1032,7 +1032,7 @@ router.get('/terms', async (req, res) => {
 
   // Matches by substring rather than an exact name, so renaming an item
   // type (e.g. '6ft Table' -> '6ft Table (Lifetime foldable)') doesn't
-  // silently break this text — same reasoning as routes/bookings.js's
+  // silently break this text - same reasoning as routes/bookings.js's
   // totalTablesAndChairs check. Was previously an exact IN (...) match
   // that had gone stale after that exact rename and was quietly matching
   // zero rows.
@@ -1048,7 +1048,7 @@ router.get('/terms', async (req, res) => {
 1. Reservation & Payment
 - A booking is only confirmed once the business accepts the order request, even if payment has been submitted.
 - For DELIVERY bookings only: once your order is accepted, a deposit of ${s.deposit_percent}% is required to lock in the reservation; the balance is due on/before the event date.
-- For PICKUP bookings: no deposit is required — pickup is free of charge, and full payment is settled at pickup/return.
+- For PICKUP bookings: no deposit is required - pickup is free of charge, and full payment is settled at pickup/return.
 - No damage deposit is collected.
 
 2. Rental Period
@@ -1058,7 +1058,7 @@ router.get('/terms', async (req, res) => {
 2.5 ID Collateral
 - Renter agrees to present one valid government-issued ID at the time of delivery/pickup, which will be held physically as collateral for the duration of the rental.
 - The ID will be returned once the rented items are returned and inspected in acceptable condition.
-- No photo or copy of the ID is taken, stored, or uploaded — it is held physically only and returned in person.
+- No photo or copy of the ID is taken, stored, or uploaded - it is held physically only and returned in person.
 
 3. Care & Handling
 - Renter agrees not to write, tape, staple, nail, or drill on any rented item.

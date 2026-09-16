@@ -1,14 +1,14 @@
 /* ============================================================
-   Backyard Event Rentals by rjo&co. — visual identity
+   Backyard Event Rentals by rjo&co. - visual identity
    A premium, editorial "championship programme" treatment:
    crisp white courts of space, near-black ink, and a single
-   deep ivy green — the same trio you'd find on a tournament
+   deep ivy green - the same trio you'd find on a tournament
    scoreboard or a marquee awning. Structural devices (the
    scoreline rule, the numbered card, the underline tab) are
    borrowed from that world on purpose: they read as considered
    rather than decorative.
 
-   Type: Inter end-to-end — one warm, highly-legible humanist
+   Type: Inter end-to-end - one warm, highly-legible humanist
    sans for headings and body copy alike, so the whole site reads
    as clear and friendly to a guest of any age booking in a
    hurry, while staying professional and formal enough for a
@@ -28,7 +28,7 @@
   --line: #E3E6DE;
   --line-strong: #CBD2C4;
 
-  --green-deep: #0C3B2A;   /* the ivy green — primary brand color */
+  --green-deep: #0C3B2A;   /* the ivy green - primary brand color */
   --green: #145838;
   --green-bright: #1E7A4C; /* hover / lift accent, a shade of fresh grass */
   --green-wash: #E9F0EA;   /* pale green for chips/badges */
@@ -43,7 +43,7 @@
   --shadow-card: 0 1px 2px rgba(10, 20, 14, 0.05), 0 6px 16px rgba(10, 20, 14, 0.05);
   --shadow-lift: 0 14px 32px rgba(10, 20, 14, 0.16);
 
-  /* Consistent spacing rhythm used across the refresh — cards, sections and
+  /* Consistent spacing rhythm used across the refresh - cards, sections and
      grids pull from this scale instead of one-off pixel values. */
   --space-1: 4px;
   --space-2: 8px;
@@ -78,7 +78,7 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; margin: 0 0 8px; let
 
 img, svg, video { max-width: 100%; }
 
-/* Accessible, brand-matched focus ring for keyboard users — replaces the
+/* Accessible, brand-matched focus ring for keyboard users - replaces the
    browser default outline everywhere without ever removing focus styling
    entirely (buttons/links/inputs all had default-only or no visible
    `:focus-visible` treatment before). */
@@ -325,7 +325,7 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green-deep)
 /* Radio buttons inherit the block-input padding/min-height/border above,
    which stretched them into tall rectangular boxes around a tiny dot
    (checkboxes happen to ignore those properties in most browsers, but
-   radios don't) — reset sizing/box-model for both so they render as a
+   radios don't) - reset sizing/box-model for both so they render as a
    normal, correctly-proportioned control everywhere in the app. */
 input[type="radio"], input[type="checkbox"] {
   width: 16px; height: 16px; min-height: 0; padding: 0; border: none; border-radius: 0;
@@ -384,7 +384,7 @@ input[type="radio"], input[type="checkbox"] {
 .form-error { color: #a23b2e; font-size: 13px; margin-top: 10px; line-height: 1.4; }
 .form-success { color: var(--green-bright); font-size: 13px; margin-top: 10px; line-height: 1.4; }
 
-/* Toast notifications — replaces jarring browser alert() popups for
+/* Toast notifications - replaces jarring browser alert() popups for
    validation errors and confirmations across the customer site, matching
    the pattern already used on the Admin/Owner/Delivery dashboards.
    Bottom-LEFT (unlike the admin dashboards) because the customer site
@@ -409,7 +409,7 @@ input[type="radio"], input[type="checkbox"] {
 
 /* ---------- Kiosk-style ordering (McDonald's-kiosk-inspired) ---------- */
 
-/* Guest-count / venue-size planner — a "help me decide" calculator that
+/* Guest-count / venue-size planner - a "help me decide" calculator that
    sits above the catalog on Step 1, right where the decision happens. */
 .planner-card {
   background: var(--green-wash);
@@ -491,7 +491,7 @@ input[type="radio"], input[type="checkbox"] {
 .package-card { background: var(--green-wash); border-color: var(--green-deep); text-align: left; }
 .package-card h4 { margin-top: 0; }
 
-/* Shared photo carousel — used inside .item-card and .kiosk-card.
+/* Shared photo carousel - used inside .item-card and .kiosk-card.
    Horizontal scroll-snap track; each .item-photo is one full-width slide;
    prev/next arrows just scroll the track by one slide. No JS library. */
 .item-photo-carousel { position: relative; width: 100%; border-radius: 8px; overflow: hidden; }
@@ -562,7 +562,7 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
 
 @media (max-width: 640px) {
   .kiosk-steps { flex-direction: column; }
-  /* .kiosk-step's flex-basis (140px) is sized for the row layout above —
+  /* .kiosk-step's flex-basis (140px) is sized for the row layout above -
      in a column, that basis applies to height instead of width, so each
      step was inflating to ~140px+ tall instead of hugging its own text. */
   .kiosk-steps .kiosk-step { flex: 0 1 auto; }
@@ -594,7 +594,7 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
 }
 .status-badge .sb-icon { font-size: 13px; line-height: 1; }
 /* Color-coded by status, so a customer can tell where things stand at a
-   glance — the same visual shorthand as a fast-food order tracker. */
+   glance - the same visual shorthand as a fast-food order tracker. */
 .status-badge.status-inquiry   { background: #EEF1F6; color: #3C4A63; border-color: #D6DCE6; }
 .status-badge.status-pending   { background: #FFF6E0; color: #8A5A00; border-color: #F0DBA0; }
 .status-badge.status-confirmed { background: var(--green-wash); color: var(--green-deep); border-color: var(--line-strong); }
@@ -665,7 +665,7 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
 .ot-connector {
   /* Bug fix: this used to be `flex: 0 0 auto` combined with `width: 100%`.
      With flex-basis:auto, the `width` property becomes the flex-basis on a
-     row flex container — so every connector demanded 100% of the timeline's
+     row flex container - so every connector demanded 100% of the timeline's
      width instead of sharing the leftover space between the step dots. That
      forced the track to overflow its card (each connector as wide as the
      whole row), which pushed later steps outside the visible card and made
@@ -698,7 +698,7 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
   .ot-connector { min-width: 6px; }
 }
 
-/* Very narrow phones (5 steps + labels no longer fit even shrunk down) —
+/* Very narrow phones (5 steps + labels no longer fit even shrunk down) -
    let the tracker scroll horizontally instead of squeezing dots/labels
    into each other. */
 @media (max-width: 360px) {
@@ -814,14 +814,14 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
 
 .muted { color: var(--muted); font-size: 13px; font-family: 'Inter', sans-serif; }
 
-/* Weather advisory (new feature) — event-day forecast on the booking form */
+/* Weather advisory (new feature) - event-day forecast on the booking form */
 .weather-card { font-size: 13px; font-family: 'Inter', sans-serif; background: var(--paper-alt, #f7f4ee); border: 1px solid var(--line, #ddd6c8); border-radius: 8px; padding: 8px 10px; margin-top: 4px; }
 .weather-flag { margin-top: 4px; padding: 4px 0; }
 .weather-flag-ok { color: var(--green-deep, #2f6b3a); }
 .weather-flag-notice { color: #9a6a1e; }
 .weather-flag-warning { color: #b91c1c; font-weight: 600; }
 
-/* Secondary action button — bookings list "View quotation/receipt" */
+/* Secondary action button - bookings list "View quotation/receipt" */
 .secondary-btn { margin-top: 8px; padding: 6px 12px; font-size: 13px; border-radius: 6px; border: 1px solid var(--line-strong, #999); background: transparent; color: inherit; cursor: pointer; font-family: 'Inter', sans-serif; }
 .secondary-btn:hover { background: var(--paper-alt, #f7f4ee); }
 .secondary-btn + .secondary-btn { margin-left: 8px; }
@@ -1120,7 +1120,7 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
 .stat-card .value { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 25px; margin-top: 4px; }
 .stat-card .value.good { color: var(--green-deep); }
 
-/* Verified-email badge — shown next to a customer's name wherever it
+/* Verified-email badge - shown next to a customer's name wherever it
    appears (nav, dashboard header, profile settings). See verifiedBadge()
    in app.js and the "please verify your email" banner it complements. */
 .verified-badge {
@@ -1154,7 +1154,7 @@ body.has-bottom-nav #submit-booking { scroll-margin-bottom: 150px; }
 .cal-day.none { border-color: var(--line); background: var(--court); cursor: not-allowed; opacity: 0.7; }
 .cal-day.none .cal-count { color: var(--black); }
 
-/* Month-view calendar grid (real Sun–Sat layout, prev/next navigation) —
+/* Month-view calendar grid (real Sun-Sat layout, prev/next navigation) -
    see initMonthCalendar()/monthCalendarSkeleton() in app.js. */
 .cal-month-head { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; }
 .cal-month-head strong { font-size: 15px; color: var(--ink); }

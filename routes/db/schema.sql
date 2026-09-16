@@ -1,17 +1,17 @@
 -- ============================================================
 -- Table & Chair Rental Business Management System
--- PostgreSQL Schema — from MASTER-PROMPT Section 7
+-- PostgreSQL Schema - from MASTER-PROMPT Section 7
 -- ============================================================
 
 -- People who own the business and share in its profit
--- Split model (Algorithm 5D v2 — investment-based):
+-- Split model (Algorithm 5D v2 - investment-based):
 --   1. Every completed booking's revenue, minus that booking's operational
---      costs (delivery/labor/fuel/etc.), is one shared pool — NOT divided up
+--      costs (delivery/labor/fuel/etc.), is one shared pool - NOT divided up
 --      by whose stock (batch) happened to fulfill the order.
 --   2. The owner flagged runs_business (Randall) takes a flat management
 --      fee off the top of that pool (business_settings.management_fee_percent,
 --      default 20%) for running day-to-day operations.
---   3. What's left is split among ALL owners — including Randall — by
+--   3. What's left is split among ALL owners - including Randall - by
 --      investment_percent, i.e. in proportion to how much capital each
 --      person put into the business.
 -- investment_percent values across all owners should sum to 100; this is
@@ -30,13 +30,13 @@ CREATE TABLE owners (
                                      -- this owner. services/earnings.js only splits FUTURE completed
                                      -- bookings among is_active owners, so adding or removing an
                                      -- owner here automatically reshapes every booking's split from
-                                     -- that point on — no other code change needed.
+                                     -- that point on - no other code change needed.
 );
 
 -- Item types (catalog level)
 -- base_rental_rate is nullable: a newly added item type (e.g. Tent before
 -- its rate is finalized, per Section 10 Open Items) can exist in the catalog
--- before pricing is set, but should be excluded from booking until priced —
+-- before pricing is set, but should be excluded from booking until priced -
 -- enforced in application code (routes/bookings.js), not the schema.
 CREATE TABLE item_types (
     id SERIAL PRIMARY KEY,
@@ -57,8 +57,8 @@ CREATE TABLE IF NOT EXISTS item_type_photos (
 );
 
 -- A purchase batch (e.g. Mother buys 30 chairs on a date).
--- owner_id here is a RECORD-KEEPING field only — "who personally paid for
--- this batch of stock" — kept for reference/insurance purposes. It no
+-- owner_id here is a RECORD-KEEPING field only - "who personally paid for
+-- this batch of stock" - kept for reference/insurance purposes. It no
 -- longer determines who gets credited when that stock is rented out; every
 -- booking's profit is split by owners.investment_percent instead (see
 -- earnings table below and services/earnings.js).
@@ -154,13 +154,13 @@ CREATE TABLE bookings (
     proof_of_payment_url TEXT,
     reviewed_by INT REFERENCES owners(id),  -- who approved/rejected
     review_notes TEXT,              -- admin's reason, internal only
-    id_held TEXT,                   -- e.g. 'Driver''s License' — type of ID physically held as collateral, no image stored
+    id_held TEXT,                   -- e.g. 'Driver''s License' - type of ID physically held as collateral, no image stored
     id_held_by INT REFERENCES users(id), -- which staff/admin is holding it
     id_returned BOOLEAN DEFAULT FALSE,   -- true once ID returned to customer after inspection
-    fulfillment_method TEXT DEFAULT 'pickup', -- 'delivery' or 'pickup' — pickup is free;
+    fulfillment_method TEXT DEFAULT 'pickup', -- 'delivery' or 'pickup' - pickup is free;
                                                -- the 50% deposit rule only applies to 'delivery'
     delivery_lat NUMERIC,            -- geocoded from delivery_address at booking creation
-    delivery_lng NUMERIC,            -- (Nominatim). NULL if geocoding failed/wasn't attempted —
+    delivery_lng NUMERIC,            -- (Nominatim). NULL if geocoding failed/wasn't attempted -
                                       -- the delivery staff map just skips pins it can't place and
                                       -- falls back to the address text; never blocks the booking.
     subtotal NUMERIC,
@@ -170,7 +170,7 @@ CREATE TABLE bookings (
     damage_deposit NUMERIC,
     late_fee_amount NUMERIC DEFAULT 0,    -- charged on late return; kept 100% by Randall as
                                            -- personal income, NOT part of the investment split
-    cleaning_fee_amount NUMERIC DEFAULT 0, -- charged for dirty/stained returns; same as above —
+    cleaning_fee_amount NUMERIC DEFAULT 0, -- charged for dirty/stained returns; same as above -
                                             -- Randall's personal income, offsets his own cleaning costs
     total_due NUMERIC,
     created_at TIMESTAMP DEFAULT now(),
@@ -179,7 +179,7 @@ CREATE TABLE bookings (
 
 -- Line items per booking, linked to item types/quantities.
 -- batch_id records WHICH physical stock fulfilled this line (for
--- availability/stock-tracking purposes only) — admin/system assigns it at
+-- availability/stock-tracking purposes only) - admin/system assigns it at
 -- booking time (e.g. FIFO across available batches of that item_type). It
 -- no longer feeds the earnings split; see the comment on the earnings
 -- table and services/earnings.js for how payouts are actually calculated.
@@ -193,15 +193,15 @@ CREATE TABLE booking_items (
     days_rented INT DEFAULT 1
 );
 
--- Earnings split per owner per booking (auto-calculated by Algorithm 5D v2 —
+-- Earnings split per owner per booking (auto-calculated by Algorithm 5D v2 -
 -- see the comment above the owners table). One booking produces:
 --   - one 'investment_share' row per owner (including Randall). For Randall
 --     (runs_business = true), this single row carries BOTH his management
 --     fee (management_fee_amount) and his own investment share
---     (investment_share_amount) — net_amount is the sum of the two, so his
+--     (investment_share_amount) - net_amount is the sum of the two, so his
 --     full payout is still just one row, fully broken down.
 --   - one 'personal_fee_income' row for Randall only, if the booking had a
---     late_fee_amount or cleaning_fee_amount — these are Randall's personal
+--     late_fee_amount or cleaning_fee_amount - these are Randall's personal
 --     income (his own time/cost to deal with), never split with co-owners
 CREATE TABLE earnings (
     id SERIAL PRIMARY KEY,
@@ -272,7 +272,7 @@ CREATE TABLE damage_reports (
     charge_amount NUMERIC,
     photo_before_url TEXT,
     photo_after_url TEXT,
-    waived BOOLEAN DEFAULT FALSE,        -- admin can log a charge but waive it as a courtesy —
+    waived BOOLEAN DEFAULT FALSE,        -- admin can log a charge but waive it as a courtesy -
                                           -- the record/amount stays for history, just not billed
     waived_by INT REFERENCES users(id),
     waived_at TIMESTAMP
@@ -329,12 +329,12 @@ CREATE TABLE reviews (
     created_at TIMESTAMP DEFAULT now()
 );
 
--- Post-booking change requests — a customer asking to modify a booking
+-- Post-booking change requests - a customer asking to modify a booking
 -- that's already submitted (move the date, add/remove items, change the
 -- address, etc.) without just cancelling and rebooking from scratch.
 -- Deliberately free-text rather than a structured diff: admin reviews the
 -- request and manually applies whatever change is agreed, same as they
--- already do over chat/SMS today — this just gives it a queue and a record.
+-- already do over chat/SMS today - this just gives it a queue and a record.
 CREATE TABLE change_requests (
     id SERIAL PRIMARY KEY,
     booking_id INT REFERENCES bookings(id),
@@ -356,7 +356,7 @@ CREATE TABLE referrals (
     created_at TIMESTAMP DEFAULT now()
 );
 
--- Audit log — tracks who changed what, critical once multiple people have access
+-- Audit log - tracks who changed what, critical once multiple people have access
 CREATE TABLE audit_log (
     id SERIAL PRIMARY KEY,
     user_id INT REFERENCES users(id),
@@ -377,7 +377,7 @@ CREATE TABLE sessions (
 );
 
 -- ============================================================
--- Business settings (Section 8 — T&Cs template numbers, admin-editable
+-- Business settings (Section 8 - T&Cs template numbers, admin-editable
 -- single-row config so deposit %, damage deposit, late/cleaning fees,
 -- and cancellation windows can be finalized without a code change).
 -- ============================================================
@@ -385,8 +385,8 @@ CREATE TABLE business_settings (
     id INT PRIMARY KEY DEFAULT 1 CHECK (id = 1),  -- enforces a single row
     deposit_percent NUMERIC DEFAULT 50,            -- 50% deposit, DELIVERY BOOKINGS ONLY (see
                                                     -- fulfillment_method) and only once Randall
-                                                    -- accepts the order — enforced in routes/bookings.js
-    damage_deposit_amount NUMERIC DEFAULT 0,        -- no damage deposit is collected — kept at 0 by design
+                                                    -- accepts the order - enforced in routes/bookings.js
+    damage_deposit_amount NUMERIC DEFAULT 0,        -- no damage deposit is collected - kept at 0 by design
     rental_window_hours NUMERIC DEFAULT 6,          -- standard rental window before late fee kicks in
     late_fee_per_hour NUMERIC DEFAULT 100,          -- Randall's personal income, not split (see earnings table)
     cleaning_fee_per_item NUMERIC DEFAULT 100,      -- Randall's personal income, not split (see earnings table)
@@ -404,7 +404,7 @@ CREATE TABLE business_settings (
     max_delivery_radius_km NUMERIC DEFAULT 20,       -- delivery perimeter around the pin; quotes for
                                                      -- addresses/pins beyond this are flagged, not blocked
     -- Tax/permit registration info (all optional, admin-entered once
-    -- registered with DTI/BIR — see db/migrations/016_tax_compliance_fields.sql
+    -- registered with DTI/BIR - see db/migrations/016_tax_compliance_fields.sql
     -- for the full explanation). Nothing in the app requires these to be
     -- set; they only affect how printed receipts are labeled.
     registered_business_name TEXT,
@@ -418,7 +418,7 @@ CREATE TABLE business_settings (
 );
 INSERT INTO business_settings (id) VALUES (1);
 
--- Terms & Conditions acceptance (Section 8 — digital e-signature step).
+-- Terms & Conditions acceptance (Section 8 - digital e-signature step).
 -- The exact rendered text is snapshotted onto the booking at acceptance
 -- time, so what the customer agreed to stays provable even if
 -- business_settings numbers change later.
@@ -426,7 +426,7 @@ ALTER TABLE bookings ADD COLUMN terms_accepted_at TIMESTAMP;
 ALTER TABLE bookings ADD COLUMN terms_snapshot TEXT;
 
 -- ============================================================
--- Indexes (Section 6 — Non-Functional Requirements: Performance)
+-- Indexes (Section 6 - Non-Functional Requirements: Performance)
 -- ============================================================
 CREATE INDEX idx_bookings_event_date ON bookings(event_date);
 CREATE INDEX idx_bookings_status ON bookings(status);
@@ -447,7 +447,7 @@ CREATE INDEX idx_chat_customer ON chat_messages(customer_id);
 -- The section below was appended automatically to keep schema.sql in
 -- sync with db/migrations/*.sql. Previously, a fresh `npm run db:setup`
 -- (schema.sql + seed.sql only) produced a database MISSING everything
--- added by migrations 001-018 — including whole tables referenced by
+-- added by migrations 001-018 - including whole tables referenced by
 -- live code (guest_count_rules, packages, seasonal_pricing_rules,
 -- payment_qr_codes, unit_status_history) and columns the booking-
 -- creation INSERT depends on (bookings.seasonal_surcharge_*), which is
@@ -493,7 +493,7 @@ BEGIN
 
     -- Total physical stock still fit to rent (damaged/retired units are
     -- permanently out of the pool regardless of dates; maintenance is not
-    -- excluded here on the assumption it's a temporary/current-only state —
+    -- excluded here on the assumption it's a temporary/current-only state -
     -- adjust if you want maintenance units excluded from future dates too).
     SELECT COUNT(*) INTO total_usable
     FROM inventory_units iu
@@ -522,7 +522,7 @@ COMMENT ON FUNCTION check_item_availability IS
 -- ---- from db/migrations/002_turnaround_buffer.sql ----
 -- Migration 002: turnaround buffer for same-day item reuse.
 -- Adds a configurable buffer (minutes) applied after a booking's end_time
--- before that item is considered available again — covers pickup/return
+-- before that item is considered available again - covers pickup/return
 -- travel time and cleaning, per business_settings' existing single-row pattern.
 --
 -- Run once:
@@ -532,23 +532,23 @@ ALTER TABLE business_settings
     ADD COLUMN IF NOT EXISTS turnaround_buffer_minutes INT DEFAULT 60;
 
 COMMENT ON COLUMN business_settings.turnaround_buffer_minutes IS
-  'Minutes added after a booking''s end_time before the item is considered available again — covers driver travel back and cleaning. Applies to same-day turnover checks in services/availability.js.';
+  'Minutes added after a booking''s end_time before the item is considered available again - covers driver travel back and cleaning. Applies to same-day turnover checks in services/availability.js.';
 -- ---- from db/migrations/003_locations_and_owner_status.sql ----
 -- Migration: shop location (map pin), delivery radius, and owner active status
 --
 -- Adds:
---   1. owners.is_active — lets you "remove" a co-owner from FUTURE earnings
+--   1. owners.is_active - lets you "remove" a co-owner from FUTURE earnings
 --      splits without deleting their row (their past earnings/audit history
 --      stays intact, since earnings.owner_id references owners(id)).
 --      services/earnings.js only pulls owners WHERE is_active = true when it
---      runs the split on a newly-completed booking — so adding or
+--      runs the split on a newly-completed booking - so adding or
 --      deactivating an owner takes effect automatically on the very next
 --      booking that completes, no code change needed.
---   2. business_settings.business_lat / business_lng / business_address —
+--   2. business_settings.business_lat / business_lng / business_address -
 --      the shop/warehouse's pinned location, settable from the admin map UI
 --      instead of only via BUSINESS_LAT/BUSINESS_LNG in .env. The .env
 --      values are still used as a one-time fallback until you save a pin.
---   3. business_settings.max_delivery_radius_km — the delivery perimeter
+--   3. business_settings.max_delivery_radius_km - the delivery perimeter
 --      around that pin. Customers whose pinned location falls outside this
 --      radius still get a quotation, but it's flagged as outside the normal
 --      service area instead of a silent guess.
@@ -565,7 +565,7 @@ ALTER TABLE business_settings ADD COLUMN IF NOT EXISTS max_delivery_radius_km NU
 
 -- Backfill business_lat/lng from a pre-existing .env pin if one was already
 -- configured, so upgrading doesn't blank out a location you already set.
--- This UPDATE is a no-op if you never had BUSINESS_LAT/BUSINESS_LNG set —
+-- This UPDATE is a no-op if you never had BUSINESS_LAT/BUSINESS_LNG set -
 -- edit the two values below to match your .env before running, or just skip
 -- this block and set the pin from the admin Settings > Shop Location map
 -- instead, which is easier anyway.
@@ -577,22 +577,22 @@ ALTER TABLE business_settings ADD COLUMN IF NOT EXISTS max_delivery_radius_km NU
 --
 -- Adds:
 --   1. 'needs_cleaning' as a valid inventory_units.status value (enforced
---      in code, not a DB constraint — see routes/inventory.js) — a unit
+--      in code, not a DB constraint - see routes/inventory.js) - a unit
 --      returned dirty but not damaged no longer has to be force-fit into
 --      'maintenance' or 'damaged'.
---   2. unit_status_history — an audit trail of every status change per
+--   2. unit_status_history - an audit trail of every status change per
 --      physical unit (who changed it, when, old → new, optional notes).
 --      audit_log already records a generic entry per change; this table
 --      is unit-specific so the admin UI can show "this chair's full
 --      history" without filtering audit_log by target_id/table.
---   3. guest_count_rules — "for every event with N guests, suggest
---      ratio_per_guest × N units of this item type" — powers the
+--   3. guest_count_rules - "for every event with N guests, suggest
+--      ratio_per_guest × N units of this item type" - powers the
 --      guest-count → package suggester on the customer booking form.
---   4. packages / package_items — named preset bundles (e.g. "Standard
+--   4. packages / package_items - named preset bundles (e.g. "Standard
 --      50-pax Package") an admin defines once; the customer booking form
 --      can apply one to auto-fill the itemized cart with its item types
 --      and quantities. NOTE: this is a convenience shortcut for filling
---      out the cart, not a separate pricing/discount engine — the actual
+--      out the cart, not a separate pricing/discount engine - the actual
 --      booking total still runs through the existing itemized rate
 --      calculation in routes/bookings.js, so package_price below is a
 --      reference/marketing price only. If you want a package to be
@@ -639,18 +639,18 @@ CREATE TABLE IF NOT EXISTS package_items (
 -- Migration: seasonal / peak pricing surcharges (Phase 2, item #5)
 --
 -- Adds:
---   1. seasonal_pricing_rules — named date ranges (e.g. "Wedding Season",
+--   1. seasonal_pricing_rules - named date ranges (e.g. "Wedding Season",
 --      "Christmas/New Year") with a surcharge % applied on top of the item
 --      rental subtotal for any booking whose event_date falls inside the
---      range. Deliberately does NOT surcharge add-ons or delivery fees —
+--      range. Deliberately does NOT surcharge add-ons or delivery fees -
 --      peak demand is on the actual tables/chairs inventory, not the
 --      extras layered on top.
 --   2. If a customer's event_date falls inside more than one active rule's
 --      range (e.g. "Wedding Season" overlapping "Christmas Week"), only the
---      HIGHEST surcharge_percent applies — not both stacked. This is
+--      HIGHEST surcharge_percent applies - not both stacked. This is
 --      enforced in code (services/pricing.js), not the DB, since it needs
 --      a MAX() over whichever rules match a given date.
---   3. bookings.seasonal_surcharge_percent / seasonal_surcharge_amount —
+--   3. bookings.seasonal_surcharge_percent / seasonal_surcharge_amount -
 --      snapshotted onto the booking at creation time, same pattern as
 --      rate_used and terms_snapshot elsewhere in this schema. This means
 --      editing or deleting a seasonal rule later never changes the total
@@ -679,26 +679,26 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS seasonal_surcharge_amount NUMERIC 
 --
 -- Context: this business doesn't actually collect a damage/security
 -- deposit (business_settings.damage_deposit_amount is kept at 0 by
--- design — see migration/schema comments), so there is no deposit to
+-- design - see migration/schema comments), so there is no deposit to
 -- "auto-refund." What this migration adds instead: once a booking is
 -- marked 'completed', if no damage report gets filed against it within a
 -- configurable window (default 48 hours), the system automatically marks
--- that booking's damage-report window as closed — a clear, hands-off
+-- that booking's damage-report window as closed - a clear, hands-off
 -- signal to admin that the booking is fully settled and no damage claim
 -- is coming, instead of that judgment call staying open-ended/manual
 -- forever.
 --
 -- Adds:
---   1. bookings.completed_at — timestamp set the moment a booking's
+--   1. bookings.completed_at - timestamp set the moment a booking's
 --      status transitions to 'completed' (routes/bookings.js). Did not
 --      exist before; needed to measure "X hours since return." NULL for
---      any booking completed before this migration ran — those are
+--      any booking completed before this migration ran - those are
 --      intentionally left alone by the auto-close job rather than
 --      guessed at.
---   2. bookings.damage_window_closed_at — set once by the auto-close
+--   2. bookings.damage_window_closed_at - set once by the auto-close
 --      job (services/damage-window.js) or by an admin's manual
 --      "close now" override. NULL means still open/pending.
---   3. business_settings.damage_report_window_hours — admin-configurable
+--   3. business_settings.damage_report_window_hours - admin-configurable
 --      "X hours" cutoff, alongside the other deposit/refund numbers in
 --      Settings > Terms & Deposits. Default 48h.
 --
@@ -713,27 +713,27 @@ ALTER TABLE business_settings ADD COLUMN IF NOT EXISTS damage_report_window_hour
 -- Migration: static payment QR codes on quotations/receipts (Phase 2, item #7)
 --
 -- Context: no PayMongo/merchant API account exists yet, and the answer was
--- explicitly "no API integration — just embed a static personal/business
+-- explicitly "no API integration - just embed a static personal/business
 -- GCash or Maya QR code." Payment confirmation stays exactly as it already
 -- works today (customer submits proof via PATCH /bookings/:id/payment,
--- which only ever moves a booking to pending_review — see routes/
--- bookings.js — admin reviews the proof and marks it manually). Nothing
+-- which only ever moves a booking to pending_review - see routes/
+-- bookings.js - admin reviews the proof and marks it manually). Nothing
 -- about that confirmation flow changes here; this migration only adds a
 -- place to store the QR image(s) admin wants displayed so customers know
 -- where to send money in the first place.
 --
 -- Adds:
---   1. payment_qr_codes — one row per account admin wants to show (e.g. a
+--   1. payment_qr_codes - one row per account admin wants to show (e.g. a
 --      personal GCash account AND a separate Maya account). Deliberately a
 --      table, not fixed business_settings columns, since "I use my own QR
 --      codes in the accounts only" implies more than one may exist and
 --      admin may want to add/retire one without a schema change.
 --      image_url is a PUBLIC path (served via express.static from
 --      public/uploads/payment-qr/, NOT the private uploads/ directory used
---      for payment proofs) — a customer viewing a pre-booking quotation
+--      for payment proofs) - a customer viewing a pre-booking quotation
 --      may not be logged in yet, so the QR image itself must be
 --      unauthenticated to load, unlike proof-of-payment uploads.
---   2. business_settings.payment_instructions — optional free-text admin
+--   2. business_settings.payment_instructions - optional free-text admin
 --      note rendered alongside the QR(s) (e.g. "Send the exact deposit
 --      amount, then upload your GCash reference number on your booking
 --      page"). Kept separate from the fixed Section 8 T&Cs text so admin
@@ -784,24 +784,24 @@ ALTER TABLE item_types ADD COLUMN IF NOT EXISTS is_active BOOLEAN DEFAULT true;
 -- pricing surcharges (Phase 3 refinements).
 --
 -- Guest-count suggestion rules gain:
---   1. minimum_quantity — a floor so a suggestion never drops below a
+--   1. minimum_quantity - a floor so a suggestion never drops below a
 --      sensible baseline even for tiny guest counts (e.g. always suggest
 --      at least 1 tent regardless of ratio math).
---   2. buffer_quantity — a flat number of extra units always added on top
+--   2. buffer_quantity - a flat number of extra units always added on top
 --      of the ratio math (e.g. "+2 spare chairs"), for damage/breakage
 --      margin. Applied AFTER the ceil() rounding, so it's always a clean
 --      add-on, not folded into the rounding.
---   3. notes — free-text admin context (e.g. "matches our 8-seat rounds").
+--   3. notes - free-text admin context (e.g. "matches our 8-seat rounds").
 --
 -- Seasonal / peak pricing rules gain:
---   4. surcharge_type — 'percent' (existing behavior, % of item subtotal)
+--   4. surcharge_type - 'percent' (existing behavior, % of item subtotal)
 --      or 'flat' (a fixed peso amount regardless of subtotal size, useful
 --      for e.g. a flat "holiday rush fee").
---   5. surcharge_amount — the flat-peso value, used when surcharge_type =
+--   5. surcharge_amount - the flat-peso value, used when surcharge_type =
 --      'flat'. surcharge_percent is used when surcharge_type = 'percent'.
 --   6. When more than one active rule matches a date, the rule whose
 --      COMPUTED surcharge is largest for that booking's subtotal wins
---      (not just the highest percent) — enforced in code
+--      (not just the highest percent) - enforced in code
 --      (services/pricing.js), since comparing a flat amount against a
 --      percent requires knowing the subtotal first.
 --
@@ -874,19 +874,19 @@ ALTER TABLE bookings ADD COLUMN IF NOT EXISTS seasonal_surcharge_rule_name TEXT;
 -- not just a ratio calculator.
 --
 -- Adds ONE new optional column:
---   space_sqm_per_unit — how much floor space one unit of this item type
+--   space_sqm_per_unit - how much floor space one unit of this item type
 --   needs when set up (table + chairs + walking room around it, a tent's
---   footprint, etc). Optional/nullable — leave it blank for item types
+--   footprint, etc). Optional/nullable - leave it blank for item types
 --   where floor space isn't the limiting factor (linens, centerpieces,
 --   speakers...). When set, it powers two new things computed in
 --   services/capacity.js (no new tables needed for this part):
---     1. "80 guests needs about 62 sqm of setup space" — forward, from
+--     1. "80 guests needs about 62 sqm of setup space" - forward, from
 --        guest count to space required.
---     2. "This 100 sqm venue can comfortably fit about 130 guests" —
+--     2. "This 100 sqm venue can comfortably fit about 130 guests" -
 --        reverse, from available venue space to a guest ceiling.
 --
--- The other half of "complete data" — "how many guests can we ACTUALLY
--- serve right now given what's in stock" — needs no new column at all.
+-- The other half of "complete data" - "how many guests can we ACTUALLY
+-- serve right now given what's in stock" - needs no new column at all.
 -- It's computed live in services/capacity.js from inventory_units.status
 -- and (when a date is given) the existing check_item_availability()
 -- function from migration 001, so a rule's suggested quantity is always
@@ -912,17 +912,17 @@ END $$;
 -- Migration: post-booking change requests, review moderation, and damage
 -- charge waivers.
 --
--- Context: three admin-facing gaps closed together —
---   1. damage_reports.waived — admin can log a damage report/charge but
+-- Context: three admin-facing gaps closed together -
+--   1. damage_reports.waived - admin can log a damage report/charge but
 --      waive it as a goodwill gesture. The description/amount stays on
 --      record for history; `waived` (+ who/when) just marks it uncollected.
---   2. reviews.is_published / admin_response — lets admin unpublish a
+--   2. reviews.is_published / admin_response - lets admin unpublish a
 --      review from the public landing-page feed (GET /loyalty/reviews)
 --      without deleting it, and optionally post a public reply.
---   3. change_requests — a new queue for customers asking to modify an
+--   3. change_requests - a new queue for customers asking to modify an
 --      already-submitted booking (move date, add/remove items, change
 --      address, etc.). Deliberately free-text: admin reviews the request
---      and manually applies whatever's agreed, same as before — this just
+--      and manually applies whatever's agreed, same as before - this just
 --      gives it a queue, a status, and a record instead of living only in
 --      chat/SMS.
 --
@@ -955,7 +955,7 @@ CREATE TABLE IF NOT EXISTS change_requests (
 --
 -- Adds item_types.image_url so each rentable item (6ft table, 4ft table,
 -- monoblock chair, etc.) can show a real photo in the customer kiosk-style
--- catalog, instead of a generic icon. Nullable — items without a photo
+-- catalog, instead of a generic icon. Nullable - items without a photo
 -- fall back to the existing icon automatically, nothing breaks.
 --
 -- Run this once against your existing database:
@@ -971,7 +971,7 @@ ALTER TABLE item_types ADD COLUMN IF NOT EXISTS image_url TEXT;
 -- Run this once against your database:
 --   psql "$DATABASE_URL" -f db/migrations/013_set_default_catalog_photos.sql
 --
--- Safe to re-run any time — it only touches rows matching these names, and
+-- Safe to re-run any time - it only touches rows matching these names, and
 -- you can always overwrite a photo later from Admin Console → Inventory →
 -- Item Types → Upload photo, no SQL needed after this first time.
 
@@ -994,7 +994,7 @@ WHERE name ILIKE '%monoblock%chair%' OR name ILIKE '%chair%';
 -- This adds a proper gallery table so each item type can show several
 -- photos (a mix of clean product shots and real photos of your own
 -- stock) as a swipeable carousel in the catalog, without touching or
--- removing the existing single-photo column — it's still used as the
+-- removing the existing single-photo column - it's still used as the
 -- fallback/cover photo for anything that has no gallery rows yet.
 --
 -- Run this once against your existing database:
@@ -1015,10 +1015,10 @@ CREATE INDEX IF NOT EXISTS idx_item_type_photos_item_type_id
 -- existing cover photo from migration 013). The files themselves already
 -- live under public/uploads/item-photos/ in this project folder.
 --
--- Safe to re-run any time — it skips an item type if it already has
+-- Safe to re-run any time - it skips an item type if it already has
 -- gallery rows, so re-running won't create duplicates. To change photos
 -- later, just delete rows from item_type_photos (or add an admin UI for
--- it) — no need to touch this file again.
+-- it) - no need to touch this file again.
 
 INSERT INTO item_type_photos (item_type_id, image_url, sort_order)
 SELECT it.id, v.image_url, v.sort_order
@@ -1041,11 +1041,11 @@ WHERE NOT EXISTS (
 --
 -- Context: previously the only way to change a password was the logged-in
 -- PATCH /auth/password (needs the OLD password) or an admin manually
--- issuing a new one via PATCH /auth/users/:id — no path existed for an
+-- issuing a new one via PATCH /auth/users/:id - no path existed for an
 -- Owner/Delivery/Admin account that's actually locked out.
 --
 -- password_reset_tokens holds one row per requested reset. We store a
--- SHA-256 hash of the token (not the raw token) — the raw token only ever
+-- SHA-256 hash of the token (not the raw token) - the raw token only ever
 -- lives in the emailed link, so hashing it here means a DB dump alone
 -- can't be used to reset anyone's password. expires_at gives a short
 -- (30 min, set in application code) window; used_at is set the moment a
@@ -1073,8 +1073,8 @@ CREATE INDEX IF NOT EXISTS idx_password_reset_tokens_user ON password_reset_toke
 -- Migration 016: business registration / tax fields on business_settings.
 --
 -- These are purely informational fields an admin fills in once they've
--- registered with DTI/BIR. Nothing in the app *requires* them to be set —
--- the business can keep operating with them blank — but once
+-- registered with DTI/BIR. Nothing in the app *requires* them to be set -
+-- the business can keep operating with them blank - but once
 -- receipts_are_bir_registered is true, services/receipt.js switches the
 -- printed document from "Provisional Receipt" to "Official Receipt" and
 -- prints the TIN / ATP details on it. Until then, the document is
@@ -1096,7 +1096,7 @@ ALTER TABLE business_settings ADD COLUMN IF NOT EXISTS next_receipt_number INTEG
 -- the raw token only ever lives in the emailed link, tokens are single-use
 -- (used_at) and expire (24h, set in application code).
 --
--- Verification is NOT a login gate — a newly registered customer can still
+-- Verification is NOT a login gate - a newly registered customer can still
 -- log in and browse immediately. It IS checked before a booking can be
 -- created (see routes/bookings.js), since that's the point real contact
 -- info actually matters (booking confirmations, delivery coordination).
@@ -1122,12 +1122,12 @@ CREATE INDEX IF NOT EXISTS idx_email_verification_tokens_user ON email_verificat
 -- Migration 018: Customer-settable username / display name.
 --
 -- Adds customers.username: an optional, self-chosen display name shown
--- alongside (never instead of) the account's email — e.g. "Signed in as
+-- alongside (never instead of) the account's email - e.g. "Signed in as
 -- Randall (rj81james@gmail.com)" instead of just the raw email address.
 --
 -- Distinct from customers.name (their real/legal name given at signup,
 -- used on booking documents/receipts): username is purely cosmetic, for
--- how they're addressed in the UI, and can be blank — the frontend falls
+-- how they're addressed in the UI, and can be blank - the frontend falls
 -- back to `name`, then to the email, if no username is set.
 --
 -- Unique (case-insensitive) so two customers can't pick the same handle;

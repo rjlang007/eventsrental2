@@ -6,7 +6,7 @@ const { broadcast } = require('../services/notify');
 
 router.param('customerId', numericParamGuard('Customer id'));
 
-// GET /chat/:customerId — thread for one customer. Admin sees any thread;
+// GET /chat/:customerId - thread for one customer. Admin sees any thread;
 // a customer only sees their own.
 router.get('/:customerId', requireAuth, async (req, res) => {
   if (req.user.role === 'customer' && req.user.linked_customer_id !== Number(req.params.customerId)) {
@@ -17,7 +17,7 @@ router.get('/:customerId', requireAuth, async (req, res) => {
   }
 
   // Joined against users (via sender_user_id) so each bubble in the thread
-  // can show exactly who sent it — the admin's own avatar, or the specific
+  // can show exactly who sent it - the admin's own avatar, or the specific
   // admin/customer account's picture, not just a generic role icon.
   const { rows } = await pool.query(
     `SELECT m.*, u.profile_picture_url AS sender_profile_picture_url
@@ -30,7 +30,7 @@ router.get('/:customerId', requireAuth, async (req, res) => {
   res.json(rows);
 });
 
-// GET /chat — admin inbox: all threads with last message + unread count (Section M "Chat inbox")
+// GET /chat - admin inbox: all threads with last message + unread count (Section M "Chat inbox")
 router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
   const { rows } = await pool.query(
     `SELECT c.id AS customer_id, c.name AS customer_name,
@@ -45,7 +45,7 @@ router.get('/', requireAuth, requireRole('admin'), async (req, res) => {
   res.json(rows);
 });
 
-// POST /chat/:customerId — send a message; sanitized before rendering client-side,
+// POST /chat/:customerId - send a message; sanitized before rendering client-side,
 // but we also strip control characters here defensively (Section 6: XSS prevention
 // happens at render time, this just guards against garbage input).
 router.post('/:customerId', requireAuth, requireRole('admin', 'customer'), async (req, res) => {
@@ -62,7 +62,7 @@ router.post('/:customerId', requireAuth, requireRole('admin', 'customer'), async
   );
 
   // Re-fetch with the sender's current profile picture joined in, so the
-  // realtime broadcast and the HTTP response both carry it — same shape as
+  // realtime broadcast and the HTTP response both carry it - same shape as
   // GET /chat/:customerId above.
   const { rows: enriched } = await pool.query(
     `SELECT m.*, u.profile_picture_url AS sender_profile_picture_url
@@ -79,7 +79,7 @@ router.post('/:customerId', requireAuth, requireRole('admin', 'customer'), async
   res.status(201).json(payload);
 });
 
-// PATCH /chat/:customerId/read — mark a thread's messages as read
+// PATCH /chat/:customerId/read - mark a thread's messages as read
 router.patch('/:customerId/read', requireAuth, requireRole('admin', 'customer'), async (req, res) => {
   if (req.user.role === 'customer' && req.user.linked_customer_id !== Number(req.params.customerId)) {
     return res.status(403).json({ error: 'Forbidden' });

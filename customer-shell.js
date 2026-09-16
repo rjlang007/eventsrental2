@@ -1,5 +1,5 @@
 // ============================================================
-// Customer App — Dashboard Shell wiring
+// Customer App - Dashboard Shell wiring
 // Everything here is ADDITIVE on top of app.js: it never touches
 // booking/browsing/payment logic, it just gives the existing
 // views (browse/book/mybookings/account + the account dashboard's
@@ -24,7 +24,7 @@ function closeMobileNav() {
 }
 
 // ---------- Bottom tab bar (mobile) ----------
-// Pure proxy onto the sidebar buttons it mirrors — no separate routing
+// Pure proxy onto the sidebar buttons it mirrors - no separate routing
 // logic, so it can never drift out of sync with the drawer nav.
 
 const BOTTOM_TAB_MAP = {
@@ -125,13 +125,13 @@ window.syncAccountNavLabel = function syncAccountNavLabel() {
   const layoutBtn = document.getElementById('nav-layout');
   if (layoutBtn) layoutBtn.classList.remove('hidden');
 
-  // Guest mode: no one is signed in at all (not even to another portal) —
+  // Guest mode: no one is signed in at all (not even to another portal) -
   // show a bare landing page (marketing + login), no sidebar, no admin-
   // style topbar. The moment someone logs in, the full app shell appears.
   const isGuest = !state.user && !state.portalSession;
   cshellEl.classList.toggle('guest-mode', isGuest);
   // Mirrored onto <body> (not just #cshell) so style.css's page-level fixed
-  // elements — chat bubble, call button, toast stack, all outside #cshell —
+  // elements - chat bubble, call button, toast stack, all outside #cshell -
   // can offset themselves above the mobile bottom tab bar without needing
   // a CSS variable to cross a sibling boundary.
   document.body.classList.toggle('has-bottom-nav', !isGuest);
@@ -156,7 +156,7 @@ window.syncAccountNavLabel = function syncAccountNavLabel() {
   refreshNotifBadge();
 };
 
-// Apply once immediately — app.js already called the OLD version of this
+// Apply once immediately - app.js already called the OLD version of this
 // function during its own init (before this script ran), so the label/
 // sidebar-groups need a first pass with the patched logic too.
 window.syncAccountNavLabel();
@@ -183,7 +183,7 @@ async function goDashboardTab(tab, btnId, title) {
   const isCustomer = !!(state.user && state.user.role === 'customer');
   closeMobileNav();
   if (!isCustomer) {
-    // Not signed in — same guarded fallback the rest of the app uses
+    // Not signed in - same guarded fallback the rest of the app uses
     // (shows the login/register form) rather than a broken dashboard.
     setActiveSidebar('nav-account');
     const label = acctBtn.querySelector('.c-side-label');
@@ -227,7 +227,7 @@ document.getElementById('guest-login-btn').addEventListener('click', async () =>
 document.getElementById('nav-logout').addEventListener('click', async () => {
   try {
     await api('/auth/logout', { method: 'POST', body: { refreshToken: state.refreshToken } });
-  } catch { /* best-effort — clear the local session either way */ }
+  } catch { /* best-effort - clear the local session either way */ }
   clearSession();
   setActiveSidebar('nav-browse');
   setActiveBottomTab('nav-browse');

@@ -1,10 +1,10 @@
-// Event Layout Designer — save/load endpoints for the customer-facing 2D
+// Event Layout Designer - save/load endpoints for the customer-facing 2D
 // floor-plan tool (public/layout-designer.html + layout-designer.js).
 //
 // Each saved design is one row: a JSONB blob holding the venue dimensions
 // and every item the customer placed (tables, chairs, tents, etc.) plus
 // their position/rotation/size. There's no server-side validation of the
-// *shape* of layout_data beyond "it's an object" — this is a planning
+// *shape* of layout_data beyond "it's an object" - this is a planning
 // sketch, not something that drives inventory or pricing, so we stay
 // permissive and let the client own the schema.
 const express = require('express');
@@ -17,7 +17,7 @@ router.param('bookingId', numericParamGuard('Booking id'));
 
 // A delivery_staff account may only ever see a layout attached to a job
 // it's actually assigned to (same principle as routes/bookings.js and
-// routes/damage.js) — never any customer's floor plan by guessing an id.
+// routes/damage.js) - never any customer's floor plan by guessing an id.
 async function isStaffAssignedToBooking(bookingId, staffId) {
   const { rows } = await pool.query(
     'SELECT 1 FROM booking_staff WHERE booking_id = $1 AND staff_id = $2',
@@ -27,7 +27,7 @@ async function isStaffAssignedToBooking(bookingId, staffId) {
 }
 
 const MAX_NAME_LENGTH = 120;
-// Generous but bounded — a few hundred items with notes/labels is still
+// Generous but bounded - a few hundred items with notes/labels is still
 // well under this, while an accidental infinite-loop client bug can't
 // balloon a single row without limit.
 const MAX_LAYOUT_BYTES = 2 * 1024 * 1024; // 2MB
@@ -52,7 +52,7 @@ function validateLayoutPayload(body) {
   return null;
 }
 
-// POST /layouts — create a new saved layout for the signed-in customer.
+// POST /layouts - create a new saved layout for the signed-in customer.
 router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
   const customer_id = req.user.linked_customer_id;
   if (!customer_id) return res.status(400).json({ error: 'No customer profile linked to this account' });
@@ -78,7 +78,7 @@ router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// GET /layouts — customers see their own saved layouts (newest first);
+// GET /layouts - customers see their own saved layouts (newest first);
 // admins can list any customer's via ?customer_id=.
 router.get('/', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
   const params = [];
@@ -95,7 +95,7 @@ router.get('/', requireAuth, requireRole('customer', 'admin'), async (req, res) 
     where = `WHERE el.customer_id = $${params.length}`;
   }
 
-  // Summary list only (id/name/dates/booking) — not the full layout_data
+  // Summary list only (id/name/dates/booking) - not the full layout_data
   // blob, so the "My Layouts" list loads fast even with many saved designs.
   const { rows } = await pool.query(
     `SELECT el.id, el.name, el.booking_id, el.created_at, el.updated_at,
@@ -108,7 +108,7 @@ router.get('/', requireAuth, requireRole('customer', 'admin'), async (req, res) 
   res.json(rows);
 });
 
-// GET /layouts/booking/:bookingId — every layout the customer attached to
+// GET /layouts/booking/:bookingId - every layout the customer attached to
 // a given booking. Lets staff pull up "what did the customer plan?" from
 // the job itself instead of needing a layout id. Read-only by convention
 // (the setup/delivery crew reference it, they don't edit a customer's plan).
@@ -131,25 +131,25 @@ router.get('/booking/:bookingId', requireAuth, requireRole('customer', 'admin', 
   res.json(rows);
 });
 
-// GET /layouts/:id — fetch one full layout (with its layout_data).
+// GET /layouts/:id - fetch one full layout (with its layout_data).
 // delivery_staff gets read-only access, and only for a layout attached to
-// a job they're actually assigned to — never any customer's by guessing.
+// a job they're actually assigned to - never any customer's by guessing.
 router.get('/:id', requireAuth, requireRole('customer', 'admin', 'delivery_staff'), async (req, res) => {
   const { rows } = await pool.query('SELECT * FROM event_layouts WHERE id = $1', [req.params.id]);
   const layout = rows[0];
   if (!layout) return res.status(404).json({ error: 'Layout not found' });
   if (req.user.role === 'customer' && layout.customer_id !== req.user.linked_customer_id) {
-    return res.status(403).json({ error: 'Forbidden — not your layout' });
+    return res.status(403).json({ error: 'Forbidden - not your layout' });
   }
   if (req.user.role === 'delivery_staff') {
     if (!layout.booking_id || !(await isStaffAssignedToBooking(layout.booking_id, req.user.linked_staff_id))) {
-      return res.status(403).json({ error: 'Forbidden — not your job' });
+      return res.status(403).json({ error: 'Forbidden - not your job' });
     }
   }
   res.json(layout);
 });
 
-// PUT /layouts/:id — save changes (rename, edit the floor plan, attach/
+// PUT /layouts/:id - save changes (rename, edit the floor plan, attach/
 // detach a booking). Customer must own it; admin can edit any (e.g. to
 // tidy up on a customer's behalf over the phone).
 router.put('/:id', requireAuth, requireRole('customer', 'admin'), async (req, res) => {
@@ -157,7 +157,7 @@ router.put('/:id', requireAuth, requireRole('customer', 'admin'), async (req, re
   const layout = rows[0];
   if (!layout) return res.status(404).json({ error: 'Layout not found' });
   if (req.user.role === 'customer' && layout.customer_id !== req.user.linked_customer_id) {
-    return res.status(403).json({ error: 'Forbidden — not your layout' });
+    return res.status(403).json({ error: 'Forbidden - not your layout' });
   }
 
   const validationError = validateLayoutPayload(req.body);
@@ -189,7 +189,7 @@ router.delete('/:id', requireAuth, requireRole('customer', 'admin'), async (req,
   const layout = rows[0];
   if (!layout) return res.status(404).json({ error: 'Layout not found' });
   if (req.user.role === 'customer' && layout.customer_id !== req.user.linked_customer_id) {
-    return res.status(403).json({ error: 'Forbidden — not your layout' });
+    return res.status(403).json({ error: 'Forbidden - not your layout' });
   }
   await pool.query('DELETE FROM event_layouts WHERE id = $1', [req.params.id]);
   res.status(204).end();

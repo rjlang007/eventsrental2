@@ -1,11 +1,11 @@
 // ============================================================
-// Delivery Staff Portal — Master Prompt Section M "Delivery Staff" sitemap:
-//   1. Today's Jobs — list, sorted by time
-//   2. Job Detail — address + map, items to bring, customer contact,
+// Delivery Staff Portal - Master Prompt Section M "Delivery Staff" sitemap:
+//   1. Today's Jobs - list, sorted by time
+//   2. Job Detail - address + map, items to bring, customer contact,
 //      pay for this job, status buttons, ID-held/returned checkboxes
-//   3. My Schedule — upcoming assigned jobs
-//   4. My Payouts — completed jobs and amounts paid/pending
-//   5. Profile — contact info, password
+//   3. My Schedule - upcoming assigned jobs
+//   4. My Payouts - completed jobs and amounts paid/pending
+//   5. Profile - contact info, password
 // Mobile-first, vanilla JS, own localStorage keys (delivery_*) so a
 // staff session never collides with an admin/owner/customer session
 // open in another tab.
@@ -89,11 +89,11 @@ function esc(s) {
   return d.innerHTML;
 }
 function money(n) {
-  if (n == null) return '—';
+  if (n == null) return '-';
   return `₱${Number(n).toLocaleString('en-PH', { maximumFractionDigits: 2 })}`;
 }
 function fmtDate(d) {
-  if (!d) return '—';
+  if (!d) return '-';
   return new Date(d).toLocaleDateString('en-PH', { weekday: 'short', month: 'short', day: 'numeric' });
 }
 function fmtTime(t) {
@@ -152,7 +152,7 @@ function myStaffId() {
 }
 
 // Sort by planned route stop order first (set by the admin's Delivery
-// Routes optimizer — see routes/staff.js POST /staff/route/save), falling
+// Routes optimizer - see routes/staff.js POST /staff/route/save), falling
 // back to start_time for anyone whose route hasn't been planned yet, so
 // nothing silently reorders/disappears just because a route wasn't set.
 function sortByRoute(jobs) {
@@ -192,9 +192,9 @@ async function viewToday(root) {
         ? jobs
             .map(
               (j) => `<div class="job-card" data-booking="${j.booking_id}">
-          <div class="jc-time">${fmtTime(j.start_time) || '—'}</div>
+          <div class="jc-time">${fmtTime(j.start_time) || '-'}</div>
           <div class="jc-main">
-            <div class="jc-title">${esc(j.job_type)} — ${esc(j.customer_name)}</div>
+            <div class="jc-title">${esc(j.job_type)} - ${esc(j.customer_name)}</div>
             <div class="jc-sub">${esc(j.delivery_address || 'No address on file')}</div>
             ${stopBadge(j.route_sequence)}
           </div>
@@ -213,8 +213,8 @@ async function viewToday(root) {
 }
 
 // ============================================================
-// STOPS — where + who to deliver to, all upcoming stops at a glance.
-// Plain address list, no map and no GPS/live location of any kind — each
+// STOPS - where + who to deliver to, all upcoming stops at a glance.
+// Plain address list, no map and no GPS/live location of any kind - each
 // stop shows the delivery address as typed by the customer, plus a
 // "Directions" link that opens Google Maps with that address as the
 // destination search (Google does its own geocoding there; we don't plot
@@ -226,7 +226,7 @@ async function viewMap(root) {
   const schedule = await getSchedule(true);
   const today = todayISO();
 
-  // Only delivery-fulfillment jobs have a physical stop — pickup jobs mean
+  // Only delivery-fulfillment jobs have a physical stop - pickup jobs mean
   // the customer comes to the shop, so there's nothing to list here.
   // Only upcoming, not-yet-completed jobs, so this doesn't clutter with
   // finished stops.
@@ -238,7 +238,7 @@ async function viewMap(root) {
 
   root.innerHTML = `
     <h1>Delivery Stops</h1>
-    <p class="muted" style="margin-bottom:14px;">Where and who to deliver to — upcoming stops only.</p>
+    <p class="muted" style="margin-bottom:14px;">Where and who to deliver to - upcoming stops only.</p>
     ${
       !deliveryJobs.length
         ? `<div class="empty">No upcoming delivery stops. (Pickup jobs don't appear here; check "Today" or "Schedule" for those.)</div>`
@@ -248,7 +248,7 @@ async function viewMap(root) {
               return `<div class="job-card" data-booking="${j.booking_id}">
                 <div class="jc-time">${fmtDate(j.event_date)}${j.start_time ? ' · ' + esc(fmtTime(j.start_time)) : ''}</div>
                 <div class="jc-main">
-                  <div class="jc-title">${esc(j.job_type)} — ${esc(j.customer_name)}</div>
+                  <div class="jc-title">${esc(j.job_type)} - ${esc(j.customer_name)}</div>
                   <div class="jc-sub">${esc(j.delivery_address || 'No address on file')}</div>
                   ${stopBadge(j.route_sequence)}
                   ${j.delivery_address ? `<a href="${directionsUrl}" target="_blank" rel="noopener" class="map-directions-link" onclick="event.stopPropagation()">Directions</a>` : ''}
@@ -301,14 +301,14 @@ async function viewJobDetail(root, params) {
 
   root.innerHTML = `
     <button class="back-link" id="back-btn">&#8249; Back</button>
-    <h1>${esc(job.job_type)} — Booking #${booking.id}</h1>
-    <p class="muted" style="margin-bottom:12px;">${fmtDate(booking.event_date)} · ${fmtTime(job.start_time)}${job.end_time ? '–' + fmtTime(job.end_time) : ''}</p>
+    <h1>${esc(job.job_type)} - Booking #${booking.id}</h1>
+    <p class="muted" style="margin-bottom:12px;">${fmtDate(booking.event_date)} · ${fmtTime(job.start_time)}${job.end_time ? '-' + fmtTime(job.end_time) : ''}</p>
 
     <div class="panel">
       <div class="kv"><div class="k">Status</div><div class="v">${jobBadge(job.job_status)}</div></div>
       <div class="kv"><div class="k">Your pay</div><div class="v money good">${money(job.pay_amount)}</div></div>
       <div class="kv"><div class="k">Customer</div><div class="v">${esc(booking.customer_name)}</div></div>
-      <div class="kv"><div class="k">Contact</div><div class="v">${esc(booking.contact_number || '—')}</div></div>
+      <div class="kv"><div class="k">Contact</div><div class="v">${esc(booking.contact_number || '-')}</div></div>
     </div>
 
     <div class="panel">
@@ -333,7 +333,7 @@ async function viewJobDetail(root, params) {
 
     <div class="panel">
       <h3>Count items (QR scan)</h3>
-      <p class="hint">Scan each unit's printed QR tag — a barcode scanner or phone QR app types the code + Enter automatically, no photo needed.</p>
+      <p class="hint">Scan each unit's printed QR tag - a barcode scanner or phone QR app types the code + Enter automatically, no photo needed.</p>
       <label>Direction</label>
       <select id="scan-direction">
         <option value="out" ${['delivery', 'setup'].includes(job.job_type) ? 'selected' : ''}>Loading out (leaving warehouse)</option>
@@ -345,7 +345,7 @@ async function viewJobDetail(root, params) {
 
     <div class="panel">
       <h3>Job status</h3>
-      <p class="hint">Update as you go — the admin sees this live.</p>
+      <p class="hint">Update as you go - the admin sees this live.</p>
       <label>Proof photo (optional)</label>
       <input type="file" id="proof-photo" accept="image/*" capture="environment" />
       <div class="btn-grid single" style="margin-top:12px;">
@@ -367,7 +367,7 @@ async function viewJobDetail(root, params) {
 
     <div class="panel">
       <h3>ID collateral</h3>
-      <p class="hint">Physical ID only — never a photo of the ID itself.</p>
+      <p class="hint">Physical ID only - never a photo of the ID itself.</p>
       <div class="kv"><div class="k">Currently held</div><div class="v">${booking.id_held ? badge(booking.id_held, 'held-yes') : badge('none yet', 'held-no')}</div></div>
       <div class="kv"><div class="k">Returned</div><div class="v">${badge(booking.id_returned ? 'yes' : 'not yet', booking.id_returned ? 'held-yes' : 'held-no')}</div></div>
       <label>Type of ID held (e.g. Driver's License)</label>
@@ -452,8 +452,8 @@ async function viewJobDetail(root, params) {
         const next = advanceBtn.dataset.next;
         await api(`/staff/jobs/${bookingId}/${staffId}/status`, { method: 'PATCH', body: { job_status: next, proof_photo_url } });
         if (next === 'completed') {
-          // Section 5D: completing a job doesn't complete the booking itself —
-          // that's a separate admin/staff action on the booking as a whole —
+          // Section 5D: completing a job doesn't complete the booking itself -
+          // that's a separate admin/staff action on the booking as a whole -
           // but if every assigned job on this booking is done, nudge status forward.
           toast('Job marked complete.', 'ok');
         } else {
@@ -529,9 +529,9 @@ async function viewSchedule(root) {
           ${jobs
             .map(
               (j) => `<div class="job-card" data-booking="${j.booking_id}">
-              <div class="jc-time">${fmtTime(j.start_time) || '—'}</div>
+              <div class="jc-time">${fmtTime(j.start_time) || '-'}</div>
               <div class="jc-main">
-                <div class="jc-title">${esc(j.job_type)} — ${esc(j.customer_name)}</div>
+                <div class="jc-title">${esc(j.job_type)} - ${esc(j.customer_name)}</div>
                 <div class="jc-sub">${esc(j.delivery_address || 'No address on file')}</div>
                 ${stopBadge(j.route_sequence)}
               </div>
@@ -561,7 +561,7 @@ async function viewPayouts(root) {
   const rows = await api(`/staff/${myStaffId()}/payouts`);
 
   // Note: booking_staff has no dedicated payout_status column (unlike owner
-  // earnings, which does) — "paid" here is inferred from job_status ===
+  // earnings, which does) - "paid" here is inferred from job_status ===
   // 'completed' as the closest available signal. Flag to admin if a real
   // payout_status field is wanted later.
   const earned = rows.filter((r) => r.job_status === 'completed').reduce((s, r) => s + Number(r.pay_amount || 0), 0);
@@ -582,7 +582,7 @@ async function viewPayouts(root) {
                 (r) => `<div class="job-card" style="cursor:default;">
             <div class="jc-time">${fmtDate(r.event_date)}</div>
             <div class="jc-main">
-              <div class="jc-title">Booking #${r.booking_id} — ${esc(r.job_type)}</div>
+              <div class="jc-title">Booking #${r.booking_id} - ${esc(r.job_type)}</div>
               <div class="jc-sub">${jobBadge(r.job_status)}</div>
             </div>
             <div class="money good">${money(r.pay_amount)}</div>
@@ -690,7 +690,7 @@ function showApp() {
   appShell.classList.remove('hidden');
   navigate('today');
 }
-// This page no longer has its own login form — Delivery Crew accounts log
+// This page no longer has its own login form - Delivery Crew accounts log
 // in at the shared /staff-login page. Anything that used to call
 // showLogin() here (no session, session expired, logged out) now sends
 // the browser there instead.
@@ -725,7 +725,7 @@ document.getElementById('logout-btn').addEventListener('click', async () => {
 });
 
 // ---------- Auto-logout after inactivity ----------
-// Longer than admin/owner — this portal runs on delivery crew phones out in
+// Longer than admin/owner - this portal runs on delivery crew phones out in
 // the field, where the screen naturally goes untouched between stops
 // without anyone actually walking away from a shared desktop.
 
@@ -738,7 +738,7 @@ startIdleLogout({
   timeoutMs: 45 * 60 * 1000,
   warnBeforeMs: 60 * 1000,
   isActive: () => !!state.accessToken,
-  onWarn: () => toast("You'll be logged out in a minute due to inactivity — tap anywhere to stay signed in.", ''),
+  onWarn: () => toast("You'll be logged out in a minute due to inactivity - tap anywhere to stay signed in.", ''),
   onTimeout: logoutDueToInactivity,
 });
 

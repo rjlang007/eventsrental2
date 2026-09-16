@@ -1,4 +1,4 @@
--- Phase 1b migration — admin-editable service fee % + stored explanations
+-- Phase 1b migration - admin-editable service fee % + stored explanations
 -- Run this AFTER phase1_migration.sql. Safe to re-run.
 
 ALTER TABLE business_settings ADD COLUMN IF NOT EXISTS service_fee_percent NUMERIC DEFAULT 20;

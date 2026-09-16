@@ -1,5 +1,5 @@
 // ============================================================
-// Admin Console — Section M "Admin" sitemap, wired against the existing
+// Admin Console - Section M "Admin" sitemap, wired against the existing
 // API. Vanilla JS, no build step, matches the pattern already used in
 // public/app.js. Distinct localStorage keys so an admin session never
 // collides with a customer session open in another tab.
@@ -62,7 +62,7 @@ async function openQuotationDocument(payload) {
     const blob = new Blob([html], { type: 'text/html' });
     const win = window.open(URL.createObjectURL(blob), '_blank');
     // Same CSP issue as the customer-facing version of this function in
-    // public/app.js — see the comment there. Wiring the click handler from
+    // public/app.js - see the comment there. Wiring the click handler from
     // this opener script (rather than from inside the blob document) is
     // what actually makes the button work.
     if (win) {
@@ -77,7 +77,7 @@ async function openQuotationDocument(payload) {
 
 // Builds a quotation-breakdown object (same shape calculateQuotation()
 // returns) directly from an already-saved booking's own stored numbers,
-// instead of recalculating against current rates — a receipt for a past
+// instead of recalculating against current rates - a receipt for a past
 // booking should show what was actually charged.
 function breakdownFromBooking(b) {
   const items = (b.items || []).map((i) => ({
@@ -134,7 +134,7 @@ async function api(path, opts = {}) {
   if (!res.ok) {
     if (res.status === 401) {
       clearSession();
-      showLogin('Your session expired — please log in again.');
+      showLogin('Your session expired - please log in again.');
     }
     const err = await res.json().catch(() => ({ error: res.statusText }));
     throw new Error(err.error || 'Request failed');
@@ -167,7 +167,7 @@ function esc(s) {
 }
 
 // Renders a profile picture <img>, or a circular initials placeholder when
-// no picture has been uploaded — same pattern as the customer site's
+// no picture has been uploaded - same pattern as the customer site's
 // avatarHtml() in app.js, used in the sidebar, Accounts table, and chat.
 function avatarHtml(url, name, size = '') {
   const cls = `avatar${size ? ` avatar-${size}` : ''}`;
@@ -176,12 +176,12 @@ function avatarHtml(url, name, size = '') {
   return `<div class="${cls}">${esc(initial)}</div>`;
 }
 function money(n) {
-  if (n == null) return '—';
+  if (n == null) return '-';
   const num = Number(n);
   return `₱${num.toLocaleString('en-PH', { maximumFractionDigits: 2 })}`;
 }
 function fmtDate(d) {
-  if (!d) return '—';
+  if (!d) return '-';
   return new Date(d).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' });
 }
 function todayISO() {
@@ -359,7 +359,7 @@ async function viewDashboard(root) {
     <div class="grid-2">
       <div class="panel">
         <h3>Awaiting your review</h3>
-        <p class="hint">Nothing here confirms itself — every one of these needs an approve or reject.</p>
+        <p class="hint">Nothing here confirms itself - every one of these needs an approve or reject.</p>
         ${pending.length ? pending.slice(0, 6).map((b) => `
           <div class="manifest-line" style="cursor:pointer" data-open-booking="${b.id}">
             <span class="label">#${b.id} · ${esc(b.customer_name)} · ${fmtDate(b.event_date)}</span>
@@ -392,8 +392,8 @@ async function viewDashboard(root) {
       <h3>Shop location <a class="jump" data-jump="location" style="float:right;">edit →</a></h3>
       <p class="hint">Center point every delivery quote is measured from.</p>
       ${businessSettings?.business_lat != null
-        ? `<div class="empty">Shop address on file: <strong>${escapeHtml(businessSettings.business_address || `${Number(businessSettings.business_lat).toFixed(5)}, ${Number(businessSettings.business_lng).toFixed(5)}`)}</strong> — delivery radius ${Number(businessSettings.max_delivery_radius_km) || 20}km.</div>`
-        : `<div class="empty">No shop location set yet — <a class="jump" data-jump="location">set it up under Shop Location</a>.</div>`}
+        ? `<div class="empty">Shop address on file: <strong>${escapeHtml(businessSettings.business_address || `${Number(businessSettings.business_lat).toFixed(5)}, ${Number(businessSettings.business_lng).toFixed(5)}`)}</strong> - delivery radius ${Number(businessSettings.max_delivery_radius_km) || 20}km.</div>`
+        : `<div class="empty">No shop location set yet - <a class="jump" data-jump="location">set it up under Shop Location</a>.</div>`}
     </div>
   `;
 
@@ -512,7 +512,7 @@ async function openBookingDrawer(id) {
   const [booking, staffList, businessSettings, damageReports, qrCodes] = await Promise.all([
     api(`/bookings/${id}`), getStaffList(), api('/settings/business'),
     api(`/damage-reports?booking_id=${id}`).catch(() => []),
-    // Active QR codes only — same list the "confirm with payment details"
+    // Active QR codes only - same list the "confirm with payment details"
     // step (PATCH /:id/review) validates payment_qr_code_id against.
     api('/settings/payment-qr-codes').catch(() => []),
   ]);
@@ -573,7 +573,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
       ` : ''}
     </div>` : '';
 
-  // "Call customer" checklist — only relevant before a booking has been
+  // "Call customer" checklist - only relevant before a booking has been
   // decided on (matches the window PATCH /:id/call-confirmation accepts).
   const callSection = (b.status === 'inquiry' || b.status === 'pending_review') ? `
     <h3 style="font-size:14px;">Call customer</h3>
@@ -583,8 +583,8 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     </div>
     ${b.call_confirmed_at
       ? `<p class="hint">✅ Called ${fmtDate(b.call_confirmed_at)}</p>`
-      : `<p class="hint weather-flag-warning">⚠️ Not called yet — confirm order details before approving.</p>`}
-    <label>Notes (what was discussed/negotiated — optional)</label>
+      : `<p class="hint weather-flag-warning">⚠️ Not called yet - confirm order details before approving.</p>`}
+    <label>Notes (what was discussed/negotiated - optional)</label>
     <textarea id="call-notes-input" placeholder="e.g. confirmed guest count, wants delivery by 2pm">${esc(b.call_notes || '')}</textarea>
     <div class="action-row"><button class="btn" id="mark-called-btn">Mark as called</button></div>
     <hr class="divider" />` : '';
@@ -609,7 +609,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     <hr class="divider" />` : '';
 
   // Rejecting requires a reason (PATCH /:id/reject 400s without one, and
-  // it's a fresh, customer-facing note per rejection — not the internal
+  // it's a fresh, customer-facing note per rejection - not the internal
   // "review notes" field above, which stays untouched by this). The
   // button starts disabled and only enables once something's typed, so
   // there's no way to fire off a blank/whitespace-only rejection from the
@@ -627,12 +627,12 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
     // Approving is now also the "confirm with payment details" step: admin
     // picks the QR code to show the customer and (for delivery bookings)
     // finalizes the delivery fee. total_due is recomputed server-side from
-    // the booking's own subtotal/labor_fee — this form never sends a total.
+    // the booking's own subtotal/labor_fee - this form never sends a total.
     // The server hard-requires call_confirmed_at before an approve
     // decision, so the button stays disabled until a call is logged.
     const qrOptions = qrCodes.length
-      ? qrCodes.map((q) => `<option value="${q.id}">${esc(q.provider)}${q.account_name ? ` — ${esc(q.account_name)}` : ''}</option>`).join('')
-      : '<option value="">No active QR codes — add one under Settings first</option>';
+      ? qrCodes.map((q) => `<option value="${q.id}">${esc(q.provider)}${q.account_name ? ` - ${esc(q.account_name)}` : ''}</option>`).join('')
+      : '<option value="">No active QR codes - add one under Settings first</option>';
     actions = `
       ${callSection}${safetySection}
       <label>Review notes (internal only)</label>
@@ -658,7 +658,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
           <input type="number" id="confirm-delivery-fee" min="0" step="0.01" value="${b.delivery_fee ?? ''}" placeholder="e.g. 500" />
         </div>` : ''}
       </div>
-      <p class="hint">Item subtotal ${money(b.subtotal)}${b.fulfillment_method === 'delivery' ? ' + delivery fee' : ''}${Number(b.labor_fee) > 0 ? ` + labor fee ${money(b.labor_fee)}` : ''} — total due is recalculated by the server when you approve.</p>
+      <p class="hint">Item subtotal ${money(b.subtotal)}${b.fulfillment_method === 'delivery' ? ' + delivery fee' : ''}${Number(b.labor_fee) > 0 ? ` + labor fee ${money(b.labor_fee)}` : ''} - total due is recalculated by the server when you approve.</p>
       ${!b.call_confirmed_at || (b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe') ? `
       <div class="call-warning weather-flag-warning" id="approve-call-warning" style="margin:8px 0;">
         ⚠️ ${!b.call_confirmed_at ? 'Log a confirmation call' : ''}${!b.call_confirmed_at && b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe' ? ' and ' : ''}${b.fulfillment_method === 'delivery' && b.delivery_safety_status !== 'safe' ? 'mark the delivery location safe' : ''} before approval.
@@ -693,7 +693,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
         <button class="btn good" id="mark-completed-btn">Mark completed (materials returned)</button>
         <button class="btn danger" id="mark-cancelled-btn">Cancel booking</button>
       </div>
-      <p class="hint" style="margin-top:-4px;">Only mark this once the tables/chairs are physically back — this is what frees the units for other customers' dates. Until you do, the calendar keeps showing them as unavailable, even past the original rental date.</p>
+      <p class="hint" style="margin-top:-4px;">Only mark this once the tables/chairs are physically back - this is what frees the units for other customers' dates. Until you do, the calendar keeps showing them as unavailable, even past the original rental date.</p>
       <hr class="divider" />
       <h3 style="font-size:14px;">ID collateral</h3>
       <div class="kv"><span class="k">Held</span><span class="v">${b.id_held ? esc(b.id_held) : 'Not recorded'}</span></div>
@@ -711,16 +711,16 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
         <div><label>Charge ₱</label><input type="number" id="damage-charge" min="0" /></div>
         <button class="btn danger small" id="log-damage-btn">Log</button>
       </div>
-      <label class="terms-check" style="margin-top:6px;"><input type="checkbox" id="damage-waived" /> Waive this charge (courtesy — no charge to customer)</label>`;
+      <label class="terms-check" style="margin-top:6px;"><input type="checkbox" id="damage-waived" /> Waive this charge (courtesy - no charge to customer)</label>`;
   } else if (b.status === 'completed') {
     const windowHours = businessSettings?.damage_report_window_hours;
     const alreadyClosed = !!b.damage_window_closed_at;
     actions = `
-      <p class="hint" style="margin-top:14px;">Earnings for this booking have been split — see the Earnings tab for each owner's share.</p>
+      <p class="hint" style="margin-top:14px;">Earnings for this booking have been split - see the Earnings tab for each owner's share.</p>
       <hr class="divider" />
       <h3 style="font-size:14px;">Damage-report window</h3>
       ${alreadyClosed
-        ? `<p class="hint">Closed ${fmtDate(b.damage_window_closed_at)} — no damage report was filed, this booking is settled.</p>`
+        ? `<p class="hint">Closed ${fmtDate(b.damage_window_closed_at)} - no damage report was filed, this booking is settled.</p>`
         : `<p class="hint">Open. Auto-closes ${windowHours ? `${windowHours}h` : ''} after completion if no damage report is filed by then (checked hourly).</p>
            <div class="action-row"><button class="btn small" id="close-damage-window-btn">Close now (no damage found)</button></div>`}
       <hr class="divider" />
@@ -731,7 +731,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
         <div><label>Charge ₱</label><input type="number" id="damage-charge" min="0" /></div>
         <button class="btn danger small" id="log-damage-btn" ${alreadyClosed ? 'disabled title="Window already closed"' : ''}>Log</button>
       </div>
-      <label class="terms-check" style="margin-top:6px;"><input type="checkbox" id="damage-waived" ${alreadyClosed ? 'disabled' : ''} /> Waive this charge (courtesy — no charge to customer)</label>`;
+      <label class="terms-check" style="margin-top:6px;"><input type="checkbox" id="damage-waived" ${alreadyClosed ? 'disabled' : ''} /> Waive this charge (courtesy - no charge to customer)</label>`;
   }
 
   openDrawer(`
@@ -740,14 +740,14 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
 
     <div class="kv">
       <span class="k">Customer</span><span class="v">${esc(b.customer_name)}</span>
-      <span class="k">Contact</span><span class="v">${esc(b.contact_number || '—')}</span>
-      <span class="k">Address</span><span class="v">${esc(b.delivery_address || b.customer_address || '—')}</span>
+      <span class="k">Contact</span><span class="v">${esc(b.contact_number || '-')}</span>
+      <span class="k">Address</span><span class="v">${esc(b.delivery_address || b.customer_address || '-')}</span>
       <span class="k">Payment</span><span class="v">${esc(b.payment_status)} ${b.payment_method ? `(${esc(b.payment_method)})` : ''}</span>
       <span class="k">Deposit paid</span><span class="v money">${money(b.deposit_paid)}</span>
       <span class="k">Damage deposit</span><span class="v money">${money(b.damage_deposit)}</span>
       ${Number(b.seasonal_surcharge_amount) > 0 ? `<span class="k">Seasonal surcharge</span><span class="v money">${money(b.seasonal_surcharge_amount)} (${b.seasonal_surcharge_percent}%)</span>` : ''}
       <span class="k">Total due</span><span class="v money">${money(b.total_due)}</span>
-      ${b.payment_qr_provider ? `<span class="k">Payment QR shown to customer</span><span class="v">${esc(b.payment_qr_provider)}${b.payment_qr_account_name ? ` — ${esc(b.payment_qr_account_name)}` : ''}</span>` : ''}
+      ${b.payment_qr_provider ? `<span class="k">Payment QR shown to customer</span><span class="v">${esc(b.payment_qr_provider)}${b.payment_qr_account_name ? ` - ${esc(b.payment_qr_account_name)}` : ''}</span>` : ''}
       ${b.proof_of_payment_url ? `<span class="k">Payment proof</span><span class="v"><a href="/payments/file/${esc(b.proof_of_payment_url)}" target="_blank">view file</a></span>` : ''}
       ${b.review_notes ? `<span class="k">Review notes</span><span class="v">${esc(b.review_notes)}</span>` : ''}
       ${b.rejection_note ? `<span class="k">Rejection reason (customer sees this)</span><span class="v">${esc(b.rejection_note)}</span>` : ''}
@@ -866,7 +866,7 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
   document.getElementById('reject-payment-btn')?.addEventListener('click', () => verifyPayment(b.id, 'reject'));
   document.getElementById('record-refund-btn')?.addEventListener('click', () => recordRefund(b.id));
 
-  // Weather advisory (new feature) — helps admin decide on tent add-ons,
+  // Weather advisory (new feature) - helps admin decide on tent add-ons,
   // crew prep, etc. while reviewing/managing a booking.
   (async () => {
     const note = document.getElementById('booking-weather-note');
@@ -879,16 +879,16 @@ function renderBookingDrawer(b, staffList, businessSettings = {}, damageReports 
       const flags = forecast.advisory
         .filter((a) => a.level !== 'ok')
         .map((a) => `<div class="weather-flag weather-flag-${a.level}">${esc(a.message)}</div>`).join('');
-      note.innerHTML = `<div class="weather-card"><strong>${esc(f.condition)}</strong> — ${f.temp_min_c}°–${f.temp_max_c}°C, rain ${f.rain_chance_percent}%, wind gusts ${f.wind_gust_kmh} km/h${flags}</div>`;
+      note.innerHTML = `<div class="weather-card"><strong>${esc(f.condition)}</strong> - ${f.temp_min_c}°-${f.temp_max_c}°C, rain ${f.rain_chance_percent}%, wind gusts ${f.wind_gust_kmh} km/h${flags}</div>`;
     } catch { /* non-fatal */ }
   })();
 
   // The call-confirmation gate is now enforced server-side (PATCH
-  // /:id/review 409s an approve without call_confirmed_at) — the button is
+  // /:id/review 409s an approve without call_confirmed_at) - the button is
   // simply disabled client-side to match (see the pending_review block
   // above), no separate "approve anyway" override needed.
   document.getElementById('approve-btn')?.addEventListener('click', () => reviewBooking(b.id, 'approve'));
-  // Reject button stays disabled until a non-blank reason is typed —
+  // Reject button stays disabled until a non-blank reason is typed -
   // mirrors the 400 PATCH /:id/reject already enforces server-side, so
   // there's no path (fast click, whitespace, etc.) to a blank rejection.
   const rejectReasonInput = document.getElementById('reject-reason');
@@ -931,7 +931,7 @@ async function markCallConfirmed(id) {
   const notes = document.getElementById('call-notes-input')?.value || null;
   try {
     await api(`/bookings/${id}/call-confirmation`, { method: 'PATCH', body: { notes } });
-    toast(`Booking #${id} — call logged.`, 'ok');
+    toast(`Booking #${id} - call logged.`, 'ok');
     invalidateBookings();
     // Refresh the drawer in place (rather than closing it) so the admin can
     // go straight on to Approve/Reject with the warning now cleared.
@@ -944,7 +944,7 @@ async function reviewBooking(id, decision) {
   const body = { decision, review_notes };
 
   if (decision === 'approve') {
-    // "Confirm with payment details" — see PATCH /:id/review in
+    // "Confirm with payment details" - see PATCH /:id/review in
     // routes/bookings.js, which validates these and recomputes total_due
     // server-side rather than trusting anything sent here.
     body.payment_method = document.getElementById('confirm-payment-method')?.value;
@@ -1006,7 +1006,7 @@ async function recordRefund(bookingId) {
 }
 
 async function rejectBooking(id, reason) {
-  if (!reason) return; // button should already be disabled in this case — belt and suspenders
+  if (!reason) return; // button should already be disabled in this case - belt and suspenders
   try {
     await api(`/bookings/${id}/reject`, { method: 'PATCH', body: { reason } });
     toast(`Booking #${id} rejected.`, 'ok');
@@ -1043,7 +1043,7 @@ async function markIdCollateral(bookingId, returned) {
   } catch (err) { toast(err.message, 'err'); }
 }
 async function closeDamageWindow(bookingId) {
-  if (!confirm('Close the damage-report window for this booking now? This marks it settled — no further damage report will be expected.')) return;
+  if (!confirm('Close the damage-report window for this booking now? This marks it settled - no further damage report will be expected.')) return;
   try {
     await api(`/bookings/${bookingId}/close-damage-window`, { method: 'PATCH' });
     toast('Damage-report window closed.', 'ok');
@@ -1076,7 +1076,7 @@ async function logDamage(bookingId) {
 function damageReportRow(r) {
   return `
     <div class="manifest-line" data-damage-id="${r.id}">
-      <span class="label">${esc(r.description || '(no description)')}${r.charge_amount ? ` — ${money(r.charge_amount)}` : ''}</span>
+      <span class="label">${esc(r.description || '(no description)')}${r.charge_amount ? ` - ${money(r.charge_amount)}` : ''}</span>
       <span class="figure">
         ${r.waived ? badge('Waived', 'risk-none') : badge('Charged', 'risk-watch')}
         ${!r.waived && r.charge_amount ? `<button class="btn small waive-damage-btn" data-id="${r.id}">Waive</button>` : ''}
@@ -1123,7 +1123,7 @@ async function renderItemTypes(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Item types &amp; pricing</h3>
-      <p class="hint">Every rate and cost here is editable any time — changes apply to future bookings immediately. Disabling a type hides it from the customer catalog and blocks new bookings against it, without touching existing inventory or booking history. A photo here is what customers see in the ordering catalog — add one so items are easy to recognize, like a kiosk menu.</p>
+      <p class="hint">Every rate and cost here is editable any time - changes apply to future bookings immediately. Disabling a type hides it from the customer catalog and blocks new bookings against it, without touching existing inventory or booking history. A photo here is what customers see in the ordering catalog - add one so items are easy to recognize, like a kiosk menu.</p>
       ${table(['Photo', 'Name', 'Rate / event', 'Unit cost', 'Status', ''], types, (it) => `
         <tr data-id="${it.id}">
           <td>
@@ -1174,7 +1174,7 @@ async function renderItemTypes(root) {
       const formData = new FormData();
       formData.append('image', file);
       try {
-        // Bypass the shared api() helper — it always JSON-stringifies the
+        // Bypass the shared api() helper - it always JSON-stringifies the
         // body, which can't carry a file (same approach as the payment QR
         // uploader above).
         const res = await fetch(`/inventory/item-types/${id}/photo`, {
@@ -1278,7 +1278,7 @@ async function renderBatches(root) {
 }
 
 async function renderUnits(root) {
-  // 'needs_cleaning' covers a unit returned dirty but not damaged — it
+  // 'needs_cleaning' covers a unit returned dirty but not damaged - it
   // shouldn't go back to 'available' until cleaned, but doesn't belong in
   // 'maintenance' (structural repair) or 'damaged' (needs a damage report).
   const statusOptions = ['available', 'rented', 'needs_cleaning', 'maintenance', 'damaged', 'retired'];
@@ -1330,14 +1330,14 @@ async function renderUnits(root) {
 }
 
 async function openUnitHistory(unitId, unitCode) {
-  openDrawer(`<h2>History — ${esc(unitCode)}</h2><div id="unit-history-body"><div class="empty">Loading…</div></div>`);
+  openDrawer(`<h2>History - ${esc(unitCode)}</h2><div id="unit-history-body"><div class="empty">Loading…</div></div>`);
   try {
     const history = await api(`/inventory/units/${unitId}/history`);
     document.getElementById('unit-history-body').innerHTML = history.length
       ? history.map((h) => `
           <div class="manifest-line" style="flex-direction:column; align-items:flex-start;">
             <span class="label">${esc(h.old_status || '(new)')} → <strong>${esc(h.new_status)}</strong></span>
-            <span class="hint">${fmtDate(h.changed_at)} · ${esc(h.changed_by_email || 'unknown')}${h.notes ? ` — ${esc(h.notes)}` : ''}</span>
+            <span class="hint">${fmtDate(h.changed_at)} · ${esc(h.changed_by_email || 'unknown')}${h.notes ? ` - ${esc(h.notes)}` : ''}</span>
           </div>`).join('')
       : `<div class="empty">No status changes recorded yet.</div>`;
   } catch (err) {
@@ -1345,7 +1345,7 @@ async function openUnitHistory(unitId, unitCode) {
   }
 }
 
-// Printable QR label for a unit — scan the code with any cheap USB/Bluetooth
+// Printable QR label for a unit - scan the code with any cheap USB/Bluetooth
 // barcode-scanner "keyboard wedge" (types the code + Enter, no camera/app
 // needed) to quickly find a unit by code at pickup/return.
 function openUnitLabel(unitCode) {
@@ -1391,8 +1391,8 @@ async function viewCustomers(root, params = {}) {
       ['Name', 'Contact', 'Address', 'Verified', 'Risk', 'Loyalty'],
       rows,
       (c) => `<tr data-id="${c.id}">
-        <td>${esc(c.username || c.name)}</td><td>${esc(c.contact_number || '—')}</td>
-        <td>${esc(c.address || '—')}</td>
+        <td>${esc(c.username || c.name)}</td><td>${esc(c.contact_number || '-')}</td>
+        <td>${esc(c.address || '-')}</td>
         <td>${c.email_verified ? '<span class="verified-badge">✓ Verified</span>' : '<span class="muted">Not verified</span>'}</td>
         <td>${riskBadge(c.risk_flag)}</td><td class="mono">${c.loyalty_count}</td>
       </tr>`
@@ -1420,9 +1420,9 @@ async function openCustomerDrawer(id) {
     <h2>${esc(customer.name)}${customer.email_verified ? ' <span class="verified-badge">✓ Verified</span>' : ''}</h2>
     <div class="sub">Customer #${customer.id}${customer.username ? ` · @${esc(customer.username)}` : ''}</div>
     <div class="kv">
-      <span class="k">Contact</span><span class="v">${esc(customer.contact_number || '—')}</span>
-      <span class="k">Email</span><span class="v">${esc(customer.email || '—')} ${customer.email_verified ? '<span class="verified-badge">✓ Verified</span>' : '<span class="muted">(not verified)</span>'}</span>
-      <span class="k">Address</span><span class="v">${esc(customer.address || '—')}</span>
+      <span class="k">Contact</span><span class="v">${esc(customer.contact_number || '-')}</span>
+      <span class="k">Email</span><span class="v">${esc(customer.email || '-')} ${customer.email_verified ? '<span class="verified-badge">✓ Verified</span>' : '<span class="muted">(not verified)</span>'}</span>
+      <span class="k">Address</span><span class="v">${esc(customer.address || '-')}</span>
       <span class="k">Loyalty count</span><span class="v">${customer.loyalty_count}</span>
     </div>
     <hr class="divider" />
@@ -1473,7 +1473,7 @@ async function viewStaff(root) {
       <h3>Delivery &amp; setup staff</h3>
       ${table(['Name', 'Contact', 'Rate/job', ''], staff, (s) => `
         <tr data-id="${s.id}">
-          <td>${esc(s.name)}</td><td>${esc(s.contact_number || '—')}</td>
+          <td>${esc(s.name)}</td><td>${esc(s.contact_number || '-')}</td>
           <td><input type="number" class="edit-rate" value="${s.rate_per_job ?? ''}" style="width:100px;" /></td>
           <td><button class="btn small save-staff-btn">Save</button> <button class="btn small view-schedule-btn">Schedule</button></td>
         </tr>`)}
@@ -1524,7 +1524,7 @@ async function openStaffDrawer(id) {
   ]);
   const pendingTotal = payouts.filter((p) => p.job_status !== 'completed').reduce((s, p) => s + Number(p.pay_amount || 0), 0);
   openDrawer(`
-    <h2>Staff #${id} — schedule &amp; payouts</h2>
+    <h2>Staff #${id} - schedule &amp; payouts</h2>
     <h3 style="font-size:14px;">Upcoming schedule</h3>
     ${schedule.length ? schedule.map((s) => `
       <div class="manifest-line">
@@ -1551,13 +1551,13 @@ async function viewEarnings(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Owners &amp; investment %</h3>
-      <p class="hint">Each active owner's share of the profit pool, in proportion to how much capital they invested. Active owners' investment % should sum to 100% — if they don't, a warning banner shows below. The managing admin also collects the management fee (set under Business Settings) on top of their own investment share. Removing an owner (toggle off) keeps their past earnings history intact but excludes them from every booking split from that point on — add a new owner any time a new shareholder/investor comes in, and the split reshapes automatically on the next completed booking.</p>
+      <p class="hint">Each active owner's share of the profit pool, in proportion to how much capital they invested. Active owners' investment % should sum to 100% - if they don't, a warning banner shows below. The managing admin also collects the management fee (set under Business Settings) on top of their own investment share. Removing an owner (toggle off) keeps their past earnings history intact but excludes them from every booking split from that point on - add a new owner any time a new shareholder/investor comes in, and the split reshapes automatically on the next completed booking.</p>
       <div id="investment-total-warning"></div>
       ${table(['Owner', 'Status', 'Runs business?', 'Investment %', ''], owners, (o) => `
         <tr data-id="${o.id}" class="${o.is_active === false ? 'row-inactive' : ''}">
           <td>${esc(o.name)}</td>
           <td>${o.is_active === false ? badge('Removed', 'status-rejected') : badge('Active', 'status-confirmed')}</td>
-          <td>${o.runs_business ? 'Yes — collects management fee' : '—'}</td>
+          <td>${o.runs_business ? 'Yes - collects management fee' : '-'}</td>
           <td><input type="number" class="edit-cut" value="${o.investment_percent}" min="0" max="100" step="0.01" style="width:90px;" ${o.is_active === false ? 'disabled' : ''} /></td>
           <td>
             <button class="btn small save-cut-btn" ${o.is_active === false ? 'disabled' : ''}>Save</button>
@@ -1567,7 +1567,7 @@ async function viewEarnings(root) {
     </div>
     <div class="panel">
       <h3>Add a new owner / investor</h3>
-      <p class="hint">Adding a new co-owner here changes the split for every booking completed from now on — existing owners keep their same investment % unless you adjust them too, so remember to rebalance everyone's % back to a 100% total.</p>
+      <p class="hint">Adding a new co-owner here changes the split for every booking completed from now on - existing owners keep their same investment % unless you adjust them too, so remember to rebalance everyone's % back to a 100% total.</p>
       <div class="inline-form">
         <div><label>Name</label><input type="text" id="new-owner-name" placeholder="e.g. Sister" /></div>
         <div><label>Investment %</label><input type="number" id="new-owner-pct" min="0" max="100" step="0.01" value="0" /></div>
@@ -1601,7 +1601,7 @@ async function viewEarnings(root) {
     btn.addEventListener('click', async () => {
       const isCurrentlyActive = !tr.classList.contains('row-inactive');
       const action = isCurrentlyActive ? 'remove' : 'reactivate';
-      if (isCurrentlyActive && !confirm(`Remove this owner from future earnings splits? Their past earnings history stays intact — you can reactivate them any time.`)) return;
+      if (isCurrentlyActive && !confirm(`Remove this owner from future earnings splits? Their past earnings history stays intact - you can reactivate them any time.`)) return;
       try {
         await api(`/owners/${tr.dataset.id}/status`, { method: 'PATCH', body: { is_active: !isCurrentlyActive } });
         state.cache.owners = null;
@@ -1715,7 +1715,7 @@ async function loadOwnerEarnings(ownerId) {
   body.innerHTML = `
     <div class="grid-3" style="margin-bottom:16px;">
       <div class="panel" style="margin-bottom:0;"><div class="hint">Total net earned</div><div class="money good" style="font-size:20px;">${money(data.totals.total_net)}</div></div>
-      <div class="panel" style="margin-bottom:0;"><div class="hint">— investment share / — personal fee income</div><div style="font-size:16px;">${money(data.totals.total_investment_share)} / ${money(data.totals.total_personal_fee_income)}</div></div>
+      <div class="panel" style="margin-bottom:0;"><div class="hint">- investment share / - personal fee income</div><div style="font-size:16px;">${money(data.totals.total_investment_share)} / ${money(data.totals.total_personal_fee_income)}</div></div>
       <div class="panel" style="margin-bottom:0;"><div class="hint">Pending payout</div><div class="money" style="font-size:20px;">${money(data.totals.pending_payout)}</div></div>
     </div>
     <div class="action-row" style="margin-bottom:12px;">
@@ -1730,8 +1730,8 @@ async function loadOwnerEarnings(ownerId) {
         <td>${t.entry_type === 'personal_fee_income' ? 'Late/cleaning fee' : 'Investment share'}</td>
         <td>${fmtDate(t.event_date)}</td>
         <td class="money">${money(t.order_gross)}</td><td class="money">${money(t.operational_cost)}</td>
-        <td class="money">${Number(t.management_fee_amount) > 0 ? money(t.management_fee_amount) : '—'}</td>
-        <td>${t.investment_percent_used != null ? esc(t.investment_percent_used) + '%' : '—'}</td>
+        <td class="money">${Number(t.management_fee_amount) > 0 ? money(t.management_fee_amount) : '-'}</td>
+        <td>${t.investment_percent_used != null ? esc(t.investment_percent_used) + '%' : '-'}</td>
         <td class="money">${money(t.investment_share_amount)}</td>
         <td class="money good">${money(t.net_amount)}</td>
         <td>${payoutBadge(t.payout_status)} ${t.payout_status === 'pending' ? `<button class="btn small mark-paid-btn">Mark paid</button>` : ''}</td>
@@ -1794,7 +1794,7 @@ async function viewExpenses(root) {
       rows,
       (e) => `<tr class="no-hover">
         <td>${fmtDate(e.expense_date)}</td><td>${esc(e.category)}</td>
-        <td>${esc(e.description || '—')}</td><td class="money">${money(e.amount)}</td>
+        <td>${esc(e.description || '-')}</td><td class="money">${money(e.amount)}</td>
       </tr>`
     );
   }
@@ -1840,7 +1840,7 @@ async function viewAuditLog(root) {
   `;
 
   function renderAuditDetails(details) {
-    if (!details) return '—';
+    if (!details) return '-';
     try {
       const parsed = JSON.parse(details);
       const compact = typeof parsed === 'string' ? parsed : JSON.stringify(parsed);
@@ -1874,8 +1874,8 @@ async function viewAuditLog(root) {
         <tr class="no-hover">
           <td>${fmtDate(a.created_at)}</td>
           <td>${esc(a.user_email || `#${a.user_id ?? 'system'}`)}</td>
-          <td>${esc(a.action || '—')}</td>
-          <td>${esc(a.target_table || '—')}${a.target_id != null ? ` #${a.target_id}` : ''}</td>
+          <td>${esc(a.action || '-')}</td>
+          <td>${esc(a.target_table || '-')}${a.target_id != null ? ` #${a.target_id}` : ''}</td>
           <td>${esc(renderAuditDetails(a.details))}</td>
         </tr>`
     );
@@ -1958,7 +1958,7 @@ async function viewReports(root) {
         <div class="kv">
           <span class="k">One-time customers</span><span class="v">${retention.one_time_customers ?? 0}</span>
           <span class="k">Repeat customers</span><span class="v">${retention.repeat_customers ?? 0}</span>
-          <span class="k">Avg. completed bookings</span><span class="v">${retention.avg_completed_bookings ?? '—'}</span>
+          <span class="k">Avg. completed bookings</span><span class="v">${retention.avg_completed_bookings ?? '-'}</span>
         </div>
       </div>
     </div>
@@ -1972,7 +1972,7 @@ async function viewReports(root) {
     </div>
     <div class="panel">
       <h3>Item utilization (last ${utilization.period_days} days)</h3>
-      <p class="hint">Booked unit-days ÷ (units owned × days in range) — a type sitting near 100% could use another batch; one sitting near 0% is dead capital. Uses the same days_rented/quantity data as billing, nothing recomputed.</p>
+      <p class="hint">Booked unit-days ÷ (units owned × days in range) - a type sitting near 100% could use another batch; one sitting near 0% is dead capital. Uses the same days_rented/quantity data as billing, nothing recomputed.</p>
       ${table(['Item', 'Units owned', 'Bookings', 'Utilization'], utilization.items, (i) => `
         <tr class="no-hover">
           <td>${esc(i.name)}</td>
@@ -1989,7 +1989,7 @@ async function viewReports(root) {
     </div>
     <div class="panel">
       <h3>Profit per event</h3>
-      <p class="hint">Revenue minus that job's operational cost (delivery/labor/fuel/maintenance/travel) for each completed booking — the shared profit pool before the management fee / investment split. Sorted worst-margin-first so jobs worth a second look surface at the top.</p>
+      <p class="hint">Revenue minus that job's operational cost (delivery/labor/fuel/maintenance/travel) for each completed booking - the shared profit pool before the management fee / investment split. Sorted worst-margin-first so jobs worth a second look surface at the top.</p>
       ${table(['Event date', 'Customer', 'Revenue', 'Cost', 'Profit', 'Margin'], profitByEvent, (p) => `
         <tr class="no-hover">
           <td>${fmtDate(p.event_date)}</td>
@@ -1997,7 +1997,7 @@ async function viewReports(root) {
           <td class="money">${money(p.revenue)}</td>
           <td class="money">${money(p.operational_cost)}</td>
           <td class="money ${Number(p.profit) >= 0 ? 'good' : 'bad'}">${money(p.profit)}</td>
-          <td>${p.margin_percent != null ? p.margin_percent + '%' : '—'}</td>
+          <td>${p.margin_percent != null ? p.margin_percent + '%' : '-'}</td>
         </tr>`)}
     </div>
     <div class="panel">
@@ -2012,12 +2012,12 @@ async function viewReports(root) {
           </select>
         </div>
       </div>
-      <p class="hint">Past customers who haven't come back in a while — worth a "we miss you" message.</p>
+      <p class="hint">Past customers who haven't come back in a while - worth a "we miss you" message.</p>
       <div id="winback-table">
         ${table(['Customer', 'Contact', 'Last booking', 'Total bookings', ''], winBack.customers, (c) => `
           <tr class="no-hover">
             <td>${esc(c.name)}</td>
-            <td>${esc(c.contact_number || c.email || '—')}</td>
+            <td>${esc(c.contact_number || c.email || '-')}</td>
             <td>${fmtDate(c.last_booking_date)}</td>
             <td>${c.total_bookings}</td>
             <td>${c.contact_number ? `<a class="btn small" href="sms:${esc(c.contact_number)}">Text</a>` : (c.email ? `<a class="btn small" href="mailto:${esc(c.email)}">Email</a>` : '')}</td>
@@ -2036,7 +2036,7 @@ async function viewReports(root) {
       (c) => `
         <tr class="no-hover">
           <td>${esc(c.name)}</td>
-          <td>${esc(c.contact_number || c.email || '—')}</td>
+          <td>${esc(c.contact_number || c.email || '-')}</td>
           <td>${fmtDate(c.last_booking_date)}</td>
           <td>${c.total_bookings}</td>
           <td>${c.contact_number ? `<a class="btn small" href="sms:${esc(c.contact_number)}">Text</a>` : (c.email ? `<a class="btn small" href="mailto:${esc(c.email)}">Email</a>` : '')}</td>
@@ -2117,8 +2117,8 @@ async function viewGovernance(root) {
           <tr class="no-hover">
             <td>${fmtDate(a.created_at)}</td>
             <td>${esc(a.user_email || `#${a.user_id ?? 'system'}`)}</td>
-            <td>${esc(a.action || '—')}</td>
-            <td>${esc(a.target_table || '—')}${a.target_id != null ? ` #${a.target_id}` : ''}</td>
+            <td>${esc(a.action || '-')}</td>
+            <td>${esc(a.target_table || '-')}${a.target_id != null ? ` #${a.target_id}` : ''}</td>
           </tr>`
       ) : '<div class="empty">No activity yet.</div>'}
     </div>
@@ -2163,7 +2163,7 @@ async function viewWaitlist(root) {
       <button class="tab" data-status="">All</button>
     </div>
     <div class="panel">
-      <p class="hint">Customers waiting for more stock to free up on a given date. Checked automatically every 15 minutes against live availability — no need to notify anyone by hand.</p>
+      <p class="hint">Customers waiting for more stock to free up on a given date. Checked automatically every 15 minutes against live availability - no need to notify anyone by hand.</p>
       <div id="waitlist-table"><div class="empty">Loading…</div></div>
     </div>
   `;
@@ -2270,7 +2270,7 @@ async function sendChatReply() {
 
 // Each of these used to be a tab buried inside one big "Settings" page.
 // They're now standalone sidebar modules (see admin.html + the VIEWS/
-// TITLES maps below) — viewSettings itself is now just "Terms &
+// TITLES maps below) - viewSettings itself is now just "Terms &
 // Deposits", the one section that's genuinely generic business config
 // rather than its own rule engine.
 async function viewSettings(root) { await renderBusinessSettings(root); }
@@ -2284,7 +2284,7 @@ async function viewPaymentQr(root) { await renderPaymentQr(root); }
 
 // ---------- Payment QR (Phase 2, item #7) ----------
 // Static personal/business GCash/Maya QR images shown on quotations/
-// receipts. NOT a PayMongo/live-payment integration — payment confirmation
+// receipts. NOT a PayMongo/live-payment integration - payment confirmation
 // still happens the existing way (customer submits proof, admin reviews
 // and marks the booking paid by hand).
 async function renderPaymentQr(root) {
@@ -2292,7 +2292,7 @@ async function renderPaymentQr(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Static payment QR codes</h3>
-      <p class="hint">Upload a screenshot of your own GCash/Maya (or other) QR code — this is just a static image shown on quotations and receipts so customers know where to send payment. There's no live PayMongo/API integration; you still confirm each payment by hand from the proof the customer sends, same as today.</p>
+      <p class="hint">Upload a screenshot of your own GCash/Maya (or other) QR code - this is just a static image shown on quotations and receipts so customers know where to send payment. There's no live PayMongo/API integration; you still confirm each payment by hand from the proof the customer sends, same as today.</p>
       ${codes.length ? `
       <div class="qr-admin-grid">
         ${codes.map((c) => `
@@ -2362,7 +2362,7 @@ async function renderPaymentQr(root) {
     formData.append('image', file);
 
     try {
-      // Bypass the shared api() helper here — it always JSON-stringifies
+      // Bypass the shared api() helper here - it always JSON-stringifies
       // the body, which can't carry a file. Same auth/refresh handling
       // isn't critical for this rarely-used admin upload button, so a
       // direct fetch (auth header only) keeps this simple.
@@ -2392,7 +2392,7 @@ async function renderPaymentQr(root) {
 }
 
 // Two date ranges [aStart,aEnd] and [bStart,bEnd] overlap iff aStart <= bEnd
-// AND bStart <= aEnd. Used purely for the client-side "overlaps" hint —
+// AND bStart <= aEnd. Used purely for the client-side "overlaps" hint -
 // the server always resolves overlaps at quote/booking time regardless.
 function datesOverlap(aStart, aEnd, bStart, bEnd) {
   return new Date(aStart) <= new Date(bEnd) && new Date(bStart) <= new Date(aEnd);
@@ -2406,16 +2406,16 @@ async function renderSeasonalPricing(root, editingId = null) {
   root.innerHTML = `
     <div class="panel">
       <h3>Seasonal / peak pricing surcharges</h3>
-      <p class="hint">A surcharge added on top of the item rental subtotal (not add-ons or delivery) for any booking whose event date falls inside the range — e.g. wedding season or the Christmas/New Year rush. A rule can be a <strong>%</strong> of the subtotal or a <strong>flat peso fee</strong>. If a date falls inside more than one active range, only the rule with the larger computed amount applies for that booking — not stacked. Changing or deactivating a rule never affects bookings already made under it.</p>
+      <p class="hint">A surcharge added on top of the item rental subtotal (not add-ons or delivery) for any booking whose event date falls inside the range - e.g. wedding season or the Christmas/New Year rush. A rule can be a <strong>%</strong> of the subtotal or a <strong>flat peso fee</strong>. If a date falls inside more than one active range, only the rule with the larger computed amount applies for that booking - not stacked. Changing or deactivating a rule never affects bookings already made under it.</p>
       ${table(['Name', 'Dates', 'Surcharge', 'Status', 'Overlaps', ''], rules, (r) => {
         const overlapping = rules.filter((o) => o.id !== r.id && o.is_active && r.is_active && datesOverlap(r.start_date, r.end_date, o.start_date, o.end_date));
         return `
         <tr data-id="${r.id}" class="${editingId === r.id ? 'row-highlight' : ''}">
           <td>${esc(r.name)}</td>
-          <td>${fmtDate(r.start_date)} – ${fmtDate(r.end_date)}</td>
+          <td>${fmtDate(r.start_date)} - ${fmtDate(r.end_date)}</td>
           <td>${r.surcharge_type === 'flat' ? money(r.surcharge_amount) + ' flat' : r.surcharge_percent + '%'}</td>
           <td>${badge(r.is_active ? 'active' : 'inactive', r.is_active ? 'risk-none' : 'risk-blocked')}</td>
-          <td>${overlapping.length ? `<span class="hint" title="${overlapping.map((o) => esc(o.name)).join(', ')}">${overlapping.length} rule${overlapping.length > 1 ? 's' : ''}</span>` : '<span class="hint">—</span>'}</td>
+          <td>${overlapping.length ? `<span class="hint" title="${overlapping.map((o) => esc(o.name)).join(', ')}">${overlapping.length} rule${overlapping.length > 1 ? 's' : ''}</span>` : '<span class="hint">-</span>'}</td>
           <td>
             <button class="btn small edit-seasonal-btn">Edit</button>
             <button class="btn small toggle-seasonal-btn" data-active="${r.is_active}">${r.is_active ? 'Deactivate' : 'Activate'}</button>
@@ -2423,7 +2423,7 @@ async function renderSeasonalPricing(root, editingId = null) {
           </td>
         </tr>`;
       })}
-      ${rules.length === 0 ? '<div class="empty">No seasonal pricing rules yet — add one below.</div>' : ''}
+      ${rules.length === 0 ? '<div class="empty">No seasonal pricing rules yet - add one below.</div>' : ''}
       <div class="inline-form" style="margin-top:14px; flex-wrap:wrap;">
         <div><label>Name</label><input type="text" id="season-name" placeholder="e.g. Wedding Season" value="${editingRule ? esc(editingRule.name) : ''}" /></div>
         <div><label>Start date</label><input type="date" id="season-start" value="${editingRule ? editingRule.start_date.slice(0, 10) : ''}" /></div>
@@ -2532,7 +2532,7 @@ async function renderSeasonalPricing(root, editingId = null) {
 
 async function viewBlackoutDates(root) { await renderBlackoutDates(root); }
 
-// Business-wide "we're closed" date ranges — separate from per-item stock
+// Business-wide "we're closed" date ranges - separate from per-item stock
 // availability. Modeled directly on renderSeasonalPricing above (same
 // date-range + is_active CRUD shape), minus the surcharge-type fields.
 async function renderBlackoutDates(root, editingId = null) {
@@ -2542,15 +2542,15 @@ async function renderBlackoutDates(root, editingId = null) {
   root.innerHTML = `
     <div class="panel">
       <h3>Blackout dates</h3>
-      <p class="hint">Dates closed to new bookings altogether — warehouse moves, company holidays, fleet maintenance, etc. This blocks customer self-service booking entirely for the range, regardless of item stock; admins can still book a customer in manually if they want to make an exception. Deactivating a rule keeps its date range on file (handy for a closure that repeats every year) without deleting it.</p>
+      <p class="hint">Dates closed to new bookings altogether - warehouse moves, company holidays, fleet maintenance, etc. This blocks customer self-service booking entirely for the range, regardless of item stock; admins can still book a customer in manually if they want to make an exception. Deactivating a rule keeps its date range on file (handy for a closure that repeats every year) without deleting it.</p>
       ${table(['Reason', 'Dates', 'Status', 'Overlaps', ''], dates, (r) => {
         const overlapping = dates.filter((o) => o.id !== r.id && o.is_active && r.is_active && datesOverlap(r.start_date, r.end_date, o.start_date, o.end_date));
         return `
         <tr data-id="${r.id}" class="${editingId === r.id ? 'row-highlight' : ''}">
           <td>${esc(r.reason)}</td>
-          <td>${fmtDate(r.start_date)} – ${fmtDate(r.end_date)}</td>
+          <td>${fmtDate(r.start_date)} - ${fmtDate(r.end_date)}</td>
           <td>${badge(r.is_active ? 'active' : 'inactive', r.is_active ? 'risk-none' : 'risk-blocked')}</td>
-          <td>${overlapping.length ? `<span class="hint" title="${overlapping.map((o) => esc(o.reason)).join(', ')}">${overlapping.length} range${overlapping.length > 1 ? 's' : ''}</span>` : '<span class="hint">—</span>'}</td>
+          <td>${overlapping.length ? `<span class="hint" title="${overlapping.map((o) => esc(o.reason)).join(', ')}">${overlapping.length} range${overlapping.length > 1 ? 's' : ''}</span>` : '<span class="hint">-</span>'}</td>
           <td>
             <button class="btn small edit-blackout-btn">Edit</button>
             <button class="btn small toggle-blackout-btn" data-active="${r.is_active}">${r.is_active ? 'Deactivate' : 'Activate'}</button>
@@ -2558,7 +2558,7 @@ async function renderBlackoutDates(root, editingId = null) {
           </td>
         </tr>`;
       })}
-      ${dates.length === 0 ? '<div class="empty">No blackout dates yet — add one below.</div>' : ''}
+      ${dates.length === 0 ? '<div class="empty">No blackout dates yet - add one below.</div>' : ''}
       <div class="inline-form" style="margin-top:14px; flex-wrap:wrap;">
         <div><label>Reason</label><input type="text" id="blackout-reason" placeholder="e.g. Warehouse inventory count" value="${editingRule ? esc(editingRule.reason) : ''}" /></div>
         <div><label>Start date</label><input type="date" id="blackout-start" value="${editingRule ? editingRule.start_date.slice(0, 10) : ''}" /></div>
@@ -2620,7 +2620,7 @@ async function renderGuestCountRules(root, editingId = null) {
   const editingRule = editingId ? rules.find((r) => r.id === editingId) : null;
   const usedItemTypeIds = new Set(rules.map((r) => r.item_type_id));
   // When adding a new rule, only offer item types that don't already have
-  // one — POST is an upsert-by-item_type_id, so picking an already-ruled
+  // one - POST is an upsert-by-item_type_id, so picking an already-ruled
   // type from this dropdown would silently overwrite it. Editing a rule
   // still uses PATCH by id, so that flow is unaffected.
   const availableItemTypes = editingRule ? itemTypes : itemTypes.filter((it) => !usedItemTypeIds.has(it.id));
@@ -2629,21 +2629,21 @@ async function renderGuestCountRules(root, editingId = null) {
   root.innerHTML = `
     <div class="panel">
       <h3>Guest-count suggestion rules</h3>
-      <p class="hint">For each item type, set how many units to suggest per guest (e.g. 0.125 = 1 unit per 8 guests, 1 = 1 unit per guest). <strong>Minimum</strong> is a floor so tiny guest counts never suggest zero. <strong>Buffer</strong> is extra units always added on top (spares for breakage). <strong>Space/unit</strong> is optional footprint (sqm) for items that take up floor space (tables, tents) — set it to unlock space-planning below. These power the "how many do I need?" suggester on the customer booking form.</p>
+      <p class="hint">For each item type, set how many units to suggest per guest (e.g. 0.125 = 1 unit per 8 guests, 1 = 1 unit per guest). <strong>Minimum</strong> is a floor so tiny guest counts never suggest zero. <strong>Buffer</strong> is extra units always added on top (spares for breakage). <strong>Space/unit</strong> is optional footprint (sqm) for items that take up floor space (tables, tents) - set it to unlock space-planning below. These power the "how many do I need?" suggester on the customer booking form.</p>
       ${table(['Item type', 'Units/guest', 'Minimum', 'Buffer', 'Space/unit (sqm)', 'Notes', ''], rules, (r) => `
         <tr data-id="${r.id}" class="${editingId === r.id ? 'row-highlight' : ''}">
           <td>${esc(r.item_type_name)}</td>
           <td>${r.ratio_per_guest}</td>
           <td>${r.minimum_quantity || 0}</td>
           <td>${r.buffer_quantity || 0}</td>
-          <td>${r.space_sqm_per_unit != null ? r.space_sqm_per_unit : '<span class="hint">—</span>'}</td>
-          <td class="hint">${esc(r.notes || '—')}</td>
+          <td>${r.space_sqm_per_unit != null ? r.space_sqm_per_unit : '<span class="hint">-</span>'}</td>
+          <td class="hint">${esc(r.notes || '-')}</td>
           <td>
             <button class="btn small edit-rule-btn">Edit</button>
             <button class="btn small delete-rule-btn">&times;</button>
           </td>
         </tr>`)}
-      ${rules.length === 0 ? '<div class="empty">No guest-count rules yet — add one below.</div>' : ''}
+      ${rules.length === 0 ? '<div class="empty">No guest-count rules yet - add one below.</div>' : ''}
       <div class="inline-form" style="margin-top:14px; flex-wrap:wrap;">
         <div><label>Item type</label>
           <select id="rule-item-type" ${editingRule ? 'disabled' : ''}>
@@ -2662,10 +2662,10 @@ async function renderGuestCountRules(root, editingId = null) {
 
     <div class="panel">
       <h3>Test a guest count</h3>
-      <p class="hint">See exactly what the customer booking form would suggest — including whether you actually have enough stock, and how much setup space it needs — without leaving this page.</p>
+      <p class="hint">See exactly what the customer booking form would suggest - including whether you actually have enough stock, and how much setup space it needs - without leaving this page.</p>
       <div class="inline-form" style="flex-wrap:wrap;">
         <div><label>Guest count</label><input type="number" id="test-guest-count" min="1" step="1" placeholder="e.g. 80" /></div>
-        <div><label>Event date (optional — checks real stock)</label><input type="date" id="test-guest-date" /></div>
+        <div><label>Event date (optional - checks real stock)</label><input type="date" id="test-guest-date" /></div>
         <div><label>Venue size, sqm (optional)</label><input type="number" id="test-venue-sqm" min="1" step="1" placeholder="e.g. 100" /></div>
         <button class="btn" id="test-guest-count-btn" style="align-self:flex-end;">Preview suggestions</button>
       </div>
@@ -2674,7 +2674,7 @@ async function renderGuestCountRules(root, editingId = null) {
 
     <div class="panel">
       <h3>How many guests can we serve right now?</h3>
-      <p class="hint">The real ceiling — computed from what's actually in stock (not damaged/retired), not just ratio math. Add an event date to check what's still free that specific day instead of your total fleet.</p>
+      <p class="hint">The real ceiling - computed from what's actually in stock (not damaged/retired), not just ratio math. Add an event date to check what's still free that specific day instead of your total fleet.</p>
       <div class="inline-form">
         <div><label>Event date (optional)</label><input type="date" id="capacity-date" /></div>
         <button class="btn" id="capacity-check-btn" style="align-self:flex-end;">Check capacity</button>
@@ -2716,7 +2716,7 @@ async function renderGuestCountRules(root, editingId = null) {
         toast('Rule updated.', 'ok');
       } else {
         const item_type_id = Number(document.getElementById('rule-item-type').value);
-        if (!item_type_id) { toast('Every item type already has a rule — edit an existing one instead.', 'err'); return; }
+        if (!item_type_id) { toast('Every item type already has a rule - edit an existing one instead.', 'err'); return; }
         await api('/settings/guest-count-rules', {
           method: 'POST', body: { item_type_id, ratio_per_guest, minimum_quantity, buffer_quantity, notes, space_sqm_per_unit },
         });
@@ -2750,7 +2750,7 @@ async function renderGuestCountRules(root, editingId = null) {
       if (venue_sqm && max_guests_by_venue_sqm != null) {
         const short = max_guests_by_venue_sqm < guest_count;
         html += `<div class="manifest-line ${short ? '' : ''}"><span class="label">A ${venue_sqm} sqm venue can fit about</span><span class="figure" style="${short ? 'color:#b3261e;' : ''}">${max_guests_by_venue_sqm} guests</span></div>`;
-        if (short) html += `<p class="hint" style="color:#b3261e;">That's fewer than the ${guest_count} guests you're planning for — the venue may be tight for this setup.</p>`;
+        if (short) html += `<p class="hint" style="color:#b3261e;">That's fewer than the ${guest_count} guests you're planning for - the venue may be tight for this setup.</p>`;
       } else if (venue_sqm && max_guests_by_venue_sqm == null) {
         html += `<p class="hint">Set Space/unit on at least one rule above to estimate venue capacity.</p>`;
       }
@@ -2770,7 +2770,7 @@ async function renderGuestCountRules(root, editingId = null) {
       }
       resultEl.innerHTML = `
         <div class="manifest-line"><span class="label">${event_date ? `Max guests still bookable for ${fmtDate(event_date)}` : 'Max guests your total fleet can currently serve'}</span><span class="figure">${capacity.max_guests}</span></div>
-        <p class="hint">Bottleneck item: <strong>${esc(capacity.bottleneck_item_type_name || '—')}</strong> — this is the item that runs out first.</p>
+        <p class="hint">Bottleneck item: <strong>${esc(capacity.bottleneck_item_type_name || '-')}</strong> - this is the item that runs out first.</p>
         ${table(['Item type', event_date ? 'Free for date' : 'Owned & usable', 'Guests it can support'], capacity.breakdown, (b) => `
           <tr class="${b.item_type_name === capacity.bottleneck_item_type_name ? 'row-warning' : ''}">
             <td>${esc(b.item_type_name)}</td>
@@ -2787,13 +2787,13 @@ async function renderPackages(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Package bundles</h3>
-      <p class="hint">A package auto-fills the customer's cart with a preset list of item types/quantities — it's a shortcut for booking, not a separate discount engine. package_price shown to the customer is a reference price only; the actual booking total still uses each item type's normal rate.</p>
+      <p class="hint">A package auto-fills the customer's cart with a preset list of item types/quantities - it's a shortcut for booking, not a separate discount engine. package_price shown to the customer is a reference price only; the actual booking total still uses each item type's normal rate.</p>
       ${packages.length ? packages.map((p) => `
         <div class="manifest-line" style="flex-direction:column; align-items:flex-start; border-bottom:1px solid var(--border);" data-id="${p.id}">
           <div style="display:flex; gap:12px; align-items:flex-start; width:100%;">
             ${p.image_url ? `<img src="${p.image_url}" alt="${esc(p.name)}" style="width:70px; height:70px; object-fit:cover; border-radius:8px; flex-shrink:0;" />` : `<div style="width:70px; height:70px; border-radius:8px; background:var(--panel); border:1px dashed var(--line); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:var(--muted); text-align:center;">No photo</div>`}
             <div style="flex:1;">
-              <span class="label"><strong>${esc(p.name)}</strong> ${p.is_active ? '' : '<span class="hint">(inactive)</span>'} ${p.package_price ? `— ${money(p.package_price)}` : ''}</span>
+              <span class="label"><strong>${esc(p.name)}</strong> ${p.is_active ? '' : '<span class="hint">(inactive)</span>'} ${p.package_price ? `- ${money(p.package_price)}` : ''}</span>
               <br><span class="hint">${p.items.map((i) => `${i.quantity}× ${esc(i.item_type_name)}`).join(', ')}</span>
               <div class="action-row" style="margin-top:6px; flex-wrap:wrap;">
                 <button class="btn small toggle-package-btn" data-id="${p.id}" data-active="${p.is_active}">${p.is_active ? 'Deactivate' : 'Activate'}</button>
@@ -2812,7 +2812,7 @@ async function renderPackages(root) {
       <div id="pkg-items"></div>
       <button class="btn small" id="pkg-add-item-row">+ Add item type</button>
       <div class="action-row" style="margin-top:14px;"><button class="btn primary" id="save-package-btn">Save package</button></div>
-      <p class="hint" style="margin-top:8px;">You can upload a photo for the package after saving it — an upload button will appear in the list above.</p>
+      <p class="hint" style="margin-top:8px;">You can upload a photo for the package after saving it - an upload button will appear in the list above.</p>
     </div>
   `;
 
@@ -2826,7 +2826,7 @@ async function renderPackages(root) {
       const formData = new FormData();
       formData.append('image', file);
       try {
-        // Bypass the shared api() helper — it always JSON-stringifies the
+        // Bypass the shared api() helper - it always JSON-stringifies the
         // body, which can't carry a file (same approach as item-type photos).
         const res = await fetch(`/settings/packages/${id}/photo`, {
           method: 'POST',
@@ -2908,12 +2908,12 @@ async function renderBusinessSettings(root) {
         <div><label>Late-cancellation fee % (kept from deposit, inside the window above)</label><input type="number" id="s-late-cancel-fee" min="0" max="100" value="${s.late_cancellation_fee_percent ?? 100}" /></div>
         <div><label>No-show fee % (kept from deposit)</label><input type="number" id="s-no-show-fee" min="0" max="100" value="${s.no_show_fee_percent ?? 100}" /></div>
       </div>
-      <p class="hint" style="margin-top:8px;">No damage deposit is collected. Cancellations ${'>='} the day threshold above get a full refund of deposit; inside that window, the late-cancellation fee % above is auto-charged against the deposit instead (100% = today's default, the whole deposit). Marking a booking "no-show" always applies the no-show fee %, regardless of the day threshold. Both amounts are recorded on the booking and shown to the customer. Separately, once a booking is marked completed, if no damage report is filed within the window above, it's automatically marked settled (checked hourly) — see the booking detail view.</p>
+      <p class="hint" style="margin-top:8px;">No damage deposit is collected. Cancellations ${'>='} the day threshold above get a full refund of deposit; inside that window, the late-cancellation fee % above is auto-charged against the deposit instead (100% = today's default, the whole deposit). Marking a booking "no-show" always applies the no-show fee %, regardless of the day threshold. Both amounts are recorded on the booking and shown to the customer. Separately, once a booking is marked completed, if no damage report is filed within the window above, it's automatically marked settled (checked hourly) - see the booking detail view.</p>
       <div class="action-row"><button class="btn primary" id="save-business-btn">Save</button></div>
     </div>
     <div class="panel">
       <h3>Management fee (admin's cut for running the business)</h3>
-      <p class="hint">This % comes off the top of every completed booking's shared profit pool (revenue minus operational costs) before the remainder is split among all owners by investment %. The managing admin also gets their own investment-% share of what's left, same as everyone else. <strong>This only affects bookings completed after you save — every past transaction keeps the rate that was actually used at the time, so nothing already paid out changes retroactively.</strong></p>
+      <p class="hint">This % comes off the top of every completed booking's shared profit pool (revenue minus operational costs) before the remainder is split among all owners by investment %. The managing admin also gets their own investment-% share of what's left, same as everyone else. <strong>This only affects bookings completed after you save - every past transaction keeps the rate that was actually used at the time, so nothing already paid out changes retroactively.</strong></p>
       <div class="grid-3">
         <div><label>Management fee %</label><input type="number" id="s-mgmt-fee" min="0" max="100" step="0.1" value="${s.management_fee_percent}" /></div>
       </div>
@@ -2922,7 +2922,7 @@ async function renderBusinessSettings(root) {
     <div class="panel">
       <h3>Business registration &amp; tax info (DTI / BIR)</h3>
       <p class="hint">Fill these in once you've registered with DTI and BIR. Nothing else in the app requires
-        this — you can keep taking bookings with it blank — but until "Receipts are BIR-registered" is
+        this - you can keep taking bookings with it blank - but until "Receipts are BIR-registered" is
         turned on, printed receipts are honestly labeled <strong>"Provisional Receipt"</strong> instead of
         "Official Receipt," since an official receipt legally needs a BIR Authority-to-Print or accredited
         system behind it. Turn that switch on only once you actually have that in hand.</p>
@@ -3019,7 +3019,7 @@ async function renderShopLocation(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Shop / warehouse location</h3>
-      <p class="hint">This is the center point every delivery quote (customer typed addresses) is measured from. No live map here — enter the coordinates directly. The easiest way to get them: open Google Maps, find your shop, right-click the exact spot and tap the lat/lng shown at the top of the menu to copy it.</p>
+      <p class="hint">This is the center point every delivery quote (customer typed addresses) is measured from. No live map here - enter the coordinates directly. The easiest way to get them: open Google Maps, find your shop, right-click the exact spot and tap the lat/lng shown at the top of the menu to copy it.</p>
       <div class="grid-3" style="margin-top:12px;">
         <div><label>Latitude</label><input type="text" id="shop-lat" value="${hasPin ? s.business_lat : ''}" placeholder="e.g. 6.244400" /></div>
         <div><label>Longitude</label><input type="text" id="shop-lng" value="${hasPin ? s.business_lng : ''}" placeholder="e.g. 125.053000" /></div>
@@ -3027,7 +3027,7 @@ async function renderShopLocation(root) {
       </div>
       <div><label>Label / address (shown to staff)</label><input type="text" id="shop-address" value="${esc(s.business_address || '')}" placeholder="e.g. Purok 3, Poblacion, Polomolok" /></div>
       <div class="action-row"><button class="btn primary" id="save-shop-location-btn">Save shop location</button></div>
-      ${!hasPin ? `<p class="hint" style="margin-top:8px;">No location saved yet — falling back to BUSINESS_LAT/BUSINESS_LNG in .env if those are set.</p>` : ''}
+      ${!hasPin ? `<p class="hint" style="margin-top:8px;">No location saved yet - falling back to BUSINESS_LAT/BUSINESS_LNG in .env if those are set.</p>` : ''}
     </div>
   `;
 
@@ -3054,7 +3054,7 @@ async function renderShopLocation(root) {
 }
 
 // ============================================================
-// Delivery Routes — pick a date, assign delivery bookings to staff,
+// Delivery Routes - pick a date, assign delivery bookings to staff,
 // auto-sequence each staff member's stops with the nearest-neighbor/2-opt
 // optimizer, review it on a Leaflet map, then save.
 // ============================================================
@@ -3104,7 +3104,7 @@ async function renderDeliveryRoutes(root, date) {
       <div class="grid-3" style="margin-top:12px; align-items:end;">
         <div><label>Date</label><input type="date" id="route-date" value="${esc(date)}" /></div>
       </div>
-      ${!hasDepot ? `<p class="hint" style="color:#b45309; margin-top:8px;">Shop location isn't set yet — set it under <b>Shop Location</b> first so routes can be measured from it.</p>` : ''}
+      ${!hasDepot ? `<p class="hint" style="color:#b45309; margin-top:8px;">Shop location isn't set yet - set it under <b>Shop Location</b> first so routes can be measured from it.</p>` : ''}
     </div>
 
     ${!stops.length ? `<div class="panel"><div class="empty">No delivery bookings for this date.</div></div>` : ''}
@@ -3114,7 +3114,7 @@ async function renderDeliveryRoutes(root, date) {
       <h3>Unassigned deliveries (${unassigned.length})</h3>
       ${table(['Time', 'Customer', 'Address', 'Assign to', ''], unassigned, (s) => `
         <tr data-booking="${s.booking_id}">
-          <td>${s.start_time ? esc(s.start_time.slice(0,5)) : '—'}</td>
+          <td>${s.start_time ? esc(s.start_time.slice(0,5)) : '-'}</td>
           <td>${esc(s.customer_name)}</td>
           <td>${esc(s.delivery_address || 'No address')}${s.delivery_lat == null ? ' <span class="hint">(not geocoded)</span>' : ''}</td>
           <td><select class="assign-staff-select"><option value="">Choose staff…</option>${staffOptions}</select></td>
@@ -3163,18 +3163,18 @@ async function renderDeliveryRoutes(root, date) {
       const orderedKnown = group.stops.every((s) => s.route_sequence != null);
       return `
       <div class="panel" data-staff="${staffId}">
-        <h3>${esc(group.staff_name)} — ${group.stops.length} stop${group.stops.length === 1 ? '' : 's'}</h3>
+        <h3>${esc(group.staff_name)} - ${group.stops.length} stop${group.stops.length === 1 ? '' : 's'}</h3>
         ${table(['#', 'Time', 'Customer', 'Address', ''], group.stops.sort((a,b)=>(a.route_sequence||99)-(b.route_sequence||99)), (s) => `
           <tr>
-            <td>${s.route_sequence || '—'}</td>
-            <td>${s.start_time ? esc(s.start_time.slice(0,5)) : '—'}</td>
+            <td>${s.route_sequence || '-'}</td>
+            <td>${s.start_time ? esc(s.start_time.slice(0,5)) : '-'}</td>
             <td>${esc(s.customer_name)}</td>
             <td>${esc(s.delivery_address || 'No address')}${s.delivery_lat == null ? ' <span class="hint">(not geocoded)</span>' : ''}</td>
             <td>${jobStatusBadge(s.job_status)}</td>
           </tr>`)}
         <div class="action-row">
           <button class="btn primary preview-route-btn" data-staff="${staffId}">Optimize route</button>
-          ${orderedKnown ? `<span class="hint">Route saved.</span>` : `<span class="hint">Not yet optimized — showing stops unordered.</span>`}
+          ${orderedKnown ? `<span class="hint">Route saved.</span>` : `<span class="hint">Not yet optimized - showing stops unordered.</span>`}
         </div>
         <div class="hint route-distance" data-staff="${staffId}"></div>
       </div>`;
@@ -3193,17 +3193,17 @@ async function renderDeliveryRoutes(root, date) {
           activeStopsForMap = result.ordered_stops;
           activeDepotForMap = result.depot;
           drawRouteMap(activeDepotForMap, activeStopsForMap, group.staff_name);
-          document.getElementById('route-map-title').textContent = `Route map — ${group.staff_name}`;
+          document.getElementById('route-map-title').textContent = `Route map - ${group.staff_name}`;
           const distEl = root.querySelector(`.route-distance[data-staff="${staffId}"]`);
           if (distEl) {
             distEl.innerHTML = `Suggested order covers ~${result.distance_km} km round-trip from the shop.
-              ${result.skipped_no_geocode ? ` (${result.skipped_no_geocode} stop(s) skipped — no address pin.)` : ''}
+              ${result.skipped_no_geocode ? ` (${result.skipped_no_geocode} stop(s) skipped - no address pin.)` : ''}
               <button class="btn small save-route-btn" data-staff="${staffId}" style="margin-left:8px;">Save this order</button>`;
             distEl.querySelector('.save-route-btn').addEventListener('click', async () => {
               try {
                 const orderedIds = result.ordered_stops.map((s) => s.booking_id);
                 await api('/staff/route/save', { method: 'PATCH', body: { staff_id: staffId, ordered_booking_ids: orderedIds } });
-                toast('Route saved — the driver will see this stop order in their app.', 'ok');
+                toast('Route saved - the driver will see this stop order in their app.', 'ok');
                 renderDeliveryRoutes(root, date);
               } catch (err) { toast(err.message, 'err'); }
             });
@@ -3336,12 +3336,12 @@ async function renderAddons(root) {
   root.innerHTML = `
     <div class="panel">
       <h3>Add-ons</h3>
-      <p class="hint">Disabling an add-on hides it from the customer booking form's "Add-ons (optional)" list immediately — it can't be added to new quotes or bookings until re-enabled. Bookings already made with it are unaffected.</p>
+      <p class="hint">Disabling an add-on hides it from the customer booking form's "Add-ons (optional)" list immediately - it can't be added to new quotes or bookings until re-enabled. Bookings already made with it are unaffected.</p>
       ${table(['Name', 'Rate', 'Owner', 'Status', ''], addons, (a) => `
         <tr class="${a.is_active === false ? 'row-inactive' : ''}" data-id="${a.id}">
           <td>${esc(a.name)}</td>
           <td class="money">${money(a.rate)}</td>
-          <td>${esc(owners.find((o) => o.id === a.owner_id)?.name || '—')}</td>
+          <td>${esc(owners.find((o) => o.id === a.owner_id)?.name || '-')}</td>
           <td>${badge(a.is_active === false ? 'Disabled' : 'Available', a.is_active === false ? 'risk-blocked' : 'risk-none')}</td>
           <td><button class="btn small toggle-addon-btn" data-active="${a.is_active !== false}">${a.is_active === false ? 'Enable' : 'Disable'}</button></td>
         </tr>`)}
@@ -3351,7 +3351,7 @@ async function renderAddons(root) {
       <div class="inline-form">
         <div><label>Name</label><input type="text" id="addon-name" placeholder="e.g. Linens" /></div>
         <div><label>Rate ₱</label><input type="number" id="addon-rate" /></div>
-        <div><label>Owner</label><select id="addon-owner"><option value="">— none / business —</option>${owners.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>
+        <div><label>Owner</label><select id="addon-owner"><option value="">- none / business -</option>${owners.map((o) => `<option value="${o.id}">${esc(o.name)}</option>`).join('')}</select></div>
         <button class="btn primary" id="add-addon-btn">Add</button>
       </div>
     </div>
@@ -3383,7 +3383,7 @@ async function renderAddons(root) {
 }
 
 // ============================================================
-// ACCOUNTS — enable/disable login access for admin/owner/staff/customer
+// ACCOUNTS - enable/disable login access for admin/owner/staff/customer
 // accounts, and create new ones. Section L: "enable/disable the users."
 // ============================================================
 
@@ -3430,12 +3430,12 @@ async function viewAccounts(root) {
     </div>
     <div class="panel">
       <h3>All accounts</h3>
-      <p class="hint">Disabling an account blocks their next login immediately and logs them out of any active session. It does not delete their data — re-enable any time. Deleting an account is permanent: it can't be re-enabled afterward, though their booking/earnings history is kept for records.</p>
+      <p class="hint">Disabling an account blocks their next login immediately and logs them out of any active session. It does not delete their data - re-enable any time. Deleting an account is permanent: it can't be re-enabled afterward, though their booking/earnings history is kept for records.</p>
       ${table(['', 'Role', 'Linked to', 'Email', 'Status', ''], users, (u) => `
         <tr data-id="${u.id}" class="${u.is_active ? '' : 'row-inactive'}">
           <td>${avatarHtml(u.profile_picture_url, u.linked_name || u.email, 'sm')}</td>
           <td>${esc(ROLE_LABELS[u.role] || u.role)}</td>
-          <td>${esc(u.linked_name || '—')}</td>
+          <td>${esc(u.linked_name || '-')}</td>
           <td>${esc(u.email)}</td>
           <td>${u.is_active ? badge('Active', 'status-confirmed') : badge('Disabled', 'status-rejected')}</td>
           <td>${u.role === 'admin' && u.id === state.user.id
@@ -3491,14 +3491,14 @@ async function viewAccounts(root) {
     }
     wrap.style.display = '';
     if (role === 'owner') {
-      select.innerHTML = owners.map((o) => `<option value="${o.id}">${esc(o.name)}${o.is_active === false ? ' (removed)' : ''}</option>`).join('') || '<option value="">No owners yet — add one under Earnings first</option>';
+      select.innerHTML = owners.map((o) => `<option value="${o.id}">${esc(o.name)}${o.is_active === false ? ' (removed)' : ''}</option>`).join('') || '<option value="">No owners yet - add one under Earnings first</option>';
     } else if (role === 'delivery_staff') {
-      select.innerHTML = staffList.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('') || '<option value="">No staff yet — add one under Delivery Staff first</option>';
+      select.innerHTML = staffList.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('') || '<option value="">No staff yet - add one under Delivery Staff first</option>';
     } else {
-      // Customer accounts must link to an existing customer record — only
+      // Customer accounts must link to an existing customer record - only
       // offer ones that don't already have a login (avoids a duplicate,
       // and matches what the server actually enforces on POST /auth/users).
-      select.innerHTML = unlinkedCustomers.map((c) => `<option value="${c.id}">${esc(c.name)} (${esc(c.email || c.contact_number || 'no contact on file')})</option>`).join('') || '<option value="">No customers without a login yet — they usually self-register instead</option>';
+      select.innerHTML = unlinkedCustomers.map((c) => `<option value="${c.id}">${esc(c.name)} (${esc(c.email || c.contact_number || 'no contact on file')})</option>`).join('') || '<option value="">No customers without a login yet - they usually self-register instead</option>';
     }
   }
   document.getElementById('new-user-role').addEventListener('change', populateLinkedOptions);
@@ -3515,7 +3515,7 @@ async function viewAccounts(root) {
     if (role === 'owner') body.linked_owner_id = Number(linkedVal) || null;
     if (role === 'delivery_staff') body.linked_staff_id = Number(linkedVal) || null;
     if (role === 'customer') {
-      if (!linkedVal) { toast('Pick a customer to link this login to — customer accounts must be tied to an existing customer record.', 'err'); return; }
+      if (!linkedVal) { toast('Pick a customer to link this login to - customer accounts must be tied to an existing customer record.', 'err'); return; }
       body.linked_customer_id = Number(linkedVal);
     }
 
@@ -3581,7 +3581,7 @@ async function renderChangeRequests(root, status) {
   root.innerHTML = rows.map((cr) => `
     <div class="panel" data-cr-id="${cr.id}">
       <div class="kv">
-        <span class="k">Booking</span><span class="v">#${cr.booking_id} — ${fmtDate(cr.event_date)} (${esc(cr.booking_status)})</span>
+        <span class="k">Booking</span><span class="v">#${cr.booking_id} - ${fmtDate(cr.event_date)} (${esc(cr.booking_status)})</span>
         <span class="k">Customer</span><span class="v">${esc(cr.customer_name)} ${cr.contact_number ? `· ${esc(cr.contact_number)}` : ''}</span>
         <span class="k">Requested</span><span class="v">${esc(cr.requested_changes)}</span>
         <span class="k">Submitted</span><span class="v">${fmtDate(cr.created_at)}</span>
@@ -3625,10 +3625,10 @@ async function viewReviews(root) {
   root.innerHTML = reviews.map((r) => `
     <div class="panel" data-review-id="${r.id}">
       <div class="kv">
-        <span class="k">Booking</span><span class="v">#${r.booking_id} — ${fmtDate(r.event_date)}</span>
+        <span class="k">Booking</span><span class="v">#${r.booking_id} - ${fmtDate(r.event_date)}</span>
         <span class="k">Customer</span><span class="v">${esc(r.customer_name)}</span>
         <span class="k">Rating</span><span class="v">${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</span>
-        <span class="k">Comment</span><span class="v">${esc(r.comment || '—')}</span>
+        <span class="k">Comment</span><span class="v">${esc(r.comment || '-')}</span>
         <span class="k">Status</span><span class="v">${r.is_published ? badge('Published', 'risk-none') : badge('Unpublished', 'risk-blocked')}</span>
         <span class="k">Submitted</span><span class="v">${fmtDate(r.created_at)}</span>
       </div>
@@ -3691,7 +3691,7 @@ const TITLES = {
   accounts: ['Accounts', 'Create accounts and enable/disable login access'],
   guestcount: ['Guest-Count Rules', 'Suggested quantities per guest, by item type'],
   seasonal: ['Seasonal Pricing', 'Peak-date surcharges on item rental rates'],
-  blackout: ['Blackout Dates', 'Dates closed to new bookings — maintenance, holidays, closures'],
+  blackout: ['Blackout Dates', 'Dates closed to new bookings - maintenance, holidays, closures'],
   packages: ['Packages', 'Preset bundles that auto-fill the booking cart'],
   addons: ['Add-ons', 'Extras like tablecloths, skirting, and covers'],
   zones: ['Delivery Zones', 'Base fee and per-km rate by distance zone'],
@@ -3749,7 +3749,7 @@ function renderWhoamiAvatar() {
 }
 document.getElementById('whoami-row')?.addEventListener('click', openMyProfileDrawer);
 
-// "My profile" — lets the signed-in admin (or any role using this shell)
+// "My profile" - lets the signed-in admin (or any role using this shell)
 // upload/replace/remove their own avatar. Reuses the same drawer used for
 // booking/customer/staff detail views elsewhere in this file.
 function openMyProfileDrawer() {
@@ -3792,7 +3792,7 @@ function openMyProfileDrawer() {
       toast('Profile picture updated.', 'ok');
       openMyProfileDrawer();
     } catch (err) {
-      statusEl.textContent = err.message || 'Could not upload your picture — please try again.';
+      statusEl.textContent = err.message || 'Could not upload your picture - please try again.';
     }
   });
 
@@ -3953,7 +3953,7 @@ function connectSocket() {
 // ---------- Auto-logout after inactivity ----------
 // Admin has access to every customer's data and account controls (including
 // the account-deletion feature above), so this uses the shortest timeout of
-// the 4 portals — 15 minutes idle, with a 1-minute warning first.
+// the 4 portals - 15 minutes idle, with a 1-minute warning first.
 
 async function logoutDueToInactivity() {
   try { await api('/auth/logout', { method: 'POST', body: { refreshToken: state.refreshToken } }); } catch {}
@@ -3966,7 +3966,7 @@ startIdleLogout({
   timeoutMs: 15 * 60 * 1000,
   warnBeforeMs: 60 * 1000,
   isActive: () => !!state.accessToken,
-  onWarn: () => toast("You'll be logged out in a minute due to inactivity — move the mouse or press a key to stay signed in.", ''),
+  onWarn: () => toast("You'll be logged out in a minute due to inactivity - move the mouse or press a key to stay signed in.", ''),
   onTimeout: logoutDueToInactivity,
 });
 
@@ -3976,7 +3976,7 @@ if (state.accessToken && ['admin', 'superadmin'].includes(state.user?.role)) {
   showApp();
 } else if (state.accessToken && state.user) {
   // A session exists but it's for a different role (e.g. this browser was
-  // last logged in as Owner) — send them to the right dashboard instead of
+  // last logged in as Owner) - send them to the right dashboard instead of
   // just showing this portal's login screen.
   redirectToRolePortal({ accessToken: state.accessToken, refreshToken: state.refreshToken, user: state.user });
 } else {

@@ -1,6 +1,6 @@
 // Builds a quotation/receipt breakdown for an EXISTING booking from its
 // stored booking_items/booking_addons rows (the rates actually charged at
-// booking time — never recalculated against today's rates), and emails it
+// booking time - never recalculated against today's rates), and emails it
 // to the customer as an HTML document. Used by both the manual "Send
 // Quotation/Receipt" admin button and automatic sends on status change.
 
@@ -79,7 +79,7 @@ function round2(n) {
 /**
  * Renders and emails the quotation (pre-payment estimate) or official
  * receipt (post-payment) for an existing booking to the customer on file.
- * Never throws on send failure — logs and returns a result object instead,
+ * Never throws on send failure - logs and returns a result object instead,
  * so a broken SMTP config can never break a booking action.
  *
  * @param {number} bookingId
@@ -109,7 +109,7 @@ async function sendBookingDocumentEmail(bookingId, isReceipt = false) {
   });
 
   const docLabel = isReceipt ? 'Official Receipt' : 'Quotation';
-  const subject = `${docLabel} — Ref #${booking.id} — ${process.env.BUSINESS_NAME || 'Tables & Chairs Rental'}`;
+  const subject = `${docLabel} - Ref #${booking.id} - ${process.env.BUSINESS_NAME || 'Tables & Chairs Rental'}`;
   const plainTextFallback =
     `${docLabel} for booking #${booking.id}. Grand total: ${breakdown.grand_total}. ` +
     `Please view this email in an HTML-capable mail client for the full breakdown.`;

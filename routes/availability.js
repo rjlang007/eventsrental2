@@ -8,7 +8,7 @@
 //
 // NOTE: the original example file also included a duplicate POST /bookings
 // handler. routes/bookings.js already has its own POST / (mounted at
-// /bookings), so that duplicate was intentionally NOT carried over here —
+// /bookings), so that duplicate was intentionally NOT carried over here -
 // keeping it would have created two competing booking-creation code paths.
 
 const express = require('express');
@@ -58,17 +58,17 @@ router.get('/availability/:itemTypeId/next', async (req, res) => {
     const result = await getNextAvailableTime(itemTypeId, requestedQuantity, requestedAt);
 
     if (result.availableAt === null) {
-      // Two different reasons land here — tell them apart so the message
+      // Two different reasons land here - tell them apart so the message
       // isn't misleading:
       //   - totalUsable < requestedQuantity: there's simply never enough
       //     physical stock for this quantity, no matter the timing.
       //   - otherwise: the shortfall is being held by an 'ongoing' booking
       //     that hasn't been marked 'completed' (recalled/collected) yet,
-      //     so there's no knowable timestamp to predict — it depends on
+      //     so there's no knowable timestamp to predict - it depends on
       //     an admin action, not the clock.
       const message = result.totalUsable < requestedQuantity
-        ? `Only ${result.totalUsable} units of this item exist — this quantity is never available at once.`
-        : `Currently unavailable — some units are still out on an ongoing rental and haven't been marked returned yet. Check back once that booking is completed.`;
+        ? `Only ${result.totalUsable} units of this item exist - this quantity is never available at once.`
+        : `Currently unavailable - some units are still out on an ongoing rental and haven't been marked returned yet. Check back once that booking is completed.`;
       return res.json({
         item_type_id: itemTypeId,
         requested_quantity: requestedQuantity,
@@ -81,7 +81,7 @@ router.get('/availability/:itemTypeId/next', async (req, res) => {
 
     const message = result.availableNow
       ? `${requestedQuantity} available now.`
-      : `Fully booked until ${result.availableAt.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })} — allowing time for pickup and cleaning.`;
+      : `Fully booked until ${result.availableAt.toLocaleTimeString('en-PH', { hour: 'numeric', minute: '2-digit' })} - allowing time for pickup and cleaning.`;
 
     res.json({
       item_type_id: itemTypeId,

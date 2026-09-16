@@ -7,11 +7,11 @@ const { notifyUser, broadcast } = require('../services/notify');
 router.param('id', numericParamGuard('Change request id'));
 
 // A customer can ask to change a booking any time before it's finished
-// (cancelling and rebooking from scratch shouldn't be the only option) —
+// (cancelling and rebooking from scratch shouldn't be the only option) -
 // but not once it's already in a terminal state.
 const NOT_YET_TERMINAL = ['inquiry', 'pending_review', 'confirmed', 'ongoing'];
 
-// POST /change-requests — customer asks to modify their own booking
+// POST /change-requests - customer asks to modify their own booking
 router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
   const { booking_id, requested_changes } = req.body;
   if (!booking_id || !requested_changes || !requested_changes.trim()) {
@@ -42,7 +42,7 @@ router.post('/', requireAuth, requireRole('customer'), async (req, res) => {
   res.status(201).json(rows[0]);
 });
 
-// GET /change-requests — admin queue. Optional ?status=pending|approved|rejected
+// GET /change-requests - admin queue. Optional ?status=pending|approved|rejected
 router.get('/', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
   const { status } = req.query;
   const params = [];
@@ -60,7 +60,7 @@ router.get('/', requireAuth, requireRole('admin', 'owner'), async (req, res) => 
   res.json(rows);
 });
 
-// GET /change-requests/:id — single record, own or admin
+// GET /change-requests/:id - single record, own or admin
 router.get('/:id', requireAuth, async (req, res) => {
   const { rows } = await pool.query(
     `SELECT cr.*, b.event_date, b.status AS booking_status, c.name AS customer_name
@@ -73,14 +73,14 @@ router.get('/:id', requireAuth, async (req, res) => {
   const cr = rows[0];
   if (!cr) return res.status(404).json({ error: 'Change request not found' });
   if (req.user.role === 'customer' && cr.customer_id !== req.user.linked_customer_id) {
-    return res.status(403).json({ error: 'Forbidden — not your request' });
+    return res.status(403).json({ error: 'Forbidden - not your request' });
   }
   res.json(cr);
 });
 
-// PATCH /change-requests/:id — admin approves or rejects. Free-text queue:
+// PATCH /change-requests/:id - admin approves or rejects. Free-text queue:
 // applying the actual change (new date, new items, etc.) is still a manual
-// admin edit elsewhere — this just records the decision and notifies the
+// admin edit elsewhere - this just records the decision and notifies the
 // customer, same as booking review notes do for the booking itself.
 router.patch('/:id', requireAuth, requireRole('admin', 'owner'), async (req, res) => {
   const { decision, admin_notes } = req.body;
