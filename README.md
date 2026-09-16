@@ -39,6 +39,13 @@ Required for production:
 - run a backup restore test once against a scratch database
 - complete one real end-to-end booking before pointing customers at it
 
+For a hosted deployment, add `DATABASE_URL` and `JWT_SECRET` in the host's
+service environment variables (not only in a local `.env` file). Provision a
+PostgreSQL database first, then copy its connection string into `DATABASE_URL`.
+Generate the secret with `openssl rand -hex 32`. A production start will stop
+intentionally when either value is absent so the app never starts with an
+insecure JWT secret or an accidental local database URL.
+
 ### Enable email (password resets, verification, receipts, and reminders)
 
 Email is sent through SMTP. For Gmail:

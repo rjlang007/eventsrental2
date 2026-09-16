@@ -32,7 +32,10 @@ function validateRequiredEnv(keys) {
     return;
   }
 
-  throw new Error(`Missing required environment variables: ${missing.join(', ')}`);
+  throw new Error(
+    `Missing required environment variables: ${missing.join(', ')}. ` +
+    'Set these variables in the hosting provider before starting the app; see .env.example.'
+  );
 }
 
 module.exports = { getCorsOriginConfig, validateRequiredEnv };
