@@ -11,7 +11,18 @@ describe('runtime env validation', () => {
     process.env = originalEnv;
   });
 
-  test('validateRequiredEnv rejects missing required values', () => {
+  test('validateRequiredEnv fills local dev defaults when not in production', () => {
+    process.env.NODE_ENV = 'development';
+    delete process.env.JWT_SECRET;
+    delete process.env.DATABASE_URL;
+
+    expect(() => validateRequiredEnv(['JWT_SECRET', 'DATABASE_URL'])).not.toThrow();
+    expect(process.env.JWT_SECRET).toBe('dev-jwt-secret-change-me');
+    expect(process.env.DATABASE_URL).toBe('postgresql://postgres:postgres@localhost:5432/rental_system');
+  });
+
+  test('validateRequiredEnv rejects missing required values in production', () => {
+    process.env.NODE_ENV = 'production';
     delete process.env.JWT_SECRET;
     delete process.env.DATABASE_URL;
 
