@@ -85,6 +85,8 @@ a { color: var(--brand-dark); }
   top: 0;
   height: 100vh;
   height: 100dvh; /* avoids clipping behind the browser's address/toolbar chrome on mobile */
+  box-sizing: border-box;
+  overflow: hidden;
 }
 
 .brand {
@@ -118,8 +120,9 @@ a { color: var(--brand-dark); }
 
 .side-icon { width: 16px; text-align: center; opacity: 0.85; }
 
-.sidebar-foot { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; margin-top: 8px; font-size: 12.5px; color: #9d927c; }
+.sidebar-foot { border-top: 1px solid rgba(255,255,255,0.12); padding-top: 12px; margin-top: 8px; font-size: 12.5px; color: #9d927c; flex: 0 0 auto; background: #1c1710; }
 .sidebar-foot button, .sidebar-foot a { background: none; border: 1px solid rgba(255,255,255,0.2); color: #d9d0bd; border-radius: 7px; padding: 6px 10px; font-size: 12.5px; cursor: pointer; width: 100%; margin-top: 8px; display: block; box-sizing: border-box; text-decoration: none; text-align: center; }
+.sidebar-foot button#logout-btn { border-color: rgba(255,255,255,0.45); color: #fff; font-weight: 700; min-height: 44px; }
 .sidebar-foot button:hover, .sidebar-foot a:hover { border-color: var(--brand); color: #fff; }
 
 /* ---------- Avatars (profile pictures) ---------- */
