@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: eventsrental2
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: eventsrental2-db
+          property: connectionString
+
+databases:
+  - name: eventsrental2-db
+    databaseName: rental_system
+    user: rental_user
+    plan: free

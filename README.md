@@ -46,6 +46,24 @@ Generate the secret with `openssl rand -hex 32`. A production start will stop
 intentionally when either value is absent so the app never starts with an
 insecure JWT secret or an accidental local database URL.
 
+If you use Render, the included `render.yaml` can be deployed as a Blueprint.
+It creates the PostgreSQL service, generates `JWT_SECRET`, and connects both
+values to the web service automatically. Run the database migrations after the
+first database is created.
+
+For Railway, open the `eventsrental2` service's **Variables** tab and add:
+
+```text
+NODE_ENV=production
+DATABASE_URL=${{Postgres.DATABASE_URL}}
+JWT_SECRET=<generate a long random secret>
+```
+
+The `DATABASE_URL` reference must use the exact Railway PostgreSQL service name
+shown in your project. Railway provides `PORT` automatically. After saving the
+variables, redeploy the web service, then run `npm run db:migrate` from Railway's
+service shell once.
+
 ### Enable email (password resets, verification, receipts, and reminders)
 
 Email is sent through SMTP. For Gmail:
