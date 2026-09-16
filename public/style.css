@@ -755,7 +755,7 @@ input[type="radio"], input[type="checkbox"] {
 }
 .assisted-order-actions { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-top: 5px; }
 .chat-widget {
-  position: fixed; bottom: 84px; right: 20px; width: 380px; max-width: calc(100vw - 24px); max-height: 560px;
+  position: fixed; bottom: 84px; right: 20px; width: 440px; max-width: calc(100vw - 24px); height: min(620px, calc(100dvh - 112px)); min-height: 420px;
   background: var(--panel); border: 1.5px solid var(--ink); border-radius: var(--radius);
   display: flex; flex-direction: column; box-shadow: var(--shadow-lift); overflow: hidden; z-index: 30;
 }
@@ -765,15 +765,15 @@ input[type="radio"], input[type="checkbox"] {
   font-family: 'Inter', sans-serif; font-weight: 600; font-size: 15.5px;
 }
 #chat-close { cursor: pointer; font-size: 18px; line-height: 1; }
-.chat-messages { flex: 1; overflow-y: auto; padding: 14px 12px; font-size: 15px; background: var(--court); font-family: 'Inter', sans-serif; }
+.chat-messages { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 16px; font-size: 15px; background: var(--court); font-family: 'Inter', sans-serif; }
 .chat-msg-row { display: flex; align-items: flex-end; gap: 8px; margin-bottom: 10px; max-width: 90%; }
 .chat-msg-row.customer { margin-left: auto; flex-direction: row-reverse; }
 .chat-msg { padding: 9px 12px; border-radius: 10px; line-height: 1.45; font-size: 15px; }
 .chat-msg-row.customer .chat-msg { background: var(--green-deep); color: var(--paper); border-bottom-right-radius: 3px; }
 .chat-msg-row.admin .chat-msg { background: var(--panel); border: 1px solid var(--line); border-bottom-left-radius: 3px; }
-.chat-form { display: flex; border-top: 1.5px solid var(--line); min-height: 52px; }
-.chat-form input { border: none; border-radius: 0; min-height: 52px; font-size: 15px; }
-.chat-form button { border: none; background: var(--ink); color: var(--paper); padding: 0 18px; cursor: pointer; font-weight: 700; min-width: 78px; }
+.chat-form { display: flex; border-top: 1.5px solid var(--line); min-height: 60px; }
+.chat-form input { border: none; border-radius: 0; min-height: 60px; padding: 12px 14px; font-size: 16px; }
+.chat-form button { border: none; background: var(--ink); color: var(--paper); padding: 0 22px; cursor: pointer; font-weight: 700; min-width: 88px; font-size: 15px; }
 
 /* Keep fixed actions usable above the phone home indicator. */
 @supports (padding: max(0px)) {
@@ -1015,11 +1015,12 @@ input[type="radio"], input[type="checkbox"] {
   main { padding-left: 16px; padding-right: 16px; }
   .booking-line { flex-direction: column; align-items: stretch; }
   .chat-widget {
-    left: 12px; right: 12px; width: auto; bottom: 78px; max-height: 68vh;
+    left: 12px; right: 12px; width: auto; bottom: 78px; height: min(640px, calc(100dvh - 104px)); min-height: 420px;
   }
   .chat-toggle { right: 14px; bottom: 14px; padding: 12px 18px; }
   .call-admin-toggle { right: 142px; bottom: 14px; padding: 11px 12px; font-size: 12px; }
-  .chat-form input { min-height: 48px; }
+  .chat-form { min-height: 56px; }
+  .chat-form input { min-height: 56px; }
   .auth-tab { font-size: 13.5px; padding: 10px 8px; }
   .stat-bar { grid-template-columns: repeat(2, 1fr); }
   .stat-bar .stat:nth-child(3) { border-left: none; }
@@ -1054,7 +1055,7 @@ input[type="radio"], input[type="checkbox"] {
   button.primary, button.secondary { min-height: 44px; }
   .chat-toggle { right: 12px; padding: 12px 15px; }
   .call-admin-toggle { right: auto; left: 12px; padding: 10px 12px; font-size: 12px; }
-  .chat-widget { bottom: 76px; left: 12px; right: 12px; width: auto; max-height: min(520px, 68dvh); }
+  .chat-widget { bottom: 76px; left: 12px; right: 12px; width: auto; height: min(640px, calc(100dvh - 102px)); min-height: 400px; }
 }
 
 /* ---------- Customer account dashboard ---------- */
