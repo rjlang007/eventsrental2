@@ -20,6 +20,25 @@ Full build per `MASTER-PROMPT-rental-system.md`, covering all 5 phases from Sect
    npm run dev            # API + WebSocket + landing page on http://localhost:3000
    ```
 
+### Production deployment checklist
+
+Before you launch to a public host, run the env validation script and fix anything it flags:
+
+```bash
+npm run check:env
+```
+
+Required for production:
+- set `NODE_ENV=production`
+- set a real `DATABASE_URL`
+- set a strong `JWT_SECRET` (32+ characters)
+- set `CORS_ORIGIN` to your real public domain(s)
+- set `APP_URL` to your deployed frontend/backend base URL
+- enable email through SMTP or Resend
+- enable admin 2FA for every admin/superadmin user
+- run a backup restore test once against a scratch database
+- complete one real end-to-end booking before pointing customers at it
+
 ### Enable email (password resets, verification, receipts, and reminders)
 
 Email is sent through SMTP. For Gmail:

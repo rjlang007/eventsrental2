@@ -10,6 +10,7 @@
     "db:check": "node scripts/check-db-connection.js",
     "db:migrate": "node scripts/run-migrations.js",
     "db:verify": "node scripts/verify-migrations.js",
+    "check:env": "node scripts/validate-env.js",
     "bootstrap-admin": "node scripts/bootstrap-admin.js",
     "email:test": "node scripts/test-email.js",
     "test": "jest",

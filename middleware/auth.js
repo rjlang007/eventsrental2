@@ -2,11 +2,12 @@
 // endpoint — a delivery staff account must get a 403 if it hits an
 // admin-only endpoint directly, not just have the button hidden."
 const { verifyAccessToken } = require('../utils/auth');
+const { normalizeBearerToken } = require('../utils/validation');
 
 // Verifies the JWT and attaches the user claims to req.user.
 function requireAuth(req, res, next) {
   const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = normalizeBearerToken(header);
 
   if (!token) {
     return res.status(401).json({ error: 'Missing or invalid Authorization header' });
@@ -54,7 +55,7 @@ function requireSelfOrAdmin(linkedIdParam) {
         ? 'linked_staff_id'
         : 'linked_customer_id';
 
-    if (req.user[linkedField] !== resourceId) {
+    if (!Number.isInteger(resourceId) || req.user[linkedField] !== resourceId) {
       return res.status(403).json({ error: 'Forbidden — not your data' });
     }
     next();
@@ -67,9 +68,11 @@ function requireSelfOrAdmin(linkedIdParam) {
 // surfaces as a bare 500. Use as: router.param('id', numericParamGuard('id')).
 // Only apply this to params that are meant to be numeric — e.g. NOT to
 // voucher codes or file refs, which are legitimately non-numeric strings.
+const { parsePositiveInteger } = require('../utils/validation');
+
 function numericParamGuard(label) {
   return (req, res, next, value) => {
-    if (!/^\d+$/.test(value)) {
+    if (parsePositiveInteger(value) === null) {
       return res.status(400).json({ error: `${label} must be a positive integer` });
     }
     next();

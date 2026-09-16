@@ -9,11 +9,10 @@
 // WebSocket connection drops.
 const { Server } = require('socket.io');
 const { verifyAccessToken } = require('./utils/auth');
+const { getCorsOriginConfig } = require('./utils/env');
 
 function initWebsocket(httpServer) {
-  const corsOrigin = process.env.CORS_ORIGIN
-    ? process.env.CORS_ORIGIN.split(',').map((origin) => origin.trim())
-    : '*';
+  const corsOrigin = getCorsOriginConfig();
   const io = new Server(httpServer, {
     cors: { origin: corsOrigin },
   });

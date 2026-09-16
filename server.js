@@ -16,6 +16,9 @@ const cors = require('cors');
 const rateLimit = require('express-rate-limit');
 
 const { initWebsocket } = require('./websocket');
+const { validateRequiredEnv, getCorsOriginConfig } = require('./utils/env');
+
+validateRequiredEnv(['JWT_SECRET', 'DATABASE_URL']);
 
 const authRoutes = require('./routes/auth');
 const ownerRoutes = require('./routes/owners');
@@ -70,9 +73,7 @@ app.use(
 // since the risk is low with bearer-token auth — no cookies to steal via
 // CSRF), but set it to your real customer-facing domain(s) once deployed,
 // comma-separated if there's more than one (e.g. main site + admin subdomain).
-const corsOrigin = process.env.CORS_ORIGIN
-  ? process.env.CORS_ORIGIN.split(',').map((o) => o.trim())
-  : process.env.NODE_ENV === 'production' ? false : true;
+const corsOrigin = getCorsOriginConfig();
 if (process.env.NODE_ENV === 'production' && !process.env.CORS_ORIGIN) {
   console.warn('CORS_ORIGIN is not configured; cross-origin requests are disabled in production.');
 }

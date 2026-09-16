@@ -20,6 +20,7 @@
 const fs = require('fs');
 const path = require('path');
 const pool = require('../db/pool');
+const { containsDestructiveMigration } = require('../utils/validation');
 
 const MIGRATIONS_DIR = path.join(__dirname, '..', 'db', 'migrations');
 
@@ -75,6 +76,12 @@ async function main() {
       skipped++;
       continue;
     }
+    if (containsDestructiveMigration(sql)) {
+      console.log(`-> ${file} blocked (destructive migration detected)`);
+      failed++;
+      break;
+    }
+
     process.stdout.write(`-> ${file} ... `);
     await pool.query('BEGIN');
     try {

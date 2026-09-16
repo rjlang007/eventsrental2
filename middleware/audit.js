@@ -24,6 +24,7 @@ function auditMiddleware(pool) {
     if (shouldSkip(path)) return next();
 
     const startedAt = Date.now();
+    req.requestId = req.headers['x-request-id'] || `req_${Date.now()}_${Math.random().toString(16).slice(2, 10)}`;
 
     res.on('finish', () => {
       const statusCode = res.statusCode;
@@ -43,6 +44,7 @@ function auditMiddleware(pool) {
               status_code: statusCode,
               duration_ms: Date.now() - startedAt,
               role: req.user ? req.user.role : null,
+              request_id: req.requestId,
               query: Object.keys(req.query || {}).length ? req.query : undefined,
             }),
           ]
@@ -50,6 +52,7 @@ function auditMiddleware(pool) {
         .catch((err) => console.error('[audit log write failed]', err.message));
     });
 
+    res.setHeader('x-request-id', req.requestId);
     next();
   };
 }

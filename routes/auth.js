@@ -21,6 +21,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const { hasValidSignature } = require('../utils/fileValidation');
 const { verifyCaptcha, captchaConfigured } = require('../utils/captcha');
+const { isValidEmail, parsePositiveInteger, sanitizeUploadFilename } = require('../utils/validation');
 
 function getAppUrl(req) {
   const configuredUrl = (process.env.APP_URL || `${req.protocol}://${req.get('host')}`).trim().replace(/\/$/, '');
@@ -44,7 +45,7 @@ const profilePictureStorage = multer.diskStorage({
   destination: PROFILE_PICTURE_DIR,
   filename: (req, file, cb) => {
     const ext = PROFILE_PICTURE_EXTENSIONS[file.mimetype];
-    cb(null, `${crypto.randomUUID()}${ext}`);
+    cb(null, `${crypto.randomUUID()}${sanitizeUploadFilename(file.originalname || 'profile', file.mimetype)}`);
   },
 });
 
@@ -126,11 +127,18 @@ async function createLoginResponse(user) {
 
 // POST /auth/login
 router.post('/login', async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password } = req.body || {};
   if (!email || !password) {
     return res.status(400).json({ error: 'email and password are required' });
   }
+  if (typeof email !== 'string' || typeof password !== 'string') {
+    return res.status(400).json({ error: 'email and password must be strings' });
+  }
   const normalizedEmail = email.trim().toLowerCase();
+
+  if (!isValidEmail(normalizedEmail)) {
+    return res.status(400).json({ error: 'email is invalid' });
+  }
 
   if (checkLock(normalizedEmail)) {
     return res.status(429).json({ error: 'Too many failed attempts. Try again in 15 minutes.' });
@@ -289,8 +297,8 @@ router.delete('/me/profile-picture', requireAuth, async (req, res) => {
 
 // POST /auth/refresh — exchange a valid refresh token for a new access token
 router.post('/refresh', async (req, res) => {
-  const { refreshToken } = req.body;
-  if (!refreshToken) return res.status(400).json({ error: 'refreshToken is required' });
+  const { refreshToken } = req.body || {};
+  if (typeof refreshToken !== 'string' || !refreshToken.trim()) return res.status(400).json({ error: 'refreshToken is required' });
 
   try {
     const { rows } = await pool.query(
@@ -321,8 +329,8 @@ router.post('/refresh', async (req, res) => {
 
 // POST /auth/logout — invalidate the refresh token (session)
 router.post('/logout', async (req, res) => {
-  const { refreshToken } = req.body;
-  if (!refreshToken) return res.status(400).json({ error: 'refreshToken is required' });
+  const { refreshToken } = req.body || {};
+  if (typeof refreshToken !== 'string' || !refreshToken.trim()) return res.status(400).json({ error: 'refreshToken is required' });
 
   try {
     await pool.query('DELETE FROM sessions WHERE token = $1', [refreshToken]);
